@@ -839,6 +839,23 @@ let traceEnabled = false;
 let traceX = null;
 let currentTraceGeometry = null;
 
+const lastValidAxis = {
+  xMax: 10,
+  yMax: 20,
+  xStep: 1,
+  yStep: 2
+};
+
+function getPositiveAxisValue(id) {
+  const value = parseNum(document.getElementById(id).value);
+
+  if (Number.isFinite(value) && value > 0) {
+    lastValidAxis[id] = value;
+  }
+
+  return lastValidAxis[id];
+}
+
 function addRow(x = "", y = "", ignored = false) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
@@ -1129,14 +1146,11 @@ function draw() {
   const allData = getData();
   const fitData = allData.filter(p => !p.ignored);
 
-  const typedXMax = parseNum(document.getElementById("xMax").value);
-  const typedYMax = parseNum(document.getElementById("yMax").value);
-
-  const dataXMax = allData.length ? Math.max(...allData.map(p => p.x)) : 10;
-  const dataYMax = allData.length ? Math.max(...allData.map(p => p.y)) : 10;
-
-  const xMax = Number.isFinite(typedXMax) && typedXMax > 0 ? typedXMax : niceMax(dataXMax);
-  const yMax = Number.isFinite(typedYMax) && typedYMax > 0 ? typedYMax : niceMax(dataYMax);
+  // Akselirajat eivät skaalaudu automaattisesti datan perusteella.
+  // Jos kenttä käy muokkauksen aikana tyhjänä/virheellisenä,
+  // käytetään viimeisintä kelvollista arvoa.
+  const xMax = getPositiveAxisValue("xMax");
+  const yMax = getPositiveAxisValue("yMax");
 
   // Axis text scales with the chart dimensions, so browser zoom keeps
   // the visual proportions much more consistent.
@@ -1159,11 +1173,8 @@ function draw() {
   const sx = x => margin.left + (x / xMax) * plotW;
   const sy = y => margin.top + plotH - (y / yMax) * plotH;
 
-  const typedXStep = parseNum(document.getElementById("xStep").value);
-  const typedYStep = parseNum(document.getElementById("yStep").value);
-
-  const xStep = Number.isFinite(typedXStep) && typedXStep > 0 ? typedXStep : niceStep(xMax);
-  const yStep = Number.isFinite(typedYStep) && typedYStep > 0 ? typedYStep : niceStep(yMax);
+  const xStep = getPositiveAxisValue("xStep");
+  const yStep = getPositiveAxisValue("yStep");
 
   document.getElementById("axisFontSizeValue").textContent = axisScalePercent;
 
@@ -1567,14 +1578,71 @@ for (let i = 0; i < 5; i++) addRow();
   draw();
 });
 
-["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid"].forEach(id => {
-  document.getElementById(id).addEventListener("input", () => {
-    if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-    if (id === "fitType") updateOriginConstraintVisibility();
-    if (id === "showMinorGrid") syncMinorGridControls();
-    draw();
+["xMax", "yMax", "xStep", "yStep"].forEach(id => {
+  const element = document.getElementById(id);
+  let debounceTimer = null;
+
+  function commitAxisValue({ restoreInvalid = false } = {}) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+
+    const value = parseNum(element.value);
+
+    if (Number.isFinite(value) && value > 0) {
+      lastValidAxis[id] = value;
+      draw();
+      return;
+    }
+
+    // Tyhjä tai virheellinen arvo ei koskaan muuta kuvaajaa.
+    // Blur/Enter voi lisäksi palauttaa kenttään viimeisen kelvollisen arvon.
+    if (restoreInvalid) {
+      element.value = lastValidAxis[id];
+      draw();
+    }
+  }
+
+  element.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+
+    // Odota, onko käyttäjä vielä kirjoittamassa tai pyyhkimässä.
+    // Näin esim. 20 -> 2 -> "" nopeasti ei koskaan piirrä arvoa 2.
+    debounceTimer = setTimeout(() => {
+      commitAxisValue();
+    }, 300);
   });
-  document.getElementById(id).addEventListener("change", () => {
+
+  element.addEventListener("blur", () => {
+    commitAxisValue({ restoreInvalid: true });
+  });
+
+  element.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+
+    event.preventDefault();
+    commitAxisValue({ restoreInvalid: true });
+    element.blur();
+  });
+});
+
+const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
+
+["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid"].forEach(id => {
+  const element = document.getElementById(id);
+
+  // Axis max/step fields are intentionally NOT redrawn on every keystroke.
+  // This prevents temporary values such as 20 -> 2 -> "" from making
+  // the graph jump while the user is replacing a number.
+  if (!deferredAxisFields.has(id)) {
+    element.addEventListener("input", () => {
+      if (id === "xTitle" || id === "yTitle") syncTableHeaders();
+      if (id === "fitType") updateOriginConstraintVisibility();
+      if (id === "showMinorGrid") syncMinorGridControls();
+      draw();
+    });
+  }
+
+  element.addEventListener("change", () => {
     if (id === "xTitle" || id === "yTitle") syncTableHeaders();
     if (id === "fitType") updateOriginConstraintVisibility();
     if (id === "showMinorGrid") syncMinorGridControls();
