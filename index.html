@@ -995,6 +995,11 @@
         </label>
       </div>
 
+      <div class="field" id="exponentialConstraintField" style="display:none;">
+        <label><input type="checkbox" id="fixInitialValue"> Kiinnitä alkuarvo (x = 0)</label>
+        <label for="initialValue">Alkuarvo</label>
+        <input id="initialValue" type="text" inputmode="decimal" value="1" disabled>
+      </div>
       <div id="fitHeading" role="heading" aria-level="2" hidden>Sovitettu käyrä</div>
       <div id="fitEquation"></div>
       <div class="option-row" id="showFitEquationField" style="display:none;">
@@ -1022,7 +1027,7 @@ const appState = {
   activeSeriesId: "series-1",
   series: [{
     id: "series-1", number: 1, name: "Datasarja 1", color: "#2563eb", rows: [],
-    fit: { type: "none", throughOrigin: false, showEquation: false }
+    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1" }
   }],
   chart: {
     xTitle: "", yTitle: "", xMax: 10, yMax: 20, xStep: 1, yStep: 2,
@@ -1054,7 +1059,7 @@ function addSeries() {
     id: `series-${nextSeriesId++}`, number, name: `Datasarja ${number}`,
     color: seriesColors[(number - 1) % seriesColors.length],
     rows: Array.from({ length: 5 }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false }
+    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1" }
   };
   appState.series.push(series);
   selectSeries(series.id);
@@ -1083,6 +1088,8 @@ function selectSeries(id) {
   document.getElementById("fitType").value = series.fit.type;
   document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
+  document.getElementById("fixInitialValue").checked = series.fit.fixInitialValue;
+  document.getElementById("initialValue").value = series.fit.initialValue;
   document.getElementById("tableCopyStatus").textContent = "";
   updateSeriesLabels();
   updateOriginConstraintVisibility();
@@ -1123,11 +1130,12 @@ function prepareSeries(series) {
 }
 
 // DOM adapters: these are the only readers of settings controls.
-function updateSetting(id) {
+function updateSetting(id, userEdit = false) {
   const element = document.getElementById(id);
-  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation" };
+  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation", fixInitialValue: "fixInitialValue", initialValue: "initialValue" };
   if (id in fitKeys) {
-    activeSeries().fit[fitKeys[id]] = id === "fitType" ? element.value : element.checked;
+    activeSeries().fit[fitKeys[id]] = (id === "fitType" || id === "initialValue") ? element.value : element.checked;
+    if (id === "initialValue" && userEdit) activeSeries().fit.initialValueEdited = true;
   } else if (["xMax", "yMax", "xStep", "yStep"].includes(id)) {
     const value = parseNum(element.value);
     if (Number.isFinite(value) && value > 0) appState.chart[id] = value;
@@ -1423,8 +1431,39 @@ function calculatePolynomialFit(data, powers, errorMessage) {
   return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null };
 }
 
-function calculateFit(points, { type: fitType, throughOrigin = false }) {
+function calculateFixedExponential(points, type, initialValue) {
+  const fail = error => ({ evaluate: null, equation: "", error });
+  const a = parseNum(initialValue);
+  if (!Number.isFinite(a) || a <= 0) return fail("Virhe: alkuarvon y(0) on oltava positiivinen luku.");
+  const data = points.filter(p => p.y > 0 && p.x > 0);
+  if (!data.length) return fail("Virhe: sovitus tarvitsee vähintään yhden pisteen, jossa x > 0 ja y > 0.");
+  // Same log-space least squares as the free exponential fit, with ln(a) fixed.
+  const scale = data.reduce((max, p) => Math.max(max, p.x), 0);
+  const logA = Math.log(a);
+  let numerator = 0, denominator = 0;
+  for (const p of data) {
+    const t = p.x / scale;
+    numerator += t * (Math.log(p.y) - logA);
+    denominator += t * t;
+  }
+  const slope = numerator / denominator;
+  const b = slope / scale;
+  const q = Math.exp(b);
+  if (!Number.isFinite(b) || (type === "exponentialQ" && (!Number.isFinite(q) || q <= 0))) {
+    return fail("Virhe: sovitusta ei voitu laskea näillä arvoilla.");
+  }
+  return {
+    evaluate: x => x === 0 ? a : Math.exp(logA + slope * (x / scale)),
+    equation: type === "exponentialE" ? `y = ${fmt(a)}e^(${fmt(b)}x)` : `y = ${fmt(a)}·${fmt(q)}^x`,
+    error: null
+  };
+}
+
+function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1" }) {
   const fitData = points.filter(point => !point.ignored);
+  if (fixInitialValue && (fitType === "exponentialE" || fitType === "exponentialQ")) {
+    return calculateFixedExponential(fitData, fitType, initialValue);
+  }
   let fitFn = null;
   let equation = "";
   let error = null;
@@ -1574,6 +1613,9 @@ function updateOriginConstraintVisibility() {
   if (!field) return;
 
   const fitType = activeSeries().fit.type;
+  document.getElementById("exponentialConstraintField").style.display =
+    (fitType === "exponentialE" || fitType === "exponentialQ") ? "block" : "none";
+  document.getElementById("initialValue").disabled = !activeSeries().fit.fixInitialValue;
   document.getElementById("fitHeading").hidden = fitType === "none";
   document.getElementById("showFitEquationField").style.display = fitType === "none" ? "none" : "flex";
   field.style.display = (fitType === "quadraticGeneral" || fitType === "cubic")
@@ -1612,7 +1654,21 @@ function syncAxisSteps() {
   }
 }
 
+function defaultInitialValue(rows) {
+  const row = rows.find(row => parseNum(row.xText) === 0 && Number.isFinite(parseNum(row.yText)));
+  return row ? row.yText.trim() : "1";
+}
+
+function syncInitialValueDefaults() {
+  for (const series of appState.series) {
+    if (!series.fit.initialValueEdited) series.fit.initialValue = defaultInitialValue(series.rows);
+  }
+  const series = activeSeries();
+  if (!series.fit.initialValueEdited) document.getElementById("initialValue").value = series.fit.initialValue;
+}
+
 function draw() {
+  syncInitialValueDefaults();
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
   const cssHeight = Math.max(1, Math.min(rect.width / 1.1, rect.height));
@@ -2060,7 +2116,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
 
 const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
 
-["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showFitEquation"].forEach(id => {
+["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
@@ -2069,9 +2125,9 @@ const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
   // the graph jump while the user is replacing a number.
   if (!deferredAxisFields.has(id)) {
     element.addEventListener("input", () => {
-      updateSetting(id);
+      updateSetting(id, true);
       if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-      if (id === "fitType") updateOriginConstraintVisibility();
+      if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
       if (id === "showMinorGrid") syncMinorGridControls();
       draw();
     });
@@ -2079,9 +2135,9 @@ const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
 
   element.addEventListener("change", () => {
     if (deferredAxisFields.has(id)) return;
-    updateSetting(id);
+    updateSetting(id, true);
     if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-    if (id === "fitType") updateOriginConstraintVisibility();
+    if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
     if (id === "showMinorGrid") syncMinorGridControls();
     draw();
   });
