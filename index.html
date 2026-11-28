@@ -913,7 +913,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
-  <div class="brand-text"><h1>FuzzPlot</h1><div class="tagline">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1>FuzzPlot</h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
 </div>
 
   <div class="layout" id="appLayout">
@@ -991,11 +991,6 @@
         </div>
       </fieldset>
 
-      <div class="field">
-        <label for="axisFontSize">Tekstin koko: <span id="axisFontSizeValue">100</span> %</label>
-        <input id="axisFontSize" type="range" min="70" max="160" step="5" value="100">
-      </div>
-
       <div id="gridStatus" class="grid-warning" role="status"></div>
 
       <div class="option-row">
@@ -1021,6 +1016,10 @@
             <option value="edge">Vasemmassa reunassa</option>
             <option value="zero">Kohdassa x = 0</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="axisFontSize">Tekstin koko: <span id="axisFontSizeValue">100</span> %</label>
+          <input id="axisFontSize" type="range" min="70" max="160" step="5" value="100">
         </div>
         <!--<p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>-->
       </div>
@@ -1216,6 +1215,47 @@ const axisStepErrors = { x: "", y: "" };
 const axisCommitters = new Map();
 const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
 const axisDrafts = {};
+const slogans = [
+    "Zero Fuss. Just Plot!",
+    "Step 1. Plot!",
+    "Life Is Short. Just Plot.",
+    "May the Plot Be with You",
+    "Plot Happens",
+    "Keep Calm and Plot On",
+    "The Plot Thickens",
+    "Veni, Vidi, Ploti",
+    "I have come here to chew bubblegum and Plot data. And I'm all out of bubblegum.",
+    "Plot me up, Scotty.",
+    "To Plot or not to Plot",
+    "I Plot, therefore I am",
+    "Make Plots, not War",
+    "All your Plots are belong to us",
+    "I'll be Plot",
+    "I find your lack of Plots disturbing",
+    "Houston, we have a Plot.",
+    "I say we Plot it from orbit. It's the only way to be sure.",
+    "Is this gonna be a stand-up Plot, sir, or another bug hunt?",
+    "In space, no one can hear you Plot.",
+    "They mostly Plot at night. Mostly.",
+    "If it bleeds, we can Plot it.",
+    "Plot finds a away.",
+    "Plot. The final frontier.",
+    "That's no moon. It's a Plot.",
+    "Go ahead. Make my Plot.",
+    "This is my Plot. There are many like it, but this one is mine.",
+    "Remember when I promised to Plot you last? I lied.",
+    "These aren't the Plots you're looking for.",
+    "Say hello to my little Plot!",
+    "We're gonna need a bigger Plot.",
+    "Dillon! You son of a Plot!",
+    "What's the difference? Fantasy, reality, dreams, memories. It's all the same, just Plot."
+];
+
+const slogan = slogans[
+    Math.floor(Math.random() * slogans.length)
+];
+
+document.getElementById("slogan").textContent = slogan;
 
 function activeSeries() {
   return appState.series.find(series => series.id === appState.activeSeriesId);
