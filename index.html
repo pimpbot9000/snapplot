@@ -129,6 +129,19 @@
     margin-bottom: 8px;
   }
 
+  .title-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+  .title-label-row label { margin: 0; }
+  .title-label-row .symbol-toggle { padding: 2px 7px; min-height: 24px; font-size: 14px; color: #111827; background: #e5e7eb; }
+  .symbol-toggle[aria-expanded="true"] { background: #dbeafe; }
+  .symbol-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+  .symbol-picker[hidden] { display: none; }
+  .symbol-picker button { min-height: 32px; padding: 4px; font-size: 16px; }
+  .symbol-dialog { width: 300px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: #fff; }
+  .symbol-dialog::backdrop { background: rgba(31, 41, 55, 0.25); }
+  .symbol-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .symbol-dialog-header h2 { margin: 0; font-size: 16px; }
+  .symbol-dialog .symbol-picker button { min-height: 40px; font-size: 20px; }
+
   label {
     display: block;
     font-weight: 700;
@@ -841,8 +854,18 @@
       <fieldset class="axis-group">
         <legend>Vaaka-akseli (x)</legend>
         <div class="field">
-          <label for="xTitle">Otsikko</label>
+          <div class="title-label-row">
+            <label for="xTitle">Otsikko</label>
+            <button type="button" id="xTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki vaaka-akselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="xTitleSymbols">Ω</button>
+          </div>
           <input id="xTitle" type="text" value="aika (s)">
+          <dialog id="xTitleSymbolsDialog" class="symbol-dialog" aria-labelledby="xTitleSymbolsHeading">
+            <div class="symbol-dialog-header">
+              <h2 id="xTitleSymbolsHeading">Lisää erikoismerkki</h2>
+              <button type="button" class="secondary" id="xTitleSymbolsClose" aria-label="Sulje">×</button>
+            </div>
+            <div id="xTitleSymbols" class="symbol-picker" role="group" aria-label="Vaaka-akselin erikoismerkit" hidden></div>
+          </dialog>
         </div>
         <div class="field">
           <label for="xMax">Maksimi</label>
@@ -863,8 +886,18 @@
       <fieldset class="axis-group">
         <legend>Pystyakseli (y)</legend>
         <div class="field">
-          <label for="yTitle">Otsikko</label>
+          <div class="title-label-row">
+            <label for="yTitle">Otsikko</label>
+            <button type="button" id="yTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki pystyakselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="yTitleSymbols">Ω</button>
+          </div>
           <input id="yTitle" type="text" value="matka (m)">
+          <dialog id="yTitleSymbolsDialog" class="symbol-dialog" aria-labelledby="yTitleSymbolsHeading">
+            <div class="symbol-dialog-header">
+              <h2 id="yTitleSymbolsHeading">Lisää erikoismerkki</h2>
+              <button type="button" class="secondary" id="yTitleSymbolsClose" aria-label="Sulje">×</button>
+            </div>
+            <div id="yTitleSymbols" class="symbol-picker" role="group" aria-label="Pystyakselin erikoismerkit" hidden></div>
+          </dialog>
         </div>
         <div class="field">
           <label for="yMax">Maksimi</label>
@@ -2023,10 +2056,10 @@ function drawAxisTitles(ctx, layout, chart) {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
-  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - 12);
+  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - 20);
 
   ctx.save();
-  ctx.translate(22, margin.top + plotH/2);
+  ctx.translate(30, margin.top + plotH/2);
   ctx.rotate(-Math.PI/2);
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
@@ -2330,6 +2363,80 @@ document.getElementById("seriesColor").addEventListener("input", event => {
   draw();
 });
 
+const titleSymbols = [
+  ["Ω", "Ohmi"], ["°", "Aste"], ["°C", "Celsiusaste"],
+  ["²", "Yläindeksi 2"], ["³", "Yläindeksi 3"], ["⁻¹", "Yläindeksi −1"],
+  ["µ", "Mikro"], ["Δ", "Delta, muutos"], ["λ", "Lambda"],
+  ["ρ", "Rhoo"], ["θ", "Theeta"], ["₀", "Alaindeksi 0"],
+  ["₁", "Alaindeksi 1"], ["₂", "Alaindeksi 2"], ["·", "Kertopiste"]
+];
+
+function setupSymbolPicker(id) {
+  const input = document.getElementById(id);
+  const toggle = document.getElementById(`${id}SymbolsBtn`);
+  const picker = document.getElementById(`${id}Symbols`);
+  const dialog = document.getElementById(`${id}SymbolsDialog`);
+  toggle.setAttribute("aria-haspopup", "dialog");
+  toggle.setAttribute("aria-controls", `${id}SymbolsDialog`);
+  let start = 0, end = 0;
+  function close() {
+    if (dialog.open) dialog.close();
+    picker.hidden = true;
+    toggle.setAttribute("aria-expanded", "false");
+  }
+  toggle.addEventListener("click", () => {
+    if (!picker.hidden) { close(); return; }
+    for (const other of ["xTitle", "yTitle"]) {
+      const otherDialog = document.getElementById(`${other}SymbolsDialog`);
+      if (otherDialog.open) otherDialog.close();
+      document.getElementById(`${other}Symbols`).hidden = true;
+      document.getElementById(`${other}SymbolsBtn`).setAttribute("aria-expanded", "false");
+    }
+    start = input.selectionStart ?? input.value.length;
+    end = input.selectionEnd ?? start;
+    picker.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    dialog.showModal();
+    picker.children[0].focus();
+  });
+  for (const [symbol, description] of titleSymbols) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = symbol;
+    button.title = description;
+    button.setAttribute("aria-label", `${symbol}: ${description}`);
+    button.addEventListener("click", () => {
+      input.setRangeText(symbol, start, end, "end");
+      updateSetting(id, true);
+      syncTableHeaders();
+      draw();
+      close();
+      input.focus();
+    });
+    picker.appendChild(button);
+  }
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      toggle.focus();
+    }
+  });
+  input.addEventListener("input", close);
+  document.getElementById(`${id}SymbolsClose`).addEventListener("click", () => {
+    close();
+    toggle.focus();
+  });
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    close();
+    toggle.focus();
+  });
+}
+
+setupSymbolPicker("xTitle");
+setupSymbolPicker("yTitle");
 window.addEventListener("resize", draw);
 syncAxisSteps();
 syncTableHeaders();
