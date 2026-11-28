@@ -2888,10 +2888,13 @@ async function copyShareLink(scope = "chart") {
   }
 }
 
+let appInitializationVersion = 0;
 async function initializeApp() {
+  const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
+  const shell = document.getElementById("appShell");
+  shell.inert = false;
   if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || hash.startsWith("#math=")) {
-    const shell = document.getElementById("appShell");
     shell.inert = true;
     try {
       const mathPreset = hash.startsWith("#math=");
@@ -2903,14 +2906,17 @@ async function initializeApp() {
       }
       const snapshot = mathPreset ? decodeMathLink(hash.slice(1))
         : axesOnly ? decodeAxesLink(hash.slice(1)) : await decodeSnapshot(params.get("plot"));
+      // A newer navigation wins even if an older compressed link finishes later.
+      if (version !== appInitializationVersion) return;
       applySnapshot(snapshot);
       setAxisControlsCollapsed(hideAxes);
       setCopyStatus("shareStatus", axesOnly ? "Jaettu koordinaatisto avattu." : "Jaettu kuvaaja avattu.");
       return;
     } catch (error) {
+      if (version !== appInitializationVersion) return;
       setCopyStatus("shareStatus", error.message, { error: true });
     } finally {
-      shell.inert = false;
+      if (version === appInitializationVersion) shell.inert = false;
     }
   }
   syncAxisSteps(); syncTableHeaders(); syncMinorGridControls();
@@ -3017,6 +3023,7 @@ document.getElementById("collapseAxisControls").addEventListener("click", () => 
 document.getElementById("toggleAxisControls").addEventListener("click", () => setAxisControlsCollapsed(false));
 
 window.addEventListener("resize", draw);
+window.addEventListener("hashchange", initializeApp);
 const startupReady = initializeApp();
 
 function seriesHasData(series) {
