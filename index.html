@@ -181,7 +181,8 @@
     align-items: end;
   }
 
-  input:disabled {
+  input:disabled,
+  select:disabled {
     background: #f3f4f6;
     color: #9ca3af;
     cursor: not-allowed;
@@ -189,6 +190,7 @@
 
   .option-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     margin-top: 5px;
@@ -619,7 +621,7 @@
   }
 
   /* Mobile layout ------------------------------------------------------- */
-  @media (max-width: 700px) {
+  @media (max-width: 1050px) {
     html, body {
       height: auto;
       min-height: 100%;
@@ -886,7 +888,11 @@
         </div>
         <div class="field">
           <label for="xMax">Maksimi</label>
-          <input id="xMax" type="number" min="0" step="any" value="10">
+          <input id="xMax" type="number" step="any" value="10">
+        </div>
+        <div class="field" id="xMinField" hidden>
+          <label for="xMin">Minimi</label>
+          <input id="xMin" type="number" step="any" value="0">
         </div>
         <div class="axis-step-row">
           <div class="field">
@@ -915,10 +921,14 @@
             </div>
             <div id="yTitleSymbols" class="symbol-picker" role="group" aria-label="Pystyakselin erikoismerkit" hidden></div>
           </dialog>
-        </div>
+        </div>        
         <div class="field">
           <label for="yMax">Maksimi</label>
-          <input id="yMax" type="number" min="0" step="any" value="20">
+          <input id="yMax" type="number" step="any" value="20">
+        </div>
+        <div class="field" id="yMinField" hidden>
+          <label for="yMin">Minimi</label>
+          <input id="yMin" type="number" step="any" value="0">
         </div>
         <div class="axis-step-row">
           <div class="field">
@@ -942,12 +952,27 @@
       <div class="option-row">
         <label><input type="checkbox" id="showGrid" checked> Ruudukko</label>
         <label><input type="checkbox" id="showMinorGrid"> Apuruudut</label>
+        <label><input type="checkbox" id="showAdvancedSettings" aria-controls="xMinField yMinField axisPositionControls"> Lisäasetukset</label>
       </div>
 
-      <p class="hint">
-        Vain positiiviset akselit näytetään. Pilkku käy desimaalierottimeksi.
-        Valitse akselien maksimit ja askeleet itse mittausaineistoon sopiviksi.
-      </p>
+      <div id="axisPositionControls" hidden>
+        <div class="field">
+          <label for="xAxisPosition">Vaaka-akselin sijainti</label>
+          <select id="xAxisPosition">
+            <option value="edge">Alareunassa</option>
+            <option value="zero">Kohdassa y = 0</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="yAxisPosition">Pystyakselin sijainti</label>
+          <select id="yAxisPosition">
+            <option value="edge">Vasemmassa reunassa</option>
+            <option value="zero">Kohdassa x = 0</option>
+          </select>
+        </div>
+        <p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>
+      </div>
+
     </section>
 
     <section class="panel chart-panel">
@@ -972,7 +997,7 @@
         <div class="chart-toolbar-center"></div>
 
         <div class="chart-toolbar-right">
-          <span id="chartCopyStatus" class="copy-status"></span>
+          <span id="chartCopyStatus" class="copy-status" role="status"></span>
           <button class="secondary" id="copyChartBtn">Kopioi kuvaaja</button>
         </div>
       </div>
@@ -1010,7 +1035,7 @@
           <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
           <button class="secondary" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">Kopioi taulukko</button>
         </div>
-        <span id="tableCopyStatus" class="copy-status"></span>
+        <span id="tableCopyStatus" class="copy-status" role="status"></span>
       </div>
 
       <div class="table-scroll">
@@ -1087,6 +1112,8 @@
 const body = document.getElementById("dataBody");
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
+const AXIS_POLICY = Object.freeze({ maxIntervals: 20, targetIntervals: 10, inputDelay: 300, maxMinorDivisions: 10, maxMinorIntervals: 1000 });
+const AXIS_FIELDS = ["xMin", "xMax", "yMin", "yMax", "xStep", "yStep"];
 
 // Application model. Raw cell text is retained even while an edit is incomplete.
 let nextRowId = 1;
@@ -1094,20 +1121,20 @@ let nextSeriesId = 2;
 const seriesColors = ["#2563eb", "#ff0000", "#059669", "#9333ea", "#dc2626", "#0891b2"];
 const appState = {
   activeSeriesId: "series-1",
-  series: [{
-    id: "series-1", number: 1, name: "Datasarja 1", color: "#2563eb", rows: [],
-    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1" }
-  }],
+  series: [createSeries(1, "series-1", 0)],
   chart: {
-    xTitle: "", yTitle: "", xMax: 10, yMax: 20, xStep: 1, yStep: 2,
+    xTitle: "", yTitle: "", xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
     xMinorDivisions: 2, yMinorDivisions: 2,
-    axisFontSize: 100, showGrid: true, showMinorGrid: false
+    axisFontSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false,
+    xAxisPosition: "edge", yAxisPosition: "edge"
   },
   trace: { enabled: false, x: null }
 };
 let currentTraceGeometry = null;
 const axisStepErrors = { x: "", y: "" };
 const axisCommitters = new Map();
+const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
+const axisDrafts = {};
 
 function activeSeries() {
   return appState.series.find(series => series.id === appState.activeSeriesId);
@@ -1115,6 +1142,14 @@ function activeSeries() {
 
 function createDataRow(x = "", y = "", ignored = false) {
   return { id: `row-${nextRowId++}`, xText: String(x), yText: String(y), ignored };
+}
+
+function createSeries(number, id, rowCount = 5) {
+  return {
+    id, number, name: `Datasarja ${number}`, color: seriesColors[(number - 1) % seriesColors.length],
+    rows: Array.from({ length: rowCount }, () => createDataRow()),
+    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1", initialValueEdited: false }
+  };
 }
 
 function seriesName(series) {
@@ -1125,12 +1160,7 @@ function addSeries() {
   // Reuse free display numbers, while internal IDs remain unique.
   let number = 1;
   while (appState.series.some(series => series.number === number || series.name.trim() === `Datasarja ${number}`)) number++;
-  const series = {
-    id: `series-${nextSeriesId++}`, number, name: `Datasarja ${number}`,
-    color: seriesColors[(number - 1) % seriesColors.length],
-    rows: Array.from({ length: 5 }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1" }
-  };
+  const series = createSeries(number, `series-${nextSeriesId++}`);
   appState.series.push(series);
   selectSeries(series.id);
 }
@@ -1152,7 +1182,7 @@ function selectSeries(id) {
   appState.activeSeriesId = id;
   appState.trace.x = null;
   syncActiveSeriesControls();
-  draw();
+  refreshAfterEdit();
 }
 
 function syncActiveSeriesControls() {
@@ -1165,7 +1195,7 @@ function syncActiveSeriesControls() {
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
   document.getElementById("fixInitialValue").checked = series.fit.fixInitialValue;
   document.getElementById("initialValue").value = series.fit.initialValue;
-  document.getElementById("tableCopyStatus").textContent = "";
+  setCopyStatus("tableCopyStatus", "");
   updateSeriesLabels();
   updateOriginConstraintVisibility();
 }
@@ -1197,10 +1227,23 @@ function updateSeriesLabels() {
     ? `Trace: ${seriesName(activeSeries())}` : "Trace: klikkaa sovituskäyrää";
 }
 
+const preparedSeriesCache = new WeakMap();
+
 function prepareSeries(series) {
-  const points = parseSeriesRows(series.rows);
+  // Keys include raw input, so incomplete edits and direct snapshot restores cannot leave stale fits.
+  const rowsKey = JSON.stringify(series.rows.map(({ xText, yText, ignored }) => [xText, yText, ignored]));
+  const fitKey = JSON.stringify([series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue]);
+  let cached = preparedSeriesCache.get(series);
+  if (!cached || cached.rowsKey !== rowsKey) {
+    cached = { rowsKey, points: parseSeriesRows(series.rows) };
+    preparedSeriesCache.set(series, cached);
+  }
+  if (cached.fitKey !== fitKey) {
+    cached.fit = calculateFit(cached.points, series.fit);
+    cached.fitKey = fitKey;
+  }
   return { id: series.id, name: seriesName(series), color: series.color,
-    points, fit: calculateFit(points, series.fit), showEquation: series.fit.showEquation };
+    points: cached.points, fit: cached.fit, showEquation: series.fit.showEquation };
 }
 
 // DOM adapters: these are the only readers of settings controls.
@@ -1210,15 +1253,18 @@ function updateSetting(id, userEdit = false) {
   if (id in fitKeys) {
     activeSeries().fit[fitKeys[id]] = (id === "fitType" || id === "initialValue") ? element.value : element.checked;
     if (id === "initialValue" && userEdit) activeSeries().fit.initialValueEdited = true;
-  } else if (["xMax", "yMax", "xStep", "yStep"].includes(id)) {
+  } else if (["xMin", "xMax", "yMin", "yMax"].includes(id)) {
+    const value = parseNum(element.value);
+    if (Number.isFinite(value)) appState.chart[id] = value;
+  } else if (["xStep", "yStep"].includes(id)) {
     const value = parseNum(element.value);
     if (Number.isFinite(value) && value > 0) appState.chart[id] = value;
   } else if (id === "xMinorDivisions" || id === "yMinorDivisions") {
     const value = parseNum(element.value);
     appState.chart[id] = Number.isFinite(value) && value >= 1
-      ? Math.min(10, Math.round(value)) : 2;
-    if (value > 10) element.value = "10";
-  } else if (id === "showGrid" || id === "showMinorGrid") {
+      ? Math.min(AXIS_POLICY.maxMinorDivisions, Math.round(value)) : 2;
+    if (value > AXIS_POLICY.maxMinorDivisions) element.value = String(AXIS_POLICY.maxMinorDivisions);
+  } else if (id === "showGrid" || id === "showMinorGrid" || id === "showAdvancedSettings") {
     appState.chart[id] = element.checked;
   } else if (id === "axisFontSize") {
     appState.chart[id] = Number(element.value) || 100;
@@ -1237,6 +1283,61 @@ function addRow(x = "", y = "", ignored = false) {
 function renderDataTable(series) {
   body.replaceChildren();
   series.rows.forEach(row => renderDataRow(row, series));
+}
+
+function tableNavigationTarget(rowIndex, column, key) {
+  if (key === "ArrowLeft" && column > 0) return { rowIndex, column: column - 1 };
+  if (key === "ArrowRight" && column < 1) return { rowIndex, column: column + 1 };
+  if (key === "ArrowUp" && rowIndex > 0) return { rowIndex: rowIndex - 1, column };
+  if (key === "ArrowDown") return { rowIndex: rowIndex + 1, column };
+  return null;
+}
+
+function focusDataCell(rowIndex, column) {
+  const row = body.querySelectorAll("tr")[rowIndex];
+  const target = row?.querySelectorAll("input.data-input")[column];
+  if (target) { target.focus(); target.select(); }
+}
+
+function navigateDataCell(event, row, column, series) {
+  const rowIndex = series.rows.indexOf(row);
+  const target = tableNavigationTarget(rowIndex, column, event.key);
+  if (!target) return;
+  event.preventDefault();
+  if (target.rowIndex === series.rows.length) addRow();
+  focusDataCell(target.rowIndex, target.column);
+}
+
+function parseTablePaste(text) {
+  if (!/[\t\r\n]/.test(text)) return null; // Leave normal single-cell editing to the browser.
+  const normalized = text.replace(/\r\n?/g, "\n").replace(/\n$/, "");
+  return normalized.split("\n").map(line => line.split("\t"));
+}
+
+function applyTablePaste(series, rowIndex, column, cells) {
+  if (cells.length > SHARE_LIMITS.rows || cells.some(row => row.length > 2 - column)) {
+    throw new Error("Liitä enintään 2000 riviä ja vain taulukkoon mahtuvat x- ja y-sarakkeet.");
+  }
+  while (series.rows.length < rowIndex + cells.length) series.rows.push(createDataRow());
+  cells.forEach((values, offset) => values.forEach((value, c) => {
+    series.rows[rowIndex + offset][column + c === 0 ? "xText" : "yText"] = value;
+  }));
+}
+
+function pasteDataCells(event, row, column, series) {
+  const cells = parseTablePaste(event.clipboardData?.getData("text/plain") || "");
+  if (!cells) return;
+  event.preventDefault();
+  try {
+    const rowIndex = series.rows.indexOf(row);
+    applyTablePaste(series, rowIndex, column, cells);
+    renderDataTable(series);
+    refreshAfterEdit();
+    focusDataCell(rowIndex + cells.length - 1, column + cells[cells.length - 1].length - 1);
+    setCopyStatus("tableCopyStatus", "Data liitetty!", { timeout: 1800 });
+  } catch (error) {
+    setCopyStatus("tableCopyStatus", error.message, { error: true });
+  }
 }
 
 function renderDataRow(row, series) {
@@ -1265,70 +1366,25 @@ function renderDataRow(row, series) {
   tr.querySelector(".delete").addEventListener("click", () => {
     series.rows = series.rows.filter(item => item.id !== row.id);
     tr.remove();
-    draw();
+    refreshAfterEdit();
   });
 
-  dataInputs.forEach(inp => {
+  dataInputs.forEach((inp, column) => {
+    inp.setAttribute("aria-label", column === 0 ? "x-arvo" : "y-arvo");
     inp.addEventListener("input", () => {
       row.xText = xInput.value;
       row.yText = yInput.value;
-      draw();
+      refreshAfterEdit();
     });
 
-    inp.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-
-      const row = inp.closest("tr");
-      const rows = [...body.querySelectorAll("tr")];
-      const rowIndex = rows.indexOf(row);
-      const inputs = [...row.querySelectorAll("input.data-input")];
-      const colIndex = inputs.indexOf(inp);
-
-      let target = null;
-
-      if (e.key === "ArrowLeft") {
-        if (colIndex > 0) {
-          target = inputs[colIndex - 1];
-        }
-      }
-
-      if (e.key === "ArrowRight") {
-        if (colIndex < inputs.length - 1) {
-          target = inputs[colIndex + 1];
-        }
-      }
-
-      if (e.key === "ArrowUp") {
-        if (rowIndex > 0) {
-          const targetInputs = rows[rowIndex - 1].querySelectorAll("input.data-input");
-          target = targetInputs[colIndex];
-        }
-      }
-
-      if (e.key === "ArrowDown") {
-        if (rowIndex < rows.length - 1) {
-          const targetInputs = rows[rowIndex + 1].querySelectorAll("input.data-input");
-          target = targetInputs[colIndex];
-        } else {
-          addRow();
-          const updatedRows = [...body.querySelectorAll("tr")];
-          const targetInputs = updatedRows[updatedRows.length - 1].querySelectorAll("input.data-input");
-          target = targetInputs[colIndex];
-        }
-      }
-
-      if (target) {
-        e.preventDefault();
-        target.focus();
-        target.select();
-      }
-    });
+    inp.addEventListener("keydown", event => navigateDataCell(event, row, column, series));
+    inp.addEventListener("paste", event => pasteDataCells(event, row, column, series));
   });
 
   ignoreToggle.addEventListener("change", () => {
     row.ignored = ignoreToggle.checked;
     syncIgnoredState();
-    draw();
+    refreshAfterEdit();
   });
 
   syncIgnoredState();
@@ -1359,38 +1415,20 @@ function syncTableHeaders() {
   document.getElementById("tableYHeader").textContent = yTitle;
 }
 
+function syncAdvancedSettings() {
+  for (const axis of ["x", "y"]) {
+    document.getElementById(`${axis}MinField`).hidden = !appState.chart.showAdvancedSettings;
+  }
+  document.getElementById("axisPositionControls").hidden = !appState.chart.showAdvancedSettings;
+}
+
 // Pure data conversion; the source rows and their order are never modified.
 function parseSeriesRows(rows) {
   return rows.map(row => ({
     x: parseNum(row.xText), y: parseNum(row.yText), ignored: row.ignored
   }))
-    .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0)
+    .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y))
     .sort((a, b) => a.x - b.x);
-}
-
-function niceMax(value) {
-  if (!Number.isFinite(value) || value <= 0) return 10;
-  const raw = value * 1.1;
-  const power = Math.pow(10, Math.floor(Math.log10(raw)));
-  const n = raw / power;
-  let nice;
-  if (n <= 1) nice = 1;
-  else if (n <= 2) nice = 2;
-  else if (n <= 5) nice = 5;
-  else nice = 10;
-  return nice * power;
-}
-
-function niceStep(maxVal, targetTicks = 10) {
-  const rough = maxVal / targetTicks;
-  const power = Math.pow(10, Math.floor(Math.log10(rough)));
-  const n = rough / power;
-  let nice;
-  if (n <= 1) nice = 1;
-  else if (n <= 2) nice = 2;
-  else if (n <= 5) nice = 5;
-  else nice = 10;
-  return nice * power;
 }
 
 function fmt(n, significantDigits = 3) {
@@ -1461,7 +1499,7 @@ function fitPolynomialPowers(data, powers) {
   }
 
   const coeffs = solveLinearSystem(A, b);
-  if (!coeffs) return null;
+  if (!coeffs || !coeffs.every(Number.isFinite)) return null;
 
   return {
     coeffs,
@@ -1499,20 +1537,24 @@ function formatPolynomial(coeffs, powers) {
     .join("");
 }
 
+function fitFailure(error) {
+  return { evaluate: null, equation: "", error };
+}
+
 function calculatePolynomialFit(data, powers, errorMessage) {
   const result = fitPolynomialPowers(data, powers);
-  if (!result) return { evaluate: null, equation: "", error: errorMessage };
+  if (!result) return fitFailure(errorMessage);
   return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null };
 }
 
 function calculateFixedExponential(points, type, initialValue) {
-  const fail = error => ({ evaluate: null, equation: "", error });
+  const fail = fitFailure;
   const a = parseNum(initialValue);
   if (!Number.isFinite(a) || a <= 0) return fail("Virhe: alkuarvon y(0) on oltava positiivinen luku.");
-  const data = points.filter(p => p.y > 0 && p.x > 0);
-  if (!data.length) return fail("Virhe: sovitus tarvitsee vähintään yhden pisteen, jossa x > 0 ja y > 0.");
+  const data = points.filter(p => p.y > 0 && p.x !== 0);
+  if (!data.length) return fail("Virhe: sovitus tarvitsee vähintään yhden pisteen, jossa x ≠ 0 ja y > 0.");
   // Same log-space least squares as the free exponential fit, with ln(a) fixed.
-  const scale = data.reduce((max, p) => Math.max(max, p.x), 0);
+  const scale = data.reduce((max, p) => Math.max(max, Math.abs(p.x)), 0);
   const logA = Math.log(a);
   let numerator = 0, denominator = 0;
   for (const p of data) {
@@ -1531,6 +1573,29 @@ function calculateFixedExponential(points, type, initialValue) {
     equation: type === "exponentialE" ? `y = ${fmt(a)}e^(${fmt(b)}x)` : `y = ${fmt(a)}·${fmt(q)}^x`,
     error: null
   };
+}
+
+function calculateExponentialFit(points, type) {
+  const data = points.filter(p => p.y > 0);
+  const failure = "Virhe: eksponentiaalinen sovitus tarvitsee vähintään 2 toisistaan poikkeavaa x-arvoa, joilla y > 0.";
+  if (data.length < 2) return fitFailure(failure);
+  const n = data.length;
+  const sx = data.reduce((s, p) => s + p.x, 0);
+  const slny = data.reduce((s, p) => s + Math.log(p.y), 0);
+  const sxx = data.reduce((s, p) => s + p.x * p.x, 0);
+  const sxlny = data.reduce((s, p) => s + p.x * Math.log(p.y), 0);
+  const den = n * sxx - sx * sx;
+  if (!Number.isFinite(den) || Math.abs(den) <= 1e-12) return fitFailure(failure);
+  const b = (n * sxlny - sx * slny) / den;
+  const a = Math.exp((slny - b * sx) / n);
+  const q = Math.exp(b);
+  if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(b) ||
+      (type === "exponentialQ" && (!Number.isFinite(q) || q <= 0))) {
+    return fitFailure("Virhe: eksponentiaalista sovitusta ei voitu laskea näillä arvoilla.");
+  }
+  return type === "exponentialE"
+    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e^(${fmt(b)}x)`, error: null }
+    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}^x`, error: null };
 }
 
 function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1" }) {
@@ -1590,51 +1655,8 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     );
   }
 
-  if (fitType === "exponentialE") {
-    // Linearize ln(y) = ln(a) + bx. Only y > 0 is valid.
-    const expData = fitData.filter(p => p.y > 0);
-
-    if (expData.length >= 2) {
-      const n = expData.length;
-      const sx1 = expData.reduce((s,p) => s + p.x, 0);
-      const slny = expData.reduce((s,p) => s + Math.log(p.y), 0);
-      const sxx = expData.reduce((s,p) => s + p.x*p.x, 0);
-      const sxlny = expData.reduce((s,p) => s + p.x*Math.log(p.y), 0);
-      const den = n*sxx - sx1*sx1;
-
-      if (Math.abs(den) > 1e-12) {
-        const b = (n*sxlny - sx1*slny) / den;
-        const lnA = (slny - b*sx1) / n;
-        const a = Math.exp(lnA);
-
-        fitFn = x => a * Math.exp(b*x);
-        equation = `y = ${fmt(a)}e^(${fmt(b)}x)`;
-      }
-    }
-  }
-
-  if (fitType === "exponentialQ") {
-    // Same exponential model, shown as y = a*q^x where q = e^b.
-    const expData = fitData.filter(p => p.y > 0);
-
-    if (expData.length >= 2) {
-      const n = expData.length;
-      const sx1 = expData.reduce((s,p) => s + p.x, 0);
-      const slny = expData.reduce((s,p) => s + Math.log(p.y), 0);
-      const sxx = expData.reduce((s,p) => s + p.x*p.x, 0);
-      const sxlny = expData.reduce((s,p) => s + p.x*Math.log(p.y), 0);
-      const den = n*sxx - sx1*sx1;
-
-      if (Math.abs(den) > 1e-12) {
-        const b = (n*sxlny - sx1*slny) / den;
-        const lnA = (slny - b*sx1) / n;
-        const a = Math.exp(lnA);
-        const q = Math.exp(b);
-
-        fitFn = x => a * Math.pow(q, x);
-        equation = `y = ${fmt(a)}·${fmt(q)}^x`;
-      }
-    }
+  if (fitType === "exponentialE" || fitType === "exponentialQ") {
+    return calculateExponentialFit(fitData, fitType);
   }
 
   if (fitType === "sqrt") {
@@ -1645,8 +1667,9 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       const num = sqrtData.reduce((s,p) => s + Math.sqrt(p.x)*p.y, 0);
       const den = sqrtData.reduce((s,p) => s + p.x, 0);
 
-      if (den > 1e-12) {
+      if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
         const k = num / den;
+        if (!Number.isFinite(k)) return fitFailure("Virhe: neliöjuurisovitusta ei voitu laskea näillä arvoilla.");
         fitFn = x => k * Math.sqrt(x);
         equation = `y = ${fmt(k)}√x`;
       }
@@ -1667,6 +1690,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
 
       if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
         const k = num / den;
+        if (!Number.isFinite(k)) return fitFailure("Virhe: kääntäen verrannollista sovitusta ei voitu laskea näillä arvoilla.");
         fitFn = x => {
           if (Math.abs(x) < 1e-12) return NaN;
           return k / x;
@@ -1679,7 +1703,12 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     }
   }
 
-  return { evaluate: fitFn, equation, error };
+  if (!fitFn && fitType !== "none") {
+    return fitFailure(error || (fitType === "sqrt"
+      ? "Virhe: neliöjuurisovitus tarvitsee vähintään yhden sopivan pisteen, jossa x > 0."
+      : "Virhe: sovitusta ei voitu laskea näillä arvoilla."));
+  }
+  return { evaluate: fitFn, equation, error, discontinuities: fitType === "inverse" ? [0] : [] };
 }
 
 function updateOriginConstraintVisibility() {
@@ -1699,32 +1728,100 @@ function updateOriginConstraintVisibility() {
 
 // Bound work independently of user input, including overflowing ratios and
 // minor steps that underflow to zero. Multiply indices instead of accumulating.
-function axisTicks(max, step, maxIntervals = 20) {
-  const ratio = max / step;
+function axisTicks(max, step, maxIntervals = AXIS_POLICY.maxIntervals, min = 0) {
+  const span = max - min;
+  const ratio = span / step;
   const reduced = !Number.isFinite(ratio) || ratio > maxIntervals;
   let effectiveStep = step;
   if (reduced) {
     const stride = Math.ceil(ratio / maxIntervals);
-    effectiveStep = Number.isFinite(stride) ? step * stride : max / maxIntervals;
-    if (!Number.isFinite(effectiveStep) || effectiveStep <= 0) effectiveStep = max;
+    effectiveStep = Number.isFinite(stride) ? step * stride : span / maxIntervals;
+    if (!Number.isFinite(effectiveStep) || effectiveStep <= 0) effectiveStep = span;
   }
 
   const values = [];
   for (let i = 0; i <= maxIntervals; i++) {
     const value = i * effectiveStep;
-    if (!Number.isFinite(value) || value / max > 1 + 1e-12) break;
-    values.push(Math.min(value, max));
+    if (!Number.isFinite(value) || value / span > 1 + 1e-12) break;
+    values.push(Math.min(min + value, max));
   }
   return { values, reduced, step: effectiveStep };
+}
+
+function niceAxisStep(span, minimum = span / AXIS_POLICY.targetIntervals) {
+  const lowerBound = Math.max(Number.MIN_VALUE, minimum, span / AXIS_POLICY.targetIntervals);
+  const exponent = Math.floor(Math.log10(lowerBound));
+  for (const factor of [1, 2, 5, 10]) {
+    const step = Number(`${factor}e${exponent}`);
+    if (Number.isFinite(step) && step >= lowerBound && span / step <= AXIS_POLICY.maxIntervals) return step;
+  }
+  return Math.max(span, lowerBound);
+}
+
+function readAxis(chart, axis) {
+  return { min: chart[`${axis}Min`], max: chart[`${axis}Max`], step: chart[`${axis}Step`] };
+}
+
+function validAxisRange({ min, max }) {
+  return Number.isFinite(min) && Number.isFinite(max) && max > min && Number.isFinite(max - min);
+}
+
+function denseAxisStep({ min, max, step }) {
+  return !Number.isFinite((max - min) / step) || (max - min) / step > AXIS_POLICY.maxIntervals;
+}
+
+// Pure edit policy. Draft text is never replaced unless a range edit adjusts the step.
+function evaluateAxisEdit(current, field, draft, axisName, finalize = false) {
+  const axis = { ...current };
+  const result = { axis, rangeError: null, stepError: null, stepInput: null };
+  const value = parseNum(draft);
+  if (field === "max" && String(draft).trim() === "") {
+    result.rangeError = "";
+    return result;
+  }
+  if (field === "min" || field === "max") {
+    const candidate = { ...axis, [field]: value };
+    if (!validAxisRange(candidate)) {
+      result.rangeError = `Virhe: ${axisName}-akselin minimin on oltava maksimia pienempi luku. Kuvaaja käyttää viimeisiä kelvollisia rajoja.`;
+      return result;
+    }
+    const span = candidate.max - candidate.min;
+    if ((field === "max" && value !== current.max && span <= current.step) || denseAxisStep(candidate)) {
+      candidate.step = niceAxisStep(span);
+      result.stepInput = String(candidate.step);
+    }
+    result.axis = candidate;
+    result.rangeError = result.stepError = "";
+    return result;
+  }
+  if (Number.isFinite(value) && value > 0) {
+    if (value > axis.max - axis.min) {
+      result.stepError = `Virhe: ${axisName}-akselin askel ei voi olla suurempi kuin ${axis.min === 0 ? "maksimi" : "akseliväli"}.`;
+    } else if (denseAxisStep({ ...axis, step: value })) {
+      result.stepError = `Virhe: ${axisName}-akselin askel on liian pieni.`;
+    } else {
+      axis.step = value;
+      result.stepError = "";
+    }
+  } else if (finalize) {
+    result.stepError = `Virhe: ${axisName}-akselin askeleen on oltava positiivinen luku. Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(axis.step, 8)}.`;
+  }
+  return result;
+}
+
+function setAxisStepInput(axis, value) {
+  const id = `${axis}Step`;
+  axisDrafts[id] = String(value);
+  document.getElementById(id).value = String(value);
 }
 
 function syncAxisSteps() {
   for (const axis of ["x", "y"]) {
     const id = `${axis}Step`;
-    const ticks = axisTicks(appState.chart[`${axis}Max`], appState.chart[id]);
-    if (!ticks.reduced) continue;
-    appState.chart[id] = ticks.step;
-    document.getElementById(id).value = String(ticks.step);
+    if (!denseAxisStep(readAxis(appState.chart, axis))) continue;
+    const step = niceAxisStep(appState.chart[`${axis}Max`] - appState.chart[`${axis}Min`]);
+    appState.chart[id] = step;
+    setAxisStepInput(axis, step);
   }
 }
 
@@ -1741,8 +1838,12 @@ function syncInitialValueDefaults() {
   if (!series.fit.initialValueEdited) document.getElementById("initialValue").value = series.fit.initialValue;
 }
 
-function draw() {
+function refreshAfterEdit() {
   syncInitialValueDefaults();
+  draw();
+}
+
+function draw() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
   const cssHeight = Math.max(1, Math.min(rect.width / 1.1, rect.height));
@@ -1761,7 +1862,7 @@ function draw() {
   currentTraceGeometry = result.traceGeometry;
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   document.getElementById("gridStatus").textContent =
-    Object.values(axisStepErrors).filter(Boolean).join(" ") || result.gridMessage;
+    [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).join(" ") || result.gridMessage;
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
 }
 
@@ -1772,7 +1873,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace) {
   const active = seriesResults.find(series => series.id === activeId);
   const multiple = seriesResults.length > 1;
   for (const series of seriesResults) {
-    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : "#111827");
+    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : "#111827", series.fit.discontinuities);
   }
   drawTrace(ctx, layout, active?.fit.evaluate, trace);
   for (const series of seriesResults) drawDataPoints(ctx, layout, series.points, series.color);
@@ -1813,7 +1914,9 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
   // Jos kenttä käy muokkauksen aikana tyhjänä/virheellisenä,
   // käytetään viimeisintä kelvollista arvoa.
   const xMax = chart.xMax;
+  const xMin = chart.xMin ?? 0;
   const yMax = chart.yMax;
+  const yMin = chart.yMin ?? 0;
 
   // Axis text scales with the chart dimensions, so browser zoom keeps
   // the visual proportions much more consistent.
@@ -1833,28 +1936,30 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
   const plotW = cssWidth - margin.left - margin.right;
   const plotH = cssHeight - margin.top - margin.bottom;
 
-  const sx = x => margin.left + (x / xMax) * plotW;
-  const sy = y => margin.top + plotH - (y / yMax) * plotH;
+  const sx = x => margin.left + ((x - xMin) / (xMax - xMin)) * plotW;
+  const sy = y => margin.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
 
   const xStep = chart.xStep;
   const yStep = chart.yStep;
-
-
-  return { cssWidth, cssHeight, xMax, yMax, xStep, yStep, margin,
-    plotW, plotH, sx, sy, responsiveAxisFontSize, responsiveTitleFontSize };
+  const xAxisY = chart.xAxisPosition === "zero" && yMin <= 0 && yMax >= 0
+    ? sy(0) : margin.top + plotH;
+  const yAxisX = chart.yAxisPosition === "zero" && xMin <= 0 && xMax >= 0
+    ? sx(0) : margin.left;
+  return { cssWidth, cssHeight, xMin, xMax, yMin, yMax, xStep, yStep, margin,
+    plotW, plotH, sx, sy, xAxisY, yAxisX, responsiveAxisFontSize, responsiveTitleFontSize };
 }
 
 function drawGridAndAxes(ctx, layout, chart) {
-  const { xMax, yMax, xStep, yStep, margin, plotW, plotH, sx, sy, responsiveAxisFontSize } = layout;
+  const { xMin, xMax, yMin, yMax, xStep, yStep, margin, plotW, plotH, sx, sy, xAxisY, yAxisX, responsiveAxisFontSize } = layout;
   ctx.font = `${responsiveAxisFontSize}px system-ui, sans-serif`;
   ctx.lineWidth = 1;
 
   const { showGrid, showMinorGrid, xMinorDivisions, yMinorDivisions } = chart;
 
-  const xTicks = axisTicks(xMax, xStep);
-  const yTicks = axisTicks(yMax, yStep);
-  const xMinorTicks = axisTicks(xMax, xStep / xMinorDivisions, 1000);
-  const yMinorTicks = axisTicks(yMax, yStep / yMinorDivisions, 1000);
+  const xTicks = axisTicks(xMax, xStep, AXIS_POLICY.maxIntervals, xMin);
+  const yTicks = axisTicks(yMax, yStep, AXIS_POLICY.maxIntervals, yMin);
+  const xMinorTicks = axisTicks(xMax, xStep / xMinorDivisions, AXIS_POLICY.maxMinorIntervals, xMin);
+  const yMinorTicks = axisTicks(yMax, yStep / yMinorDivisions, AXIS_POLICY.maxMinorIntervals, yMin);
   const gridMessage =
     xTicks.reduced || yTicks.reduced ||
     (showGrid && showMinorGrid && (xMinorTicks.reduced || yMinorTicks.reduced))
@@ -1867,7 +1972,7 @@ function drawGridAndAxes(ctx, layout, chart) {
     ctx.lineWidth = 1;
 
     for (const x of xMinorTicks.values) {
-      const majorIndex = x / xStep;
+      const majorIndex = (x - xMin) / xStep;
       if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
 
       const px = sx(x);
@@ -1878,7 +1983,7 @@ function drawGridAndAxes(ctx, layout, chart) {
     }
 
     for (const y of yMinorTicks.values) {
-      const majorIndex = y / yStep;
+      const majorIndex = (y - yMin) / yStep;
       if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
 
       const py = sy(y);
@@ -1904,7 +2009,9 @@ function drawGridAndAxes(ctx, layout, chart) {
 
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText(fmt(x, 8), px, margin.top + plotH + 10);
+    const atMovedCrossing = x === 0 && yAxisX !== margin.left && px === yAxisX;
+    if (atMovedCrossing) ctx.textAlign = "left";
+    ctx.fillText(fmt(x, 8), px + (atMovedCrossing ? 6 : 0), xAxisY + 10);
   }
 
   for (const y of yTicks.values) {
@@ -1920,16 +2027,20 @@ function drawGridAndAxes(ctx, layout, chart) {
 
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(fmt(y, 8), margin.left - 10, py);
+    // One zero label is enough when both axes meet inside the plot.
+    if (!(y === 0 && xAxisY !== margin.top + plotH && yAxisX !== margin.left && xTicks.values.includes(0))) {
+      ctx.fillText(fmt(y, 8), yAxisX - 10, py);
+    }
   }
 
-  // Positive axes only: origin at bottom-left, no negative regions.
+  // Preserve the connected corner in the default layout; moved axes are separate lines.
   ctx.strokeStyle = "#111827";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(margin.left, margin.top);
-  ctx.lineTo(margin.left, margin.top + plotH);
-  ctx.lineTo(margin.left + plotW, margin.top + plotH);
+  ctx.moveTo(yAxisX, margin.top);
+  ctx.lineTo(yAxisX, margin.top + plotH);
+  if (yAxisX !== margin.left || xAxisY !== margin.top + plotH) ctx.moveTo(margin.left, xAxisY);
+  ctx.lineTo(margin.left + plotW, xAxisY);
   ctx.stroke();
 
   // ticks
@@ -1937,31 +2048,34 @@ function drawGridAndAxes(ctx, layout, chart) {
   for (const x of xTicks.values) {
     const px = sx(x);
     ctx.beginPath();
-    ctx.moveTo(px, margin.top + plotH);
-    ctx.lineTo(px, margin.top + plotH + 6);
+    ctx.moveTo(px, xAxisY);
+    ctx.lineTo(px, xAxisY + 6);
     ctx.stroke();
   }
   for (const y of yTicks.values) {
     const py = sy(y);
     ctx.beginPath();
-    ctx.moveTo(margin.left - 6, py);
-    ctx.lineTo(margin.left, py);
+    ctx.moveTo(yAxisX - 6, py);
+    ctx.lineTo(yAxisX, py);
     ctx.stroke();
   }
 
   return gridMessage;
 }
 
-function drawFitCurve(ctx, layout, fitFn, color = "#111827") {
-  const { xMax, yMax, sx, sy } = layout;
+function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = []) {
+  const { xMin, xMax, yMin, yMax, sx, sy } = layout;
   if (fitFn) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     let started = false;
+    let previousX = xMin;
     const samples = 400;
     for (let i = 0; i <= samples; i++) {
-      const x = xMax * i / samples;
+      const x = xMin + (xMax - xMin) * i / samples;
+      if (discontinuities.some(point => previousX < point && x >= point)) started = false;
+      previousX = x;
 
       let y = NaN;
       try {
@@ -1970,7 +2084,7 @@ function drawFitCurve(ctx, layout, fitFn, color = "#111827") {
         y = NaN;
       }
 
-      if (Number.isFinite(y) && y >= 0 && y <= yMax) {
+      if (Number.isFinite(y) && y >= yMin && y <= yMax) {
         const px = sx(x), py = sy(y);
         if (!started) {
           ctx.moveTo(px, py);
@@ -1988,9 +2102,9 @@ function drawFitCurve(ctx, layout, fitFn, color = "#111827") {
 }
 
 function drawTrace(ctx, layout, fitFn, trace) {
-  const { xMax, yMax, margin, plotW, plotH, sx, sy } = layout;
+  const { xMin, xMax, yMin, yMax, sx, sy, xAxisY, yAxisX } = layout;
   if (trace.enabled && trace.x != null && fitFn) {
-    const x = Math.max(0, Math.min(xMax, trace.x));
+    const x = Math.max(xMin, Math.min(xMax, trace.x));
     let y = NaN;
 
     try {
@@ -1999,7 +2113,7 @@ function drawTrace(ctx, layout, fitFn, trace) {
       y = NaN;
     }
 
-    if (Number.isFinite(y) && y >= 0 && y <= yMax) {
+    if (Number.isFinite(y) && y >= yMin && y <= yMax) {
       const px = sx(x);
       const py = sy(y);
 
@@ -2012,9 +2126,9 @@ function drawTrace(ctx, layout, fitFn, trace) {
       // Pysty- ja vaakasuora apuviiva akseleille.
       ctx.beginPath();
       ctx.moveTo(px, py);
-      ctx.lineTo(px, margin.top + plotH);
+      ctx.lineTo(px, xAxisY);
       ctx.moveTo(px, py);
-      ctx.lineTo(margin.left, py);
+      ctx.lineTo(yAxisX, py);
       ctx.stroke();
 
       ctx.setLineDash([]);
@@ -2028,8 +2142,8 @@ function drawTrace(ctx, layout, fitFn, trace) {
 }
 
 function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
-  const { xMax, yMax, sx, sy } = layout;
-  const visible = allData.filter(p => p.x <= xMax && p.y <= yMax);
+  const { xMin, xMax, yMin, yMax, sx, sy } = layout;
+  const visible = allData.filter(p => p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax);
   const visibleIncluded = visible.filter(p => !p.ignored);
   const visibleIgnored = visible.filter(p => p.ignored);
 
@@ -2118,133 +2232,136 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   activeSeries().rows = Array.from({ length: 5 }, () => createDataRow());
   renderDataTable(activeSeries());
   syncMinorGridControls();
-  draw();
+  refreshAfterEdit();
 });
 
-["xMax", "yMax", "xStep", "yStep"].forEach(id => {
+AXIS_FIELDS.forEach(id => {
   const element = document.getElementById(id);
+  axisDrafts[id] = String(element.value);
   let debounceTimer = null;
 
-  function commitAxisValue({ restoreInvalid = false } = {}) {
+  function commitAxisValue({ finalize = false, render = true } = {}) {
     clearTimeout(debounceTimer);
     debounceTimer = null;
-
-    const value = parseNum(element.value);
-
-    if (Number.isFinite(value) && value > 0) {
-      const axis = id[0];
-      if (id.endsWith("Step") && axisTicks(appState.chart[`${axis}Max`], value).reduced) {
-        axisStepErrors[axis] = `Virhe: ${axis}-akselin askel on liian pieni (enintään 20 pääväliä). Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(appState.chart[id], 8)}.`;
-        draw();
-        return;
-      }
-      appState.chart[id] = value;
-      axisStepErrors[axis] = "";
-      if (id.endsWith("Max")) {
-        axisStepErrors[axis] = "";
-        syncAxisSteps();
-      }
-      draw();
-      return;
-    }
-
-    // Tyhjä tai virheellinen arvo ei koskaan muuta kuvaajaa.
-    // Askelen käsin syötetty arvo säilyy myös blur/Enter-tapahtumissa.
-    if (restoreInvalid) {
-      if (id.endsWith("Step")) {
-        axisStepErrors[id[0]] = `Virhe: ${id[0]}-akselin askeleen on oltava positiivinen luku. Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(appState.chart[id], 8)}.`;
-      } else {
-        element.value = appState.chart[id];
-      }
-      draw();
-    }
+    axisDrafts[id] = String(element.value);
+    const axis = id[0];
+    const result = evaluateAxisEdit(readAxis(appState.chart, axis), id.slice(1).toLowerCase(), axisDrafts[id], axis, finalize);
+    for (const field of ["Min", "Max", "Step"]) appState.chart[`${axis}${field}`] = result.axis[field.toLowerCase()];
+    if (result.rangeError !== null) axisRangeErrors[id] = result.rangeError;
+    if (result.stepError !== null) axisStepErrors[axis] = result.stepError;
+    if (result.stepInput !== null) setAxisStepInput(axis, result.stepInput);
+    if (render) draw();
   }
 
   element.addEventListener("input", () => {
+    axisDrafts[id] = String(element.value);
     axisStepErrors[id[0]] = "";
     clearTimeout(debounceTimer);
+    if (id.endsWith("Max") && String(element.value).trim() === "") {
+      commitAxisValue();
+      return;
+    }
 
     // Odota, onko käyttäjä vielä kirjoittamassa tai pyyhkimässä.
     // Näin esim. 20 -> 2 -> "" nopeasti ei koskaan piirrä arvoa 2.
     debounceTimer = setTimeout(() => {
       commitAxisValue();
-    }, 300);
+    }, AXIS_POLICY.inputDelay);
   });
 
   axisCommitters.set(id, commitAxisValue);
 
   element.addEventListener("blur", () => {
-    commitAxisValue({ restoreInvalid: true });
+    commitAxisValue({ finalize: true });
   });
 
   element.addEventListener("change", () => {
-    commitAxisValue({ restoreInvalid: true });
+    commitAxisValue({ finalize: true });
   });
 
   element.addEventListener("keydown", event => {
     if (event.key !== "Enter") return;
 
     event.preventDefault();
-    commitAxisValue({ restoreInvalid: true });
+    commitAxisValue({ finalize: true });
     element.blur();
   });
 });
 
-const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
+const deferredAxisFields = new Set(AXIS_FIELDS);
 
-["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
+function handleSettingEdit(id) {
+  updateSetting(id, true);
+  if (id === "xTitle" || id === "yTitle") syncTableHeaders();
+  if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
+  if (id === "showMinorGrid") syncMinorGridControls();
+  if (id === "showAdvancedSettings") syncAdvancedSettings();
+  refreshAfterEdit();
+}
+
+["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showAdvancedSettings","xAxisPosition","yAxisPosition","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
   // Axis max/step fields are intentionally NOT redrawn on every keystroke.
   // This prevents temporary values such as 20 -> 2 -> "" from making
   // the graph jump while the user is replacing a number.
-  if (!deferredAxisFields.has(id)) {
-    element.addEventListener("input", () => {
-      updateSetting(id, true);
-      if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-      if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
-      if (id === "showMinorGrid") syncMinorGridControls();
-      draw();
-    });
-  }
-
-  element.addEventListener("change", () => {
-    if (deferredAxisFields.has(id)) return;
-    updateSetting(id, true);
-    if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-    if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
-    if (id === "showMinorGrid") syncMinorGridControls();
-    draw();
-  });
+  if (deferredAxisFields.has(id)) return;
+  const handleEdit = () => handleSettingEdit(id);
+  element.addEventListener("input", handleEdit);
+  element.addEventListener("change", handleEdit);
 });
 
 for (let i = 0; i < 5; i++) addRow();
 
 
-async function copyChartToClipboard() {
-  const status = document.getElementById("chartCopyStatus");
-  try {
-    // Piirrä kuvaaja juuri ennen kopiointia, jotta myös aktiivinen Trace
-    // (punainen piste ja katkoviivat) tulee varmasti mukaan PNG-kuvaan.
-    draw();
-    await new Promise(resolve => requestAnimationFrame(resolve));
+const statusTimers = new Map();
 
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("Kuvan luonti epäonnistui");
+function setCopyStatus(id, message, { error = false, timeout = 0 } = {}) {
+  clearTimeout(statusTimers.get(id));
+  statusTimers.delete(id);
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.classList.toggle("grid-warning", error);
+  if (timeout) statusTimers.set(id, setTimeout(() => {
+    element.textContent = "";
+    element.classList.remove("grid-warning");
+    statusTimers.delete(id);
+  }, timeout));
+}
 
-    if (navigator.clipboard && window.ClipboardItem) {
-      await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob })
-      ]);
-      status.textContent = "Kopioitu!";
-      setTimeout(() => status.textContent = "", 1500);
-    } else {
-      throw new Error("Kuvan kopiointi ei ole tuettu tässä selaimessa");
+async function writeClipboardPayload({ plainText, htmlTable, image }) {
+  const clipboard = navigator.clipboard;
+  if (!clipboard) throw new Error("Leikepöytä ei ole käytettävissä.");
+  const richData = image ? { "image/png": image } : htmlTable ? {
+    "text/html": new Blob([htmlTable], { type: "text/html" }),
+    "text/plain": new Blob([plainText], { type: "text/plain" })
+  } : null;
+  if (richData) {
+    try {
+      await clipboard.write([new ClipboardItem(richData)]);
+      return image ? "image" : "html";
+    } catch (error) {
+      if (plainText === undefined) throw error;
     }
-  } catch (err) {
-    status.textContent = "Kopiointi epäonnistui";
-    console.error(err);
+  }
+  await clipboard.writeText(plainText);
+  return "text";
+}
+
+async function createChartImage() {
+  draw(); // Canvas drawing is synchronous; the PNG includes the current trace.
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Kuvan luonti epäonnistui");
+  return blob;
+}
+
+async function copyChartToClipboard() {
+  try {
+    await writeClipboardPayload({ image: await createChartImage() });
+    setCopyStatus("chartCopyStatus", "Kopioitu!", { timeout: 1500 });
+  } catch {
+    setCopyStatus("chartCopyStatus", "Kopiointi epäonnistui", { error: true });
   }
 }
 
@@ -2321,29 +2438,11 @@ function buildTableClipboard(series, chart) {
 }
 
 async function copyTableToClipboard() {
-  const status = document.getElementById("tableCopyStatus");
-  const { plainText, htmlTable } = buildTableClipboard(activeSeries(), appState.chart);
   try {
-    await navigator.clipboard.write([
-      new ClipboardItem({
-        "text/html": new Blob([htmlTable], { type: "text/html" }),
-        "text/plain": new Blob([plainText], { type: "text/plain" })
-      })
-    ]);
-
-    status.textContent = "Taulukko kopioitu!";
-    setTimeout(() => status.textContent = "", 1800);
-  } catch (err) {
-    console.error(err);
-
-    try {
-      await navigator.clipboard.writeText(plainText);
-      status.textContent = "Data kopioitu!";
-      setTimeout(() => status.textContent = "", 1800);
-    } catch {
-      status.textContent = "Kopiointi epäonnistui";
-      setTimeout(() => status.textContent = "", 1800);
-    }
+    const format = await writeClipboardPayload(buildTableClipboard(activeSeries(), appState.chart));
+    setCopyStatus("tableCopyStatus", format === "html" ? "Taulukko kopioitu!" : "Data kopioitu!", { timeout: 1800 });
+  } catch {
+    setCopyStatus("tableCopyStatus", "Kopiointi epäonnistui", { error: true, timeout: 1800 });
   }
 }
 
@@ -2358,16 +2457,18 @@ function escapeHtml(str) {
 
 const traceBtn = document.getElementById("traceBtn");
 
-traceBtn.addEventListener("click", () => {
-  appState.trace.enabled = !appState.trace.enabled;
+function syncTraceControls() {
   traceBtn.classList.toggle("active", appState.trace.enabled);
   traceBtn.setAttribute("aria-pressed", String(appState.trace.enabled));
+  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
+}
 
+traceBtn.addEventListener("click", () => {
+  appState.trace.enabled = !appState.trace.enabled;
   if (!appState.trace.enabled) {
     appState.trace.x = null;
   }
-
-  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
+  syncTraceControls();
   draw();
 });
 
@@ -2378,7 +2479,7 @@ canvas.addEventListener("click", (event) => {
   const clickX = event.clientX - rect.left;
   const clickY = event.clientY - rect.top;
 
-  const { margin, plotW, plotH, xMax } = currentTraceGeometry;
+  const { margin, plotW, plotH, xMin, xMax } = currentTraceGeometry;
   const insidePlot =
     clickX >= margin.left &&
     clickX <= margin.left + plotW &&
@@ -2387,7 +2488,7 @@ canvas.addEventListener("click", (event) => {
 
   if (!insidePlot) return;
 
-  appState.trace.x = ((clickX - margin.left) / plotW) * xMax;
+  appState.trace.x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
   draw();
 });
 
@@ -2408,18 +2509,19 @@ document.getElementById("seriesColor").addEventListener("input", event => {
 
 // Versioned sharing format. Internal IDs, DOM state and calculated fits are omitted.
 const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
-const sharedChartKeys = ["xTitle", "yTitle", "xMax", "yMax", "xStep", "yStep",
-  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "showGrid", "showMinorGrid"];
+const sharedChartKeys = ["xTitle", "yTitle", "xMin", "xMax", "yMin", "yMax", "xStep", "yStep",
+  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "showGrid", "showMinorGrid", "showAdvancedSettings",
+  "xAxisPosition", "yAxisPosition"];
 const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
   "cubic", "exponentialE", "exponentialQ", "sqrt", "inverse"];
 
-function createSnapshot() {
+function createSnapshot(state = appState) {
   return validateSnapshot({
     version: 1,
-    chart: Object.fromEntries(sharedChartKeys.map(key => [key, appState.chart[key]])),
-    active: appState.series.findIndex(series => series.id === appState.activeSeriesId),
-    trace: { ...appState.trace },
-    series: appState.series.map(series => ({
+    chart: Object.fromEntries(sharedChartKeys.map(key => [key, state.chart[key]])),
+    active: state.series.findIndex(series => series.id === state.activeSeriesId),
+    trace: { ...state.trace },
+    series: state.series.map(series => ({
       number: series.number, name: series.name, color: series.color,
       rows: series.rows.map(row => [row.xText, row.yText, row.ignored]),
       fit: { ...series.fit, initialValueEdited: !!series.fit.initialValueEdited }
@@ -2440,9 +2542,23 @@ function validateSnapshot(value) {
   if (value.version !== 1) throw new Error("Tätä jakolinkin versiota ei tueta.");
   const c = object(value.chart), chart = {};
   for (const key of ["xTitle", "yTitle"]) chart[key] = text(c[key], 512);
-  for (const key of ["xMax", "yMax", "xStep", "yStep"]) chart[key] = number(c[key], Number.MIN_VALUE);
-  for (const axis of ["x", "y"]) if (axisTicks(chart[`${axis}Max`], chart[`${axis}Step`]).reduced) invalid();
-  for (const key of ["xMinorDivisions", "yMinorDivisions"]) chart[key] = number(c[key], 1, 10, true);
+  for (const key of ["xStep", "yStep"]) chart[key] = number(c[key], Number.MIN_VALUE);
+  for (const axis of ["x", "y"]) {
+    // Older links omit minima; reveal any nonzero minimum saved before the toggle existed.
+    const min = chart[`${axis}Min`] = number(c[`${axis}Min`] === undefined ? 0 : c[`${axis}Min`], -Number.MAX_VALUE);
+    const max = chart[`${axis}Max`] = number(c[`${axis}Max`], -Number.MAX_VALUE);
+    if (!validAxisRange({ min, max }) || denseAxisStep(readAxis(chart, axis))) invalid();
+  }
+  chart.showAdvancedSettings = c.showAdvancedSettings === undefined
+    ? chart.xMin !== 0 || chart.yMin !== 0 : bool(c.showAdvancedSettings);
+  // Older links could store zero positions behind an unchecked enable box.
+  const positionsEnabled = c.customAxisPositions === undefined ? true : bool(c.customAxisPositions);
+  for (const key of ["xAxisPosition", "yAxisPosition"]) {
+    chart[key] = c[key] === undefined ? "edge" : c[key];
+    if (!["edge", "zero"].includes(chart[key])) invalid();
+    if (!positionsEnabled) chart[key] = "edge";
+  }
+  for (const key of ["xMinorDivisions", "yMinorDivisions"]) chart[key] = number(c[key], 1, AXIS_POLICY.maxMinorDivisions, true);
   chart.axisFontSize = number(c.axisFontSize, 70, 160);
   for (const key of ["showGrid", "showMinorGrid"]) chart[key] = bool(c[key]);
   if (!Array.isArray(value.series) || !value.series.length || value.series.length > SHARE_LIMITS.series) invalid();
@@ -2469,7 +2585,7 @@ function validateSnapshot(value) {
   });
   const trace = object(value.trace);
   return { version: 1, chart, series, active: number(value.active, 0, series.length - 1, true),
-    trace: { enabled: bool(trace.enabled), x: trace.x === null ? null : number(trace.x, 0) } };
+    trace: { enabled: bool(trace.enabled), x: trace.x === null ? null : number(trace.x, -Number.MAX_VALUE) } };
 }
 
 async function readBoundedStream(stream, limit) {
@@ -2519,40 +2635,54 @@ async function decodeSnapshot(payload) {
   }
 }
 
-function applySnapshot(snapshot) {
-  // Validate everything before changing any existing work.
+function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
+  let rowId = 1;
   const series = value.series.map((s, i) => ({ ...s, id: `series-${i + 1}`,
-    rows: s.rows.map(([x, y, ignored]) => createDataRow(x, y, ignored)) }));
-  appState.chart = value.chart;
-  appState.series = series;
-  appState.activeSeriesId = series[value.active].id;
-  appState.trace = value.trace;
-  nextSeriesId = series.length + 1;
-  axisStepErrors.x = axisStepErrors.y = "";
+    rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
+  return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
+}
+
+function syncAllControls() {
   for (const key of sharedChartKeys) {
     const element = document.getElementById(key);
-    if (typeof value.chart[key] === "boolean") element.checked = value.chart[key];
-    else element.value = String(value.chart[key]);
+    const value = appState.chart[key];
+    if (typeof value === "boolean") element.checked = value;
+    else element.value = String(value);
+    if (AXIS_FIELDS.includes(key)) axisDrafts[key] = String(value);
   }
   syncActiveSeriesControls();
+  syncAdvancedSettings();
   syncTableHeaders();
   syncMinorGridControls();
-  traceBtn.classList.toggle("active", appState.trace.enabled);
-  traceBtn.setAttribute("aria-pressed", String(appState.trace.enabled));
-  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
+  syncTraceControls();
+}
+
+function applySnapshot(snapshot) {
+  // Build a complete replacement before mutating the live model or controls.
+  const state = stateFromSnapshot(snapshot);
+  Object.assign(appState, state);
+  nextSeriesId = state.series.length + 1;
+  nextRowId = state.series.reduce((total, series) => total + series.rows.length, 1);
+  axisStepErrors.x = axisStepErrors.y = "";
+  for (const key of Object.keys(axisRangeErrors)) axisRangeErrors[key] = "";
+  syncAllControls();
+  refreshAfterEdit();
+}
+
+function finishAxisEdits() {
+  for (const commit of axisCommitters.values()) commit({ finalize: true, render: false });
   draw();
+  for (const id of AXIS_FIELDS) {
+    if (parseNum(axisDrafts[id]) !== appState.chart[id]) {
+      throw new Error("Korjaa akselikentän virheellinen arvo ennen jakamista.");
+    }
+  }
 }
 
 async function createShareURL() {
   const url = new URL(window.location.href);
-  // Finish pending axis edits, and refuse to share a misleading draft value.
-  for (const commit of axisCommitters.values()) commit({ restoreInvalid: true });
-  for (const id of ["xMax", "yMax", "xStep", "yStep"]) {
-    if (parseNum(document.getElementById(id).value) !== appState.chart[id]) {
-      throw new Error("Korjaa akselikentän virheellinen arvo ennen jakamista.");
-    }
-  }
+  finishAxisEdits();
   syncInitialValueDefaults();
   const payload = await encodeSnapshot(createSnapshot());
   url.hash = `plot=${payload}`;
@@ -2562,25 +2692,22 @@ async function createShareURL() {
 
 async function copyShareLink() {
   const button = document.getElementById("shareChartBtn");
-  const status = document.getElementById("shareStatus");
   button.disabled = true;
-  status.classList.remove("grid-warning");
-  status.textContent = "Luodaan jakolinkkiä…";
+  setCopyStatus("shareStatus", "Luodaan jakolinkkiä…");
   try {
     const url = await createShareURL();
     try {
-      await navigator.clipboard.writeText(url);
-      status.textContent = "Jakolinkki kopioitu!";
+      await writeClipboardPayload({ plainText: url });
+      setCopyStatus("shareStatus", "Jakolinkki kopioitu!");
     } catch {
       const field = document.getElementById("shareLinkText");
       field.value = url;
       document.getElementById("shareLinkDialog").showModal();
       field.focus(); field.select();
-      status.textContent = "Kopioi linkki avautuneesta ikkunasta.";
+      setCopyStatus("shareStatus", "Kopioi linkki avautuneesta ikkunasta.");
     }
   } catch (error) {
-    status.classList.add("grid-warning");
-    status.textContent = error.message;
+    setCopyStatus("shareStatus", error.message, { error: true });
   } finally {
     button.disabled = false;
   }
@@ -2593,16 +2720,16 @@ async function initializeApp() {
     shell.inert = true;
     try {
       applySnapshot(await decodeSnapshot(hash.slice(6)));
-      document.getElementById("shareStatus").textContent = "Jaettu kuvaaja avattu.";
+      setCopyStatus("shareStatus", "Jaettu kuvaaja avattu.");
       return;
     } catch (error) {
-      document.getElementById("shareStatus").classList.add("grid-warning");
-      document.getElementById("shareStatus").textContent = error.message;
+      setCopyStatus("shareStatus", error.message, { error: true });
     } finally {
       shell.inert = false;
     }
   }
   syncAxisSteps(); syncTableHeaders(); syncMinorGridControls();
+  syncAdvancedSettings();
   updateOriginConstraintVisibility(); updateSeriesLabels(); draw();
 }
 
