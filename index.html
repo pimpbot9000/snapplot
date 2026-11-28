@@ -46,14 +46,14 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin: 0 0 7px;
+    gap: 12px;
+    margin: 0 0 12px;
     flex: 0 0 auto;
   }
 
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
     flex: 0 0 auto;
     color: var(--accent);
   }
@@ -67,8 +67,8 @@
   }
 
   .tagline {
-    margin-top: 2px;
-    font-size: 11px;
+    margin-top: 4px;
+    font-size: 16px;
     line-height: 1.1;
     color: var(--muted);
     font-weight: 600;
@@ -77,7 +77,7 @@
 
   h1 {
     margin: 0;
-    font-size: 21px;
+    font-size: 30px;
     line-height: 1.1;
   }
 
@@ -102,7 +102,27 @@
   }
 
   .controls {
-    overflow: hidden;
+    overflow-y: auto;
+  }
+
+  .axis-group {
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .axis-group legend,
+  #fitHeading {
+    padding: 0 6px 0 0;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #fitHeading {
+    margin: 8px 0 2px;
   }
 
   .field {
@@ -222,7 +242,21 @@
     min-height: 14px;
   }
 
+  .grid-warning:not(:empty) {
+    margin: 8px 0;
+    padding: 10px;
+    border: 1px solid #fca5a5;
+    border-left: 4px solid var(--danger);
+    border-radius: 7px;
+    background: #fef2f2;
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
   .chart-wrap {
+    position: relative;
     width: 100%;
     flex: 1 1 auto;
     min-width: 0;
@@ -232,8 +266,10 @@
 
   canvas {
     display: block;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     background: #fff;
     border-radius: 7px;
   }
@@ -255,6 +291,66 @@
   .data-header strong {
     font-size: 14px;
   }
+
+  .series-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .series-tabs[hidden], .series-properties[hidden] { display: none; }
+
+  .series-tabs button {
+    flex: 0 0 auto;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .series-tabs button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .series-properties {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 50px;
+    gap: 8px;
+  }
+
+  #seriesColor { width: 100%; height: 30px; padding: 2px; }
+  #activeSeriesLabel { color: var(--accent); overflow-wrap: anywhere; }
+
+  .series-fit-controls {
+    margin-top: 16px;
+  }
+
+  .series-divider {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 18px 0 8px;
+  }
+
+  .add-series-extra {
+    display: block;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .add-series-extra[hidden] { display: none; }
+
+  .add-series-extra:hover {
+    color: var(--accent);
+    background: #eff6ff;
+  }
+
+  #fitEquation { overflow-wrap: anywhere; }
 
   .buttons {
     display: flex;
@@ -316,7 +412,6 @@
     flex: 1 1 auto;
     overflow-y: auto;
     overflow-x: hidden;
-    border-top: 1px solid #eef0f3;
   }
 
   tfoot td {
@@ -361,6 +456,73 @@
     padding: 3px 5px !important;
   }
 
+  .data-panel thead th,
+  .data-panel tbody td {
+    border: 1px solid var(--line);
+  }
+
+  .data-panel thead th {
+    padding: 7px 4px;
+    background: #f3f4f6;
+  }
+
+  .data-panel tbody td {
+    padding: 0;
+  }
+
+  .data-panel thead .ignore-col {
+    background: #fff;
+  }
+
+  .data-panel thead .row-actions {
+    border: 0;
+    background: transparent;
+  }
+
+  /* Frame the two data columns separately from the row controls. */
+  .data-panel thead th:first-child,
+  .data-panel tbody td:first-child {
+    border-left: 1px solid #6b7280;
+  }
+
+  .data-panel thead th:nth-child(2),
+  .data-panel tbody td:nth-child(2) {
+    border-right: 1px solid #6b7280;
+  }
+
+  .data-panel thead th:nth-child(-n+2) {
+    border-top: 1px solid #6b7280;
+  }
+
+  .data-panel tbody tr:last-child td:nth-child(-n+2) {
+    border-bottom: 1px solid #6b7280;
+  }
+
+  .data-panel input.data-input {
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .data-panel input.data-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: #eff6ff;
+  }
+
+  .data-panel tbody .delete {
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .data-panel tbody .delete:hover {
+    background: #fee2e2;
+  }
+
   .ignore-col {
     width: 52px;
   }
@@ -391,7 +553,7 @@
 
   @media (max-height: 700px) {
     .wrap { padding-top:7px; padding-bottom:7px; padding-left:clamp(12px, 2.5vw, 28px); padding-right:clamp(12px, 2.5vw, 28px); }
-    .brand { margin-bottom:4px; gap:7px; } .brand-logo { width:27px; height:27px; } h1 { font-size:18px; }
+    .brand { margin-bottom:8px; gap:10px; } .brand-logo { width:40px; height:40px; } h1 { font-size:26px; }
     .layout { grid-template-columns: 250px minmax(450px, 0.82fr) 290px; gap: 7px; }
     .panel { padding: 7px; }
     .field { margin-bottom: 5px; }
@@ -457,17 +619,17 @@
     }
 
     .brand-logo {
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
       flex: 0 0 auto;
     }
 
     h1 {
-      font-size: 21px;
+      font-size: 28px;
     }
 
     .tagline {
-      font-size: 10px;
+      font-size: 13px;
     }
 
     .layout {
@@ -524,8 +686,6 @@
 
     canvas#chart {
       display: block;
-      width: 100% !important;
-      height: 100% !important;
       min-height: 0;
       max-height: none;
       touch-action: manipulation;
@@ -667,92 +827,67 @@
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo">
     <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
     <path d="M11 36V12M11 36H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M14 32C19 30 21 24 25 23C29 22 31 15 37 13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-    <circle cx="16" cy="30" r="2.4" fill="currentColor"/>
-    <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
-    <circle cx="31" cy="18" r="2.4" fill="currentColor"/>
-    <circle cx="37" cy="13" r="2.4" fill="currentColor"/>
+    <path d="M14 32L38 12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="15" cy="27" r="2.4" fill="currentColor"/>
+    <circle cx="23" cy="28" r="2.4" fill="currentColor"/>
+    <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
+    <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
   <div class="brand-text"><h1>FuzzPlot</h1><div class="tagline">Zero Fuss, Just Plot!</div></div>
 </div>
 
   <div class="layout">
     <section class="panel controls">
-      <div class="axis-grid">
+      <fieldset class="axis-group">
+        <legend>Vaaka-akseli (x)</legend>
         <div class="field">
-          <label for="xTitle">x-akselin otsikko</label>
-          <input id="xTitle" type="text" value="Aika (s)">
+          <label for="xTitle">Otsikko</label>
+          <input id="xTitle" type="text" value="aika (s)">
         </div>
         <div class="field">
-          <label for="yTitle">y-akselin otsikko</label>
-          <input id="yTitle" type="text" value="Matka (m)">
-        </div>
-      </div>
-
-      <div class="axis-grid">
-        <div class="field">
-          <label for="xMax">x-akselin maksimi</label>
+          <label for="xMax">Maksimi</label>
           <input id="xMax" type="number" min="0" step="any" value="10">
         </div>
-        <div class="field">
-          <label for="yMax">y-akselin maksimi</label>
-          <input id="yMax" type="number" min="0" step="any" value="20">
-        </div>
-      </div>
-
-      <div class="axis-grid">
         <div class="axis-step-row">
           <div class="field">
-            <label for="xStep">x-akselin askel</label>
+            <label for="xStep">Askel</label>
             <input id="xStep" type="number" min="0" step="any" value="1">
           </div>
           <div class="field">
-            <label for="xMinorDivisions">apuruudut</label>
-            <input id="xMinorDivisions" type="number" min="1" step="1" value="2" disabled>
+            <label for="xMinorDivisions">Apuruudut</label>
+            <input id="xMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
           </div>
         </div>
+      </fieldset>
 
+      <fieldset class="axis-group">
+        <legend>Pystyakseli (y)</legend>
+        <div class="field">
+          <label for="yTitle">Otsikko</label>
+          <input id="yTitle" type="text" value="matka (m)">
+        </div>
+        <div class="field">
+          <label for="yMax">Maksimi</label>
+          <input id="yMax" type="number" min="0" step="any" value="20">
+        </div>
         <div class="axis-step-row">
           <div class="field">
-            <label for="yStep">y-akselin askel</label>
+            <label for="yStep">Askel</label>
             <input id="yStep" type="number" min="0" step="any" value="2">
           </div>
           <div class="field">
-            <label for="yMinorDivisions">apuruudut</label>
-            <input id="yMinorDivisions" type="number" min="1" step="1" value="2" disabled>
+            <label for="yMinorDivisions">Apuruudut</label>
+            <input id="yMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
           </div>
         </div>
-      </div>
+      </fieldset>
 
       <div class="field">
-        <label for="fitType">Sovitus</label>
-        <select id="fitType">
-          <option value="none">Ei sovitusta</option>
-          <option value="linear">Lineaarinen: y = kx + b</option>
-          <option value="proportional">Suoraan verrannollisuus: y = kx</option>
-          <option value="quadratic">Kvadraattinen: y = ax²</option>
-          <option value="exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
-          <option value="exponentialQ">Eksponentiaalinen: y = aq^x</option>
-          <option value="sqrt">Neliöjuuri: y = k√x</option>
-          <option value="inverse">Kääntäen verrannollinen: y = k/x</option>
-          <option value="quadraticGeneral">Toisen asteen: y = ax² + bx + c</option>
-          <option value="cubic">Kuutiollinen: y = ax³ + bx² + cx + d</option>
-        </select>
-      </div>
-
-      <div class="field" id="originConstraintField" style="display:none;">
-        <label style="display:flex;align-items:center;gap:7px;font-weight:600;">
-          <input type="checkbox" id="throughOrigin">
-          Käyrä kulkee origon kautta
-        </label>
-      </div>
-
-      <div class="field">
-        <label for="axisFontSize">Akselitekstin koko: <span id="axisFontSizeValue">100</span> %</label>
+        <label for="axisFontSize">Tekstin koko: <span id="axisFontSizeValue">100</span> %</label>
         <input id="axisFontSize" type="range" min="70" max="160" step="5" value="100">
       </div>
 
-      <div id="fitEquation"></div>
+      <div id="gridStatus" class="grid-warning" role="status"></div>
 
       <div class="option-row">
         <label><input type="checkbox" id="showGrid" checked> Ruudukko</label>
@@ -761,7 +896,7 @@
 
       <p class="hint">
         Vain positiiviset akselit näytetään. Pilkku käy desimaalierottimeksi.
-        Maksimin tai askeleen voi jättää tyhjäksi, jolloin sopiva arvo valitaan automaattisesti.
+        Valitse akselien maksimit ja askeleet itse mittausaineistoon sopiviksi.
       </p>
     </section>
 
@@ -799,9 +934,20 @@
     <section class="panel data-panel">
       <div class="data-header">
         <strong>Data</strong>
+        <div id="seriesTabs" class="series-tabs" role="group" aria-label="Muokattava datasarja" hidden></div>
+        <div id="seriesProperties" class="series-properties" hidden>
+          <div>
+            <label for="seriesName">Sarjan nimi</label>
+            <input id="seriesName" type="text" maxlength="40" value="Datasarja 1">
+          </div>
+          <div>
+            <label for="seriesColor">Väri</label>
+            <input id="seriesColor" type="color" value="#2563eb">
+          </div>
+        </div>
         <div class="buttons">
-          <button class="secondary" id="clearBtn">Tyhjennä</button>
-          <button class="secondary" id="copyTableBtn">Kopioi taulukko</button>
+          <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
+          <button class="secondary" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">Kopioi taulukko</button>
         </div>
         <span id="tableCopyStatus" class="copy-status"></span>
       </div>
@@ -825,6 +971,39 @@
             </tr>
           </tfoot>
         </table>
+        <div class="series-fit-controls">
+      <div class="field">
+        <label for="fitType">Sovitus<span id="seriesFitContext" hidden> · <span id="activeSeriesLabel">Datasarja 1</span></span></label>
+        <select id="fitType">
+          <option value="none">Ei sovitusta</option>
+          <option value="linear">Lineaarinen: y = kx + b</option>
+          <option value="proportional">Suoraan verrannollisuus: y = kx</option>
+          <option value="quadratic">Kvadraattinen: y = ax²</option>
+          <option value="quadraticGeneral">2. asteen polynomi: y = ax² + bx + c</option>
+          <option value="cubic">3. asteen polynomi: y = ax³ + bx² + cx + d</option>
+          <option value="exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
+          <option value="exponentialQ">Eksponentiaalinen: y = aq^x</option>
+          <option value="sqrt">Neliöjuuri: y = k√x</option>
+          <option value="inverse">Kääntäen verrannollisuus: y = k/x</option>       
+        </select>
+      </div>
+
+      <div class="field" id="originConstraintField" style="display:none;">
+        <label style="display:flex;align-items:center;gap:7px;font-weight:600;">
+          <input type="checkbox" id="throughOrigin">
+          Käyrä kulkee origon kautta
+        </label>
+      </div>
+
+      <div id="fitHeading" role="heading" aria-level="2" hidden>Sovitettu käyrä</div>
+      <div id="fitEquation"></div>
+      <div class="option-row" id="showFitEquationField" style="display:none;">
+        <label><input type="checkbox" id="showFitEquation"> Näytä yhtälö kuvaajassa</label>
+      </div>
+        </div>
+        <hr class="series-divider">
+        <button class="add-series-extra" id="addSeriesBtn">+ Lisää datasarja</button>
+        <button class="add-series-extra" id="removeSeriesBtn" hidden>− Poista datasarja</button>
       </div>
     </section>
   </div>
@@ -835,33 +1014,155 @@ const body = document.getElementById("dataBody");
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 
-let traceEnabled = false;
-let traceX = null;
-let currentTraceGeometry = null;
-
-const lastValidAxis = {
-  xMax: 10,
-  yMax: 20,
-  xStep: 1,
-  yStep: 2
+// Application model. Raw cell text is retained even while an edit is incomplete.
+let nextRowId = 1;
+let nextSeriesId = 2;
+const seriesColors = ["#2563eb", "#ff0000", "#059669", "#9333ea", "#dc2626", "#0891b2"];
+const appState = {
+  activeSeriesId: "series-1",
+  series: [{
+    id: "series-1", number: 1, name: "Datasarja 1", color: "#2563eb", rows: [],
+    fit: { type: "none", throughOrigin: false, showEquation: false }
+  }],
+  chart: {
+    xTitle: "", yTitle: "", xMax: 10, yMax: 20, xStep: 1, yStep: 2,
+    xMinorDivisions: 2, yMinorDivisions: 2,
+    axisFontSize: 100, showGrid: true, showMinorGrid: false
+  },
+  trace: { enabled: false, x: null }
 };
+let currentTraceGeometry = null;
+const axisStepErrors = { x: "", y: "" };
 
-function getPositiveAxisValue(id) {
-  const value = parseNum(document.getElementById(id).value);
+function activeSeries() {
+  return appState.series.find(series => series.id === appState.activeSeriesId);
+}
 
-  if (Number.isFinite(value) && value > 0) {
-    lastValidAxis[id] = value;
+function createDataRow(x = "", y = "", ignored = false) {
+  return { id: `row-${nextRowId++}`, xText: String(x), yText: String(y), ignored };
+}
+
+function seriesName(series) {
+  return series.name.trim() || "Nimetön sarja";
+}
+
+function addSeries() {
+  // Reuse free display numbers, while internal IDs remain unique.
+  let number = 1;
+  while (appState.series.some(series => series.number === number || series.name.trim() === `Datasarja ${number}`)) number++;
+  const series = {
+    id: `series-${nextSeriesId++}`, number, name: `Datasarja ${number}`,
+    color: seriesColors[(number - 1) % seriesColors.length],
+    rows: Array.from({ length: 5 }, () => createDataRow()),
+    fit: { type: "none", throughOrigin: false, showEquation: false }
+  };
+  appState.series.push(series);
+  selectSeries(series.id);
+}
+
+function removeSeries() {
+  if (appState.series.length <= 1) return;
+  const index = appState.series.findIndex(series => series.id === appState.activeSeriesId);
+  if (index < 0) return;
+  const series = appState.series[index];
+  if (seriesHasData(series) && !window.confirm(
+    `Poistetaanko datasarja ”${seriesName(series)}” ja sen tiedot? Poistoa ei voi perua.`
+  )) return;
+  appState.series.splice(index, 1);
+  selectSeries(appState.series[Math.min(index, appState.series.length - 1)].id);
+}
+
+function selectSeries(id) {
+  if (!appState.series.some(series => series.id === id)) return;
+  appState.activeSeriesId = id;
+  appState.trace.x = null;
+  const series = activeSeries();
+  renderDataTable(series);
+  document.getElementById("seriesName").value = series.name;
+  document.getElementById("seriesColor").value = series.color;
+  document.getElementById("fitType").value = series.fit.type;
+  document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
+  document.getElementById("showFitEquation").checked = series.fit.showEquation;
+  document.getElementById("tableCopyStatus").textContent = "";
+  updateSeriesLabels();
+  updateOriginConstraintVisibility();
+  draw();
+}
+
+function updateSeriesLabels() {
+  const multiple = appState.series.length > 1;
+  document.getElementById("removeSeriesBtn").hidden = !multiple;
+  document.getElementById("removeSeriesBtn").title = `Poista sarja: ${seriesName(activeSeries())}`;
+  const tabs = document.getElementById("seriesTabs");
+  tabs.hidden = !multiple;
+  document.getElementById("seriesProperties").hidden = !multiple;
+  document.getElementById("seriesFitContext").hidden = !multiple;
+  document.getElementById("clearBtn").textContent = multiple ? "Tyhjennä sarja" : "Tyhjennä";
+  document.getElementById("clearBtn").title = multiple ? "Tyhjennä valittu datasarja" : "Tyhjennä taulukko";
+  document.getElementById("copyTableBtn").title = multiple ? "Kopioi valitun datasarjan taulukko" : "Kopioi taulukko";
+  tabs.replaceChildren();
+  for (const series of appState.series) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary";
+    button.textContent = seriesName(series);
+    button.title = seriesName(series);
+    button.setAttribute("aria-pressed", String(series.id === appState.activeSeriesId));
+    button.addEventListener("click", () => selectSeries(series.id));
+    tabs.appendChild(button);
   }
+  document.getElementById("activeSeriesLabel").textContent = seriesName(activeSeries());
+  document.getElementById("traceBtn").title = multiple
+    ? `Trace: ${seriesName(activeSeries())}` : "Trace: klikkaa sovituskäyrää";
+}
 
-  return lastValidAxis[id];
+function prepareSeries(series) {
+  const points = parseSeriesRows(series.rows);
+  return { id: series.id, name: seriesName(series), color: series.color,
+    points, fit: calculateFit(points, series.fit), showEquation: series.fit.showEquation };
+}
+
+// DOM adapters: these are the only readers of settings controls.
+function updateSetting(id) {
+  const element = document.getElementById(id);
+  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation" };
+  if (id in fitKeys) {
+    activeSeries().fit[fitKeys[id]] = id === "fitType" ? element.value : element.checked;
+  } else if (["xMax", "yMax", "xStep", "yStep"].includes(id)) {
+    const value = parseNum(element.value);
+    if (Number.isFinite(value) && value > 0) appState.chart[id] = value;
+  } else if (id === "xMinorDivisions" || id === "yMinorDivisions") {
+    const value = parseNum(element.value);
+    appState.chart[id] = Number.isFinite(value) && value >= 1
+      ? Math.min(10, Math.round(value)) : 2;
+    if (value > 10) element.value = "10";
+  } else if (id === "showGrid" || id === "showMinorGrid") {
+    appState.chart[id] = element.checked;
+  } else if (id === "axisFontSize") {
+    appState.chart[id] = Number(element.value) || 100;
+  } else {
+    appState.chart[id] = element.value;
+  }
 }
 
 function addRow(x = "", y = "", ignored = false) {
+  const row = createDataRow(x, y, ignored);
+  const series = activeSeries();
+  series.rows.push(row);
+  renderDataRow(row, series);
+}
+
+function renderDataTable(series) {
+  body.replaceChildren();
+  series.rows.forEach(row => renderDataRow(row, series));
+}
+
+function renderDataRow(row, series) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td><input class="data-input x-input" type="text" inputmode="decimal" value="${x}"></td>
-    <td><input class="data-input y-input" type="text" inputmode="decimal" value="${y}"></td>
-    <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" title="Ohita sovituksessa" ${ignored ? "checked" : ""}></td>
+    <td><input class="data-input x-input" type="text" inputmode="decimal" value=""></td>
+    <td><input class="data-input y-input" type="text" inputmode="decimal" value=""></td>
+    <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" title="Ohita sovituksessa" ></td>
     <td><button class="delete" title="Poista rivi">×</button></td>
   `;
 
@@ -870,17 +1171,27 @@ function addRow(x = "", y = "", ignored = false) {
   const dataInputs = [xInput, yInput];
   const ignoreToggle = tr.querySelector(".ignore-toggle");
 
+  xInput.value = row.xText;
+  yInput.value = row.yText;
+  ignoreToggle.checked = row.ignored;
+  tr.dataset.rowId = row.id;
+
   function syncIgnoredState() {
     tr.classList.toggle("ignored-row", ignoreToggle.checked);
   }
 
   tr.querySelector(".delete").addEventListener("click", () => {
+    series.rows = series.rows.filter(item => item.id !== row.id);
     tr.remove();
     draw();
   });
 
   dataInputs.forEach(inp => {
-    inp.addEventListener("input", draw);
+    inp.addEventListener("input", () => {
+      row.xText = xInput.value;
+      row.yText = yInput.value;
+      draw();
+    });
 
     inp.addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
@@ -933,6 +1244,7 @@ function addRow(x = "", y = "", ignored = false) {
   });
 
   ignoreToggle.addEventListener("change", () => {
+    row.ignored = ignoreToggle.checked;
     syncIgnoredState();
     draw();
   });
@@ -952,34 +1264,26 @@ function parseNum(v) {
 
 
 function syncMinorGridControls() {
-  const enabled = document.getElementById("showMinorGrid").checked;
+  const enabled = appState.chart.showMinorGrid;
   document.getElementById("xMinorDivisions").disabled = !enabled;
   document.getElementById("yMinorDivisions").disabled = !enabled;
 }
 
 function syncTableHeaders() {
-  const xTitle = document.getElementById("xTitle").value.trim() || "x";
-  const yTitle = document.getElementById("yTitle").value.trim() || "y";
+  const xTitle = appState.chart.xTitle.trim() || "x";
+  const yTitle = appState.chart.yTitle.trim() || "y";
 
   document.getElementById("tableXHeader").textContent = xTitle;
   document.getElementById("tableYHeader").textContent = yTitle;
 }
 
-function getData() {
-  return [...body.querySelectorAll("tr")]
-    .map(tr => {
-      const xInput = tr.querySelector(".x-input");
-      const yInput = tr.querySelector(".y-input");
-      const ignoreToggle = tr.querySelector(".ignore-toggle");
-
-      return {
-        x: parseNum(xInput.value),
-        y: parseNum(yInput.value),
-        ignored: !!ignoreToggle?.checked
-      };
-    })
+// Pure data conversion; the source rows and their order are never modified.
+function parseSeriesRows(rows) {
+  return rows.map(row => ({
+    x: parseNum(row.xText), y: parseNum(row.yText), ignored: row.ignored
+  }))
     .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0)
-    .sort((a,b) => a.x - b.x);
+    .sort((a, b) => a.x - b.x);
 }
 
 function niceMax(value) {
@@ -1007,11 +1311,15 @@ function niceStep(maxVal, targetTicks = 10) {
   return nice * power;
 }
 
-function fmt(n) {
-  if (Math.abs(n) >= 1000 || (Math.abs(n) > 0 && Math.abs(n) < 0.01)) {
-    return n.toExponential(1).replace(".", ",");
+function fmt(n, significantDigits = 3) {
+  // Keep useful precision without exposing floating-point rounding noise.
+  const rounded = Number(n.toPrecision(significantDigits));
+  const magnitude = Math.abs(rounded);
+  if (magnitude >= 1e8 || (magnitude > 0 && magnitude < 0.0001)) {
+    const [mantissa, exponent] = rounded.toExponential(significantDigits - 1).split("e");
+    return `${Number(mantissa)}e${exponent}`.replace(".", ",");
   }
-  return String(Number(n.toFixed(6))).replace(".", ",");
+  return String(rounded).replace(".", ",");
 }
 
 
@@ -1109,228 +1417,48 @@ function formatPolynomial(coeffs, powers) {
     .join("");
 }
 
-function applyPolynomialFit(data, powers, fitEquation, errorMessage) {
+function calculatePolynomialFit(data, powers, errorMessage) {
   const result = fitPolynomialPowers(data, powers);
-
-  if (!result) {
-    setFitMessage(fitEquation, errorMessage);
-    return null;
-  }
-
-  setFitMessage(fitEquation, formatPolynomial(result.coeffs, powers));
-  return result.fn;
+  if (!result) return { evaluate: null, equation: "", error: errorMessage };
+  return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null };
 }
 
-function updateOriginConstraintVisibility() {
-  const field = document.getElementById("originConstraintField");
-  if (!field) return;
-
-  const fitType = document.getElementById("fitType").value;
-  field.style.display = (fitType === "quadraticGeneral" || fitType === "cubic")
-    ? "block"
-    : "none";
-}
-
-function draw() {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.parentElement.getBoundingClientRect();
-  const cssWidth = Math.max(500, Math.floor(rect.width));
-  const cssHeight = Math.max(360, Math.floor(rect.height));
-
-  canvas.width = Math.round(cssWidth * dpr);
-  canvas.height = Math.round(cssHeight * dpr);
-
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,cssWidth,cssHeight);
-
-  const allData = getData();
-  const fitData = allData.filter(p => !p.ignored);
-
-  // Akselirajat eivät skaalaudu automaattisesti datan perusteella.
-  // Jos kenttä käy muokkauksen aikana tyhjänä/virheellisenä,
-  // käytetään viimeisintä kelvollista arvoa.
-  const xMax = getPositiveAxisValue("xMax");
-  const yMax = getPositiveAxisValue("yMax");
-
-  // Axis text scales with the chart dimensions, so browser zoom keeps
-  // the visual proportions much more consistent.
-  const axisScalePercent = Number(document.getElementById("axisFontSize").value) || 100;
-  const axisScale = axisScalePercent / 100;
-
-  const chartReference = Math.min(cssWidth, cssHeight);
-  const responsiveAxisFontSize = Math.max(10, Math.min(22, chartReference * 0.026)) * axisScale;
-  const responsiveTitleFontSize = responsiveAxisFontSize * 1.2;
-
-  const margin = {
-    left: Math.max(70, responsiveAxisFontSize * 5.2),
-    right: Math.max(22, responsiveAxisFontSize * 1.8),
-    top: Math.max(20, responsiveAxisFontSize * 1.7),
-    bottom: Math.max(66, responsiveTitleFontSize * 4.1)
-  };
-  const plotW = cssWidth - margin.left - margin.right;
-  const plotH = cssHeight - margin.top - margin.bottom;
-
-  const sx = x => margin.left + (x / xMax) * plotW;
-  const sy = y => margin.top + plotH - (y / yMax) * plotH;
-
-  const xStep = getPositiveAxisValue("xStep");
-  const yStep = getPositiveAxisValue("yStep");
-
-  document.getElementById("axisFontSizeValue").textContent = axisScalePercent;
-
-  ctx.font = `${responsiveAxisFontSize}px system-ui, sans-serif`;
-  ctx.lineWidth = 1;
-
-  const showGrid = document.getElementById("showGrid").checked;
-  const showMinorGrid = document.getElementById("showMinorGrid").checked;
-
-  const typedXMinorDivisions = parseNum(document.getElementById("xMinorDivisions").value);
-  const typedYMinorDivisions = parseNum(document.getElementById("yMinorDivisions").value);
-
-  const xMinorDivisions = Number.isFinite(typedXMinorDivisions) && typedXMinorDivisions >= 1
-    ? Math.max(1, Math.round(typedXMinorDivisions))
-    : 2;
-  const yMinorDivisions = Number.isFinite(typedYMinorDivisions) && typedYMinorDivisions >= 1
-    ? Math.max(1, Math.round(typedYMinorDivisions))
-    : 2;
-
-  // Minor grid first, so the darker main grid stays visually dominant.
-  if (showGrid && showMinorGrid) {
-    ctx.strokeStyle = "#e5e7eb";
-    ctx.lineWidth = 1;
-
-    const xMinorStep = xStep / xMinorDivisions;
-    const yMinorStep = yStep / yMinorDivisions;
-
-    for (let x = xMinorStep; x < xMax + xMinorStep * 0.001; x += xMinorStep) {
-      const majorIndex = x / xStep;
-      if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
-
-      const px = sx(x);
-      ctx.beginPath();
-      ctx.moveTo(px, margin.top);
-      ctx.lineTo(px, margin.top + plotH);
-      ctx.stroke();
-    }
-
-    for (let y = yMinorStep; y < yMax + yMinorStep * 0.001; y += yMinorStep) {
-      const majorIndex = y / yStep;
-      if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
-
-      const py = sy(y);
-      ctx.beginPath();
-      ctx.moveTo(margin.left, py);
-      ctx.lineTo(margin.left + plotW, py);
-      ctx.stroke();
-    }
-  }
-
-  ctx.fillStyle = "#4b5563";
-
-  for (let x = 0; x <= xMax + xStep*0.001; x += xStep) {
-    const px = sx(x);
-
-    if (showGrid) {
-      ctx.strokeStyle = "#b8c2cf";
-      ctx.beginPath();
-      ctx.moveTo(px, margin.top);
-      ctx.lineTo(px, margin.top + plotH);
-      ctx.stroke();
-    }
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(fmt(x), px, margin.top + plotH + 10);
-  }
-
-  for (let y = 0; y <= yMax + yStep*0.001; y += yStep) {
-    const py = sy(y);
-
-    if (showGrid) {
-      ctx.strokeStyle = "#b8c2cf";
-      ctx.beginPath();
-      ctx.moveTo(margin.left, py);
-      ctx.lineTo(margin.left + plotW, py);
-      ctx.stroke();
-    }
-
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillText(fmt(y), margin.left - 10, py);
-  }
-
-  // Positive axes only: origin at bottom-left, no negative regions.
-  ctx.strokeStyle = "#111827";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(margin.left, margin.top);
-  ctx.lineTo(margin.left, margin.top + plotH);
-  ctx.lineTo(margin.left + plotW, margin.top + plotH);
-  ctx.stroke();
-
-  // ticks
-  ctx.lineWidth = 1.5;
-  for (let x = 0; x <= xMax + xStep*0.001; x += xStep) {
-    const px = sx(x);
-    ctx.beginPath();
-    ctx.moveTo(px, margin.top + plotH);
-    ctx.lineTo(px, margin.top + plotH + 6);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= yMax + yStep*0.001; y += yStep) {
-    const py = sy(y);
-    ctx.beginPath();
-    ctx.moveTo(margin.left - 6, py);
-    ctx.lineTo(margin.left, py);
-    ctx.stroke();
-  }
-
-  const visible = allData.filter(p => p.x <= xMax && p.y <= yMax);
-  const visibleIncluded = visible.filter(p => !p.ignored);
-  const visibleIgnored = visible.filter(p => p.ignored);
-
-  // Sovitus
-  const fitType = document.getElementById("fitType").value;
-  const fitEquation = document.getElementById("fitEquation");
-  setFitMessage(fitEquation, "");
-
+function calculateFit(points, { type: fitType, throughOrigin = false }) {
+  const fitData = points.filter(point => !point.ignored);
   let fitFn = null;
+  let equation = "";
+  let error = null;
 
   if (fitType === "linear") {
-    fitFn = applyPolynomialFit(
+    return calculatePolynomialFit(
       fitData,
       [1, 0],
-      fitEquation,
       "Virhe: lineaarinen sovitus tarvitsee vähintään 2 toisistaan poikkeavaa x-arvoa."
     );
   }
 
   if (fitType === "proportional") {
-    fitFn = applyPolynomialFit(
+    return calculatePolynomialFit(
       fitData,
       [1],
-      fitEquation,
       "Virhe: suoraan verrannollista sovitusta ei voitu laskea."
     );
   }
 
   if (fitType === "quadratic") {
-    fitFn = applyPolynomialFit(
+    return calculatePolynomialFit(
       fitData,
       [2],
-      fitEquation,
       "Virhe: sovitusta y = ax² ei voitu laskea."
     );
   }
 
   if (fitType === "quadraticGeneral") {
-    const throughOrigin = document.getElementById("throughOrigin").checked;
     const powers = throughOrigin ? [2, 1] : [2, 1, 0];
 
-    fitFn = applyPolynomialFit(
+    return calculatePolynomialFit(
       fitData,
       powers,
-      fitEquation,
       throughOrigin
         ? "Virhe: origon kautta kulkeva toisen asteen sovitus tarvitsee vähintään 2 sopivaa pistettä."
         : "Virhe: toisen asteen sovitus tarvitsee vähintään 3 sopivaa pistettä."
@@ -1338,13 +1466,11 @@ function draw() {
   }
 
   if (fitType === "cubic") {
-    const throughOrigin = document.getElementById("throughOrigin").checked;
     const powers = throughOrigin ? [3, 2, 1] : [3, 2, 1, 0];
 
-    fitFn = applyPolynomialFit(
+    return calculatePolynomialFit(
       fitData,
       powers,
-      fitEquation,
       throughOrigin
         ? "Virhe: origon kautta kulkeva kuutiollinen sovitus tarvitsee vähintään 3 sopivaa pistettä."
         : "Virhe: kuutiollinen sovitus tarvitsee vähintään 4 sopivaa pistettä."
@@ -1369,7 +1495,7 @@ function draw() {
         const a = Math.exp(lnA);
 
         fitFn = x => a * Math.exp(b*x);
-        setFitMessage(fitEquation, `y = ${fmt(a)}e^(${fmt(b)}x)`);
+        equation = `y = ${fmt(a)}e^(${fmt(b)}x)`;
       }
     }
   }
@@ -1393,7 +1519,7 @@ function draw() {
         const q = Math.exp(b);
 
         fitFn = x => a * Math.pow(q, x);
-        setFitMessage(fitEquation, `y = ${fmt(a)}·${fmt(q)}^x`);
+        equation = `y = ${fmt(a)}·${fmt(q)}^x`;
       }
     }
   }
@@ -1409,7 +1535,7 @@ function draw() {
       if (den > 1e-12) {
         const k = num / den;
         fitFn = x => k * Math.sqrt(x);
-        setFitMessage(fitEquation, `y = ${fmt(k)}√x`);
+        equation = `y = ${fmt(k)}√x`;
       }
     }
   }
@@ -1421,7 +1547,7 @@ function draw() {
 
     if (hasZeroX) {
       fitFn = null;
-      setFitMessage(fitEquation, "Virhe: kääntäen verrannollista sovitusta ei voi tehdä, kun x = 0.");
+      error = "Virhe: kääntäen verrannollista sovitusta ei voi tehdä, kun x = 0.";
     } else if (fitData.length >= 1) {
       const num = fitData.reduce((s,p) => s + (1 / p.x) * p.y, 0);
       const den = fitData.reduce((s,p) => s + 1 / (p.x * p.x), 0);
@@ -1432,16 +1558,274 @@ function draw() {
           if (Math.abs(x) < 1e-12) return NaN;
           return k / x;
         };
-        setFitMessage(fitEquation, `y = ${fmt(k)}/x`);
+        equation = `y = ${fmt(k)}/x`;
       } else {
         fitFn = null;
-        setFitMessage(fitEquation, "Virhe: sovitusta ei voitu laskea.");
+        error = "Virhe: sovitusta ei voitu laskea.";
       }
     }
   }
 
+  return { evaluate: fitFn, equation, error };
+}
+
+function updateOriginConstraintVisibility() {
+  const field = document.getElementById("originConstraintField");
+  if (!field) return;
+
+  const fitType = activeSeries().fit.type;
+  document.getElementById("fitHeading").hidden = fitType === "none";
+  document.getElementById("showFitEquationField").style.display = fitType === "none" ? "none" : "flex";
+  field.style.display = (fitType === "quadraticGeneral" || fitType === "cubic")
+    ? "block"
+    : "none";
+}
+
+// Bound work independently of user input, including overflowing ratios and
+// minor steps that underflow to zero. Multiply indices instead of accumulating.
+function axisTicks(max, step, maxIntervals = 20) {
+  const ratio = max / step;
+  const reduced = !Number.isFinite(ratio) || ratio > maxIntervals;
+  let effectiveStep = step;
+  if (reduced) {
+    const stride = Math.ceil(ratio / maxIntervals);
+    effectiveStep = Number.isFinite(stride) ? step * stride : max / maxIntervals;
+    if (!Number.isFinite(effectiveStep) || effectiveStep <= 0) effectiveStep = max;
+  }
+
+  const values = [];
+  for (let i = 0; i <= maxIntervals; i++) {
+    const value = i * effectiveStep;
+    if (!Number.isFinite(value) || value / max > 1 + 1e-12) break;
+    values.push(Math.min(value, max));
+  }
+  return { values, reduced, step: effectiveStep };
+}
+
+function syncAxisSteps() {
+  for (const axis of ["x", "y"]) {
+    const id = `${axis}Step`;
+    const ticks = axisTicks(appState.chart[`${axis}Max`], appState.chart[id]);
+    if (!ticks.reduced) continue;
+    appState.chart[id] = ticks.step;
+    document.getElementById(id).value = String(ticks.step);
+  }
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const cssHeight = Math.max(1, Math.min(rect.width / 1.1, rect.height));
+  const cssWidth = cssHeight * 1.1;
+  canvas.style.width = `${cssWidth}px`;
+  canvas.style.height = `${cssHeight}px`;
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(cssHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+  const seriesResults = appState.series.map(prepareSeries);
+  const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
+  const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
+    seriesResults, appState.activeSeriesId, appState.trace);
+  currentTraceGeometry = result.traceGeometry;
+  setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
+  document.getElementById("gridStatus").textContent =
+    Object.values(axisStepErrors).filter(Boolean).join(" ") || result.gridMessage;
+  document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
+}
+
+// Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
+function renderChart(ctx, viewport, chart, seriesResults, activeId, trace) {
+  const layout = calculateChartLayout(viewport, chart);
+  const gridMessage = drawGridAndAxes(ctx, layout, chart);
+  const active = seriesResults.find(series => series.id === activeId);
+  const multiple = seriesResults.length > 1;
+  for (const series of seriesResults) {
+    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : "#111827");
+  }
+  drawTrace(ctx, layout, active?.fit.evaluate, trace);
+  for (const series of seriesResults) drawDataPoints(ctx, layout, series.points, series.color);
+  if (multiple) drawSeriesLegend(ctx, layout, seriesResults);
+  else if (active) drawFitEquation(ctx, layout, active.fit, active.showEquation);
+  drawAxisTitles(ctx, layout, chart);
+  return { traceGeometry: { ...layout, fitFn: active?.fit.evaluate }, gridMessage };
+}
+
+function drawSeriesLegend(ctx, layout, seriesResults) {
+  const { margin, plotW, responsiveAxisFontSize } = layout;
+  const padding = 6;
+  const lineHeight = responsiveAxisFontSize * 1.5;
+  const x = margin.left + 12, y = margin.top + 12;
+  const availableWidth = plotW - 24;
+  if (availableWidth <= 2 * padding || seriesResults.length === 0) return;
+  ctx.save();
+  ctx.font = `600 ${responsiveAxisFontSize}px system-ui, sans-serif`;
+  const labels = seriesResults.map(series => {
+    const equation = series.showEquation && series.fit.evaluate ? `: ${series.fit.equation}` : "";
+    return `${series.name}${equation}`;
+  });
+  const textWidth = labels.reduce((width, label) => Math.max(width, ctx.measureText(label).width), 0);
+  const width = Math.min(availableWidth, textWidth + 2 * padding);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+  ctx.fillRect(x, y, width, lineHeight * seriesResults.length + 2 * padding);
+  seriesResults.forEach((series, index) => {
+    ctx.fillStyle = series.color;
+    ctx.fillText(labels[index], x + padding, y + padding + index * lineHeight, width - 2 * padding);
+  });
+  ctx.restore();
+}
+
+function calculateChartLayout({ cssWidth, cssHeight }, chart) {
+  // Akselirajat eivät skaalaudu automaattisesti datan perusteella.
+  // Jos kenttä käy muokkauksen aikana tyhjänä/virheellisenä,
+  // käytetään viimeisintä kelvollista arvoa.
+  const xMax = chart.xMax;
+  const yMax = chart.yMax;
+
+  // Axis text scales with the chart dimensions, so browser zoom keeps
+  // the visual proportions much more consistent.
+  const axisScalePercent = chart.axisFontSize;
+  const axisScale = axisScalePercent / 100;
+
+  const chartReference = Math.min(cssWidth, cssHeight);
+  const responsiveAxisFontSize = Math.max(10, Math.min(22, chartReference * 0.026)) * axisScale;
+  const responsiveTitleFontSize = responsiveAxisFontSize * 1.2;
+
+  const margin = {
+    left: Math.max(70, responsiveAxisFontSize * 5.2),
+    right: Math.max(22, responsiveAxisFontSize * 1.8),
+    top: Math.max(20, responsiveAxisFontSize * 1.7),
+    bottom: Math.max(66, responsiveTitleFontSize * 4.1)
+  };
+  const plotW = cssWidth - margin.left - margin.right;
+  const plotH = cssHeight - margin.top - margin.bottom;
+
+  const sx = x => margin.left + (x / xMax) * plotW;
+  const sy = y => margin.top + plotH - (y / yMax) * plotH;
+
+  const xStep = chart.xStep;
+  const yStep = chart.yStep;
+
+
+  return { cssWidth, cssHeight, xMax, yMax, xStep, yStep, margin,
+    plotW, plotH, sx, sy, responsiveAxisFontSize, responsiveTitleFontSize };
+}
+
+function drawGridAndAxes(ctx, layout, chart) {
+  const { xMax, yMax, xStep, yStep, margin, plotW, plotH, sx, sy, responsiveAxisFontSize } = layout;
+  ctx.font = `${responsiveAxisFontSize}px system-ui, sans-serif`;
+  ctx.lineWidth = 1;
+
+  const { showGrid, showMinorGrid, xMinorDivisions, yMinorDivisions } = chart;
+
+  const xTicks = axisTicks(xMax, xStep);
+  const yTicks = axisTicks(yMax, yStep);
+  const xMinorTicks = axisTicks(xMax, xStep / xMinorDivisions, 1000);
+  const yMinorTicks = axisTicks(yMax, yStep / yMinorDivisions, 1000);
+  const gridMessage =
+    xTicks.reduced || yTicks.reduced ||
+    (showGrid && showMinorGrid && (xMinorTicks.reduced || yMinorTicks.reduced))
+      ? "Huomio: asteikko tai ruudukko on liian tiheä. Piirtoa on harvennettu automaattisesti."
+      : "";
+
+  // Minor grid first, so the darker main grid stays visually dominant.
+  if (showGrid && showMinorGrid) {
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 1;
+
+    for (const x of xMinorTicks.values) {
+      const majorIndex = x / xStep;
+      if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
+
+      const px = sx(x);
+      ctx.beginPath();
+      ctx.moveTo(px, margin.top);
+      ctx.lineTo(px, margin.top + plotH);
+      ctx.stroke();
+    }
+
+    for (const y of yMinorTicks.values) {
+      const majorIndex = y / yStep;
+      if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
+
+      const py = sy(y);
+      ctx.beginPath();
+      ctx.moveTo(margin.left, py);
+      ctx.lineTo(margin.left + plotW, py);
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = "#4b5563";
+
+  for (const x of xTicks.values) {
+    const px = sx(x);
+
+    if (showGrid) {
+      ctx.strokeStyle = "#b8c2cf";
+      ctx.beginPath();
+      ctx.moveTo(px, margin.top);
+      ctx.lineTo(px, margin.top + plotH);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(fmt(x, 8), px, margin.top + plotH + 10);
+  }
+
+  for (const y of yTicks.values) {
+    const py = sy(y);
+
+    if (showGrid) {
+      ctx.strokeStyle = "#b8c2cf";
+      ctx.beginPath();
+      ctx.moveTo(margin.left, py);
+      ctx.lineTo(margin.left + plotW, py);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(fmt(y, 8), margin.left - 10, py);
+  }
+
+  // Positive axes only: origin at bottom-left, no negative regions.
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(margin.left, margin.top);
+  ctx.lineTo(margin.left, margin.top + plotH);
+  ctx.lineTo(margin.left + plotW, margin.top + plotH);
+  ctx.stroke();
+
+  // ticks
+  ctx.lineWidth = 1.5;
+  for (const x of xTicks.values) {
+    const px = sx(x);
+    ctx.beginPath();
+    ctx.moveTo(px, margin.top + plotH);
+    ctx.lineTo(px, margin.top + plotH + 6);
+    ctx.stroke();
+  }
+  for (const y of yTicks.values) {
+    const py = sy(y);
+    ctx.beginPath();
+    ctx.moveTo(margin.left - 6, py);
+    ctx.lineTo(margin.left, py);
+    ctx.stroke();
+  }
+
+  return gridMessage;
+}
+
+function drawFitCurve(ctx, layout, fitFn, color = "#111827") {
+  const { xMax, yMax, sx, sy } = layout;
   if (fitFn) {
-    ctx.strokeStyle = "#111827";
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     let started = false;
@@ -1471,20 +1855,12 @@ function draw() {
     ctx.stroke();
   }
 
-  // Trace-työkalu: valitse x hiirellä ja näytä sovituskäyrän piste.
-  currentTraceGeometry = {
-    fitFn,
-    xMax,
-    yMax,
-    margin,
-    plotW,
-    plotH,
-    cssWidth,
-    cssHeight
-  };
+}
 
-  if (traceEnabled && traceX != null && fitFn) {
-    const x = Math.max(0, Math.min(xMax, traceX));
+function drawTrace(ctx, layout, fitFn, trace) {
+  const { xMax, yMax, margin, plotW, plotH, sx, sy } = layout;
+  if (trace.enabled && trace.x != null && fitFn) {
+    const x = Math.max(0, Math.min(xMax, trace.x));
     let y = NaN;
 
     try {
@@ -1516,20 +1892,26 @@ function draw() {
       ctx.arc(px, py, 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    } else {
     }
-  } else {
   }
 
+}
+
+function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
+  const { xMax, yMax, sx, sy } = layout;
+  const visible = allData.filter(p => p.x <= xMax && p.y <= yMax);
+  const visibleIncluded = visible.filter(p => !p.ignored);
+  const visibleIgnored = visible.filter(p => p.ignored);
+
   // Mittauspisteet
-  ctx.fillStyle = "#2563eb";
+  ctx.fillStyle = color;
   visibleIncluded.forEach(p => {
     ctx.beginPath();
     ctx.arc(sx(p.x), sy(p.y), 5, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  ctx.strokeStyle = "#2563eb";
+  ctx.strokeStyle = color;
   ctx.lineWidth = 2.2;
   visibleIgnored.forEach(p => {
     const px = sx(p.x);
@@ -1544,12 +1926,44 @@ function draw() {
     ctx.stroke();
   });
 
+}
+
+function drawFitEquation(ctx, layout, fit, showEquation) {
+  const { plotW, margin, responsiveTitleFontSize } = layout;
+  const { evaluate: fitFn, equation } = fit;
+  // Draw the equation above the grid and data, inset from the y-axis.
+  if (showEquation && fitFn && equation) {
+    const inset = 12;
+    const padding = 6;
+    const availableWidth = plotW - 2 * inset;
+    if (availableWidth > 2 * padding) {
+      const fontSize = responsiveTitleFontSize;
+      const textX = margin.left + inset + padding;
+      const textY = margin.top + inset + padding;
+
+      ctx.save();
+      ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      const textWidth = Math.min(ctx.measureText(equation).width, availableWidth - 2 * padding);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fillRect(textX - padding, textY - padding, textWidth + 2 * padding, fontSize * 1.3 + 2 * padding);
+      ctx.fillStyle = "#111827";
+      ctx.fillText(equation, textX, textY, availableWidth - 2 * padding);
+      ctx.restore();
+    }
+  }
+
+}
+
+function drawAxisTitles(ctx, layout, chart) {
+  const { cssHeight, margin, plotW, plotH, responsiveTitleFontSize } = layout;
   // axis titles
   ctx.fillStyle = "#111827";
   ctx.font = `600 ${responsiveTitleFontSize}px system-ui, sans-serif`;
 
-  const xTitle = document.getElementById("xTitle").value.trim();
-  const yTitle = document.getElementById("yTitle").value.trim();
+  const xTitle = chart.xTitle.trim();
+  const yTitle = chart.yTitle.trim();
 
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
@@ -1571,10 +1985,9 @@ document.getElementById("addRow").addEventListener("click", () => {
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {
-  body.innerHTML = "";
+  activeSeries().rows = Array.from({ length: 5 }, () => createDataRow());
+  renderDataTable(activeSeries());
   syncMinorGridControls();
-
-for (let i = 0; i < 5; i++) addRow();
   draw();
 });
 
@@ -1589,20 +2002,36 @@ for (let i = 0; i < 5; i++) addRow();
     const value = parseNum(element.value);
 
     if (Number.isFinite(value) && value > 0) {
-      lastValidAxis[id] = value;
+      const axis = id[0];
+      if (id.endsWith("Step") && axisTicks(appState.chart[`${axis}Max`], value).reduced) {
+        axisStepErrors[axis] = `Virhe: ${axis}-akselin askel on liian pieni (enintään 20 pääväliä). Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(appState.chart[id], 8)}.`;
+        draw();
+        return;
+      }
+      appState.chart[id] = value;
+      axisStepErrors[axis] = "";
+      if (id.endsWith("Max")) {
+        axisStepErrors[axis] = "";
+        syncAxisSteps();
+      }
       draw();
       return;
     }
 
     // Tyhjä tai virheellinen arvo ei koskaan muuta kuvaajaa.
-    // Blur/Enter voi lisäksi palauttaa kenttään viimeisen kelvollisen arvon.
+    // Askelen käsin syötetty arvo säilyy myös blur/Enter-tapahtumissa.
     if (restoreInvalid) {
-      element.value = lastValidAxis[id];
+      if (id.endsWith("Step")) {
+        axisStepErrors[id[0]] = `Virhe: ${id[0]}-akselin askeleen on oltava positiivinen luku. Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(appState.chart[id], 8)}.`;
+      } else {
+        element.value = appState.chart[id];
+      }
       draw();
     }
   }
 
   element.addEventListener("input", () => {
+    axisStepErrors[id[0]] = "";
     clearTimeout(debounceTimer);
 
     // Odota, onko käyttäjä vielä kirjoittamassa tai pyyhkimässä.
@@ -1613,6 +2042,10 @@ for (let i = 0; i < 5; i++) addRow();
   });
 
   element.addEventListener("blur", () => {
+    commitAxisValue({ restoreInvalid: true });
+  });
+
+  element.addEventListener("change", () => {
     commitAxisValue({ restoreInvalid: true });
   });
 
@@ -1627,14 +2060,16 @@ for (let i = 0; i < 5; i++) addRow();
 
 const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
 
-["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid"].forEach(id => {
+["xTitle","yTitle","xMax","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showFitEquation"].forEach(id => {
   const element = document.getElementById(id);
+  updateSetting(id);
 
   // Axis max/step fields are intentionally NOT redrawn on every keystroke.
   // This prevents temporary values such as 20 -> 2 -> "" from making
   // the graph jump while the user is replacing a number.
   if (!deferredAxisFields.has(id)) {
     element.addEventListener("input", () => {
+      updateSetting(id);
       if (id === "xTitle" || id === "yTitle") syncTableHeaders();
       if (id === "fitType") updateOriginConstraintVisibility();
       if (id === "showMinorGrid") syncMinorGridControls();
@@ -1643,6 +2078,8 @@ const deferredAxisFields = new Set(["xMax", "yMax", "xStep", "yStep"]);
   }
 
   element.addEventListener("change", () => {
+    if (deferredAxisFields.has(id)) return;
+    updateSetting(id);
     if (id === "xTitle" || id === "yTitle") syncTableHeaders();
     if (id === "fitType") updateOriginConstraintVisibility();
     if (id === "showMinorGrid") syncMinorGridControls();
@@ -1679,21 +2116,11 @@ async function copyChartToClipboard() {
   }
 }
 
-async function copyTableToClipboard() {
-  const status = document.getElementById("tableCopyStatus");
-
-  // Ignore rows where both cells are empty.
-  const rows = [...body.querySelectorAll("tr")]
-    .map(tr => {
-      const xInput = tr.querySelector(".x-input");
-      const yInput = tr.querySelector(".y-input");
-      return [xInput.value.trim(), yInput.value.trim()];
-    })
+function buildTableClipboard(series, chart) {
+  const rows = series.rows.map(row => [row.xText.trim(), row.yText.trim()])
     .filter(([x, y]) => x !== "" || y !== "");
-
-  const xHeader = document.getElementById("xTitle").value.trim() || "x";
-  const yHeader = document.getElementById("yTitle").value.trim() || "y";
-
+  const xHeader = chart.xTitle.trim() || "x";
+  const yHeader = chart.yTitle.trim() || "y";
   const plainText = [`${xHeader}\t${yHeader}`, ...rows.map(([x, y]) => `${x}\t${y}`)].join("\r\n");
 
   // Excel-like Office HTML. This is intentionally close to the kind of HTML
@@ -1713,23 +2140,6 @@ async function copyTableToClipboard() {
       <meta charset="utf-8">
       <meta name="ProgId" content="Excel.Sheet">
       <meta name="Generator" content="Microsoft Excel">
-      <!--[if gte mso 9]>
-      <xml>
-        <x:ExcelWorkbook>
-          <x:ExcelWorksheets>
-            <x:ExcelWorksheet>
-              <x:Name>Sheet1</x:Name>
-              <x:WorksheetOptions>
-                <x:Selected/>
-                <x:ProtectContents>False</x:ProtectContents>
-                <x:ProtectObjects>False</x:ProtectObjects>
-                <x:ProtectScenarios>False</x:ProtectScenarios>
-              </x:WorksheetOptions>
-            </x:ExcelWorksheet>
-          </x:ExcelWorksheets>
-        </x:ExcelWorkbook>
-      </xml>
-      <![endif]-->
       <style>
         table {
           border-collapse: collapse;
@@ -1763,7 +2173,7 @@ async function copyTableToClipboard() {
     </head>
     <body>
       <!--StartFragment-->
-      <table cellspacing="0" cellpadding="0">
+      <table align="center" cellspacing="0" cellpadding="0" style="margin-left:auto;margin-right:auto;">
         <tr>
           <th>${escapeHtml(xHeader)}</th>
           <th>${escapeHtml(yHeader)}</th>
@@ -1775,6 +2185,12 @@ async function copyTableToClipboard() {
     </html>
   `;
 
+  return { plainText, htmlTable };
+}
+
+async function copyTableToClipboard() {
+  const status = document.getElementById("tableCopyStatus");
+  const { plainText, htmlTable } = buildTableClipboard(activeSeries(), appState.chart);
   try {
     await navigator.clipboard.write([
       new ClipboardItem({
@@ -1783,7 +2199,7 @@ async function copyTableToClipboard() {
       })
     ]);
 
-    status.textContent = "Kopioitu Excel-tyylisesti!";
+    status.textContent = "Taulukko kopioitu!";
     setTimeout(() => status.textContent = "", 1800);
   } catch (err) {
     console.error(err);
@@ -1811,20 +2227,20 @@ function escapeHtml(str) {
 const traceBtn = document.getElementById("traceBtn");
 
 traceBtn.addEventListener("click", () => {
-  traceEnabled = !traceEnabled;
-  traceBtn.classList.toggle("active", traceEnabled);
-  traceBtn.setAttribute("aria-pressed", String(traceEnabled));
+  appState.trace.enabled = !appState.trace.enabled;
+  traceBtn.classList.toggle("active", appState.trace.enabled);
+  traceBtn.setAttribute("aria-pressed", String(appState.trace.enabled));
 
-  if (!traceEnabled) {
-    traceX = null;
+  if (!appState.trace.enabled) {
+    appState.trace.x = null;
   }
 
-  canvas.style.cursor = traceEnabled ? "crosshair" : "";
+  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
   draw();
 });
 
 canvas.addEventListener("click", (event) => {
-  if (!traceEnabled || !currentTraceGeometry?.fitFn) return;
+  if (!appState.trace.enabled || !currentTraceGeometry?.fitFn) return;
 
   const rect = canvas.getBoundingClientRect();
   const clickX = event.clientX - rect.left;
@@ -1839,28 +2255,40 @@ canvas.addEventListener("click", (event) => {
 
   if (!insidePlot) return;
 
-  traceX = ((clickX - margin.left) / plotW) * xMax;
+  appState.trace.x = ((clickX - margin.left) / plotW) * xMax;
   draw();
 });
 
 document.getElementById("copyChartBtn").addEventListener("click", copyChartToClipboard);
 document.getElementById("copyTableBtn").addEventListener("click", copyTableToClipboard);
+document.getElementById("addSeriesBtn").addEventListener("click", addSeries);
+document.getElementById("removeSeriesBtn").addEventListener("click", removeSeries);
+document.getElementById("seriesName").addEventListener("input", event => {
+  activeSeries().name = event.target.value;
+  updateSeriesLabels();
+  draw();
+});
+document.getElementById("seriesColor").addEventListener("input", event => {
+  activeSeries().color = event.target.value;
+  updateSeriesLabels();
+  draw();
+});
 
 window.addEventListener("resize", draw);
+syncAxisSteps();
 syncTableHeaders();
 updateOriginConstraintVisibility();
+updateSeriesLabels();
 draw();
 
+function seriesHasData(series) {
+  return series.rows.some(row =>
+    row.xText.trim() !== "" || row.yText.trim() !== ""
+  );
+}
+
 function hasEnteredData() {
-  return [...body.querySelectorAll("tr")].some(tr => {
-    const xInput = tr.querySelector(".x-input");
-    const yInput = tr.querySelector(".y-input");
-
-    const xHasValue = xInput && xInput.value.trim() !== "";
-    const yHasValue = yInput && yInput.value.trim() !== "";
-
-    return xHasValue || yHasValue;
-  });
+  return appState.series.some(seriesHasData);
 }
 
 window.addEventListener("beforeunload", (event) => {
