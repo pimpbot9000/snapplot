@@ -101,8 +101,40 @@
     min-height: 0;
   }
 
+  .axis-panel-shell {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+
   .controls {
+    height: 100%;
     overflow-y: auto;
+  }
+
+  .axis-panel-shell[hidden] { display: none; }
+  button.axis-collapse-handle {
+    position: absolute;
+    right: -7px;
+    bottom: 0;
+    z-index: 2;
+    width: 18px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #e5e7eb;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 400;
+    box-shadow: none;
+  }
+  .axis-toggle-button[hidden] { display: none; }
+  .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 320px; }
+  .axis-toggle-button[aria-expanded="false"] .axis-toggle-arrow {
+    transform: rotate(180deg);
+    transform-origin: 15px 12px;
   }
 
   .axis-group {
@@ -141,6 +173,9 @@
   .symbol-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .symbol-dialog-header h2 { margin: 0; font-size: 16px; }
   .symbol-dialog .symbol-picker button { min-height: 40px; font-size: 20px; }
+  .share-options { display: grid; gap: 10px; }
+  .share-options button { padding: 12px; text-align: left; }
+  .share-options span { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
 
   label {
     display: block;
@@ -202,6 +237,10 @@
     font-size: 12px;
   }
 
+  #axisPositionControls > .option-row {
+    margin-bottom: 12px;
+  }
+
   #fitEquation {
     min-height: 18px;
     font-weight: 700;
@@ -236,6 +275,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    gap: 8px;
   }
 
   .chart-footer {
@@ -408,6 +448,7 @@
   }
 
   .trace-button,
+  .axis-toggle-button,
   .share-button {
     display: inline-flex;
     align-items: center;
@@ -418,6 +459,7 @@
   }
 
   .trace-button svg,
+  .axis-toggle-button svg,
   .share-button svg {
     width: 17px;
     height: 17px;
@@ -586,6 +628,7 @@
     .wrap { padding-top:7px; padding-bottom:7px; padding-left:clamp(12px, 2.5vw, 28px); padding-right:clamp(12px, 2.5vw, 28px); }
     .brand { margin-bottom:8px; gap:10px; } .brand-logo { width:40px; height:40px; } h1 { font-size:26px; }
     .layout { grid-template-columns: 250px minmax(450px, 0.82fr) 290px; gap: 7px; }
+    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 290px; }
     .panel { padding: 7px; }
     .field { margin-bottom: 5px; }
     label { font-size: 11px; margin-bottom: 2px; }
@@ -599,6 +642,7 @@
   }
 
   @media (max-width: 1100px) {
+    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 260px; }
     .layout {
       grid-template-columns: 230px minmax(420px, 0.82fr) 260px;
       gap: 7px;
@@ -608,7 +652,7 @@
   @media print {
     html, body { overflow: visible; height: auto; }
     body { background: #fff; }
-    .controls, .data-panel { display: none; }
+    .axis-panel-shell, .data-panel { display: none; }
     .layout { display: block; }
     .chart-panel {
       border: 0;
@@ -692,8 +736,11 @@
       overflow: visible;
     }
 
-    .controls {
+    .axis-panel-shell {
       order: 3;
+    }
+
+    .controls {
       width: 100%;
       min-width: 0;
       min-height: 0;
@@ -770,6 +817,7 @@
     }
 
     .trace-button,
+    .axis-toggle-button,
     .share-button {
       width: 40px;
       height: 40px;
@@ -868,7 +916,8 @@
   <div class="brand-text"><h1>FuzzPlot</h1><div class="tagline">Zero Fuss, Just Plot!</div></div>
 </div>
 
-  <div class="layout">
+  <div class="layout" id="appLayout">
+    <div class="axis-panel-shell" id="axisControls">
     <section class="panel controls">
       <fieldset class="axis-group">
         <legend>Vaaka-akseli (x)</legend>
@@ -956,6 +1005,9 @@
       </div>
 
       <div id="axisPositionControls" hidden>
+        <div class="option-row">
+          <label><input type="checkbox" id="axisTitlesNearAxes"> Akselien nimet akselien vieressä</label>
+        </div>
         <div class="field">
           <label for="xAxisPosition">Vaaka-akselin sijainti</label>
           <select id="xAxisPosition">
@@ -970,14 +1022,27 @@
             <option value="zero">Kohdassa x = 0</option>
           </select>
         </div>
-        <p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>
+        <!--<p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>-->
       </div>
 
     </section>
 
+    <button type="button" class="secondary axis-collapse-handle" id="collapseAxisControls"
+            title="Piilota akseliasetukset" aria-label="Piilota akseliasetukset" aria-controls="axisControls">‹</button>
+    </div>
+
     <section class="panel chart-panel">
       <div class="chart-toolbar">
         <div class="chart-toolbar-left">
+          <button type="button" class="secondary axis-toggle-button" id="toggleAxisControls"
+                  title="Näytä akseliasetukset" aria-label="Näytä akseliasetukset"
+                  aria-controls="axisControls" aria-expanded="true" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M9 4v16"/>
+              <path class="axis-toggle-arrow" d="M16.5 9l-3 3 3 3"/>
+            </svg>
+          </button>
           <button
             class="secondary trace-button"
             id="traceBtn"
@@ -1006,7 +1071,7 @@
       </div>
       <div class="chart-footer">
           <div id="shareStatus" class="copy-status" role="status"></div>
-          <button type="button" class="secondary share-button" id="shareChartBtn" title="Kopioi jakolinkki" aria-label="Kopioi jakolinkki">
+          <button type="button" class="secondary share-button" id="shareChartBtn" title="Jaa kuvaaja" aria-label="Jaa kuvaaja" aria-haspopup="dialog" aria-controls="shareOptionsDialog">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
               <circle cx="6" cy="12" r="3"/>
@@ -1100,12 +1165,27 @@
   </div>
 </div>
 
+<dialog id="shareOptionsDialog" class="symbol-dialog" aria-labelledby="shareOptionsHeading">
+  <div class="symbol-dialog-header">
+    <h2 id="shareOptionsHeading">Kopioi jakolinkki</h2>
+    <button type="button" class="secondary" id="shareOptionsClose" aria-label="Sulje">×</button>
+  </div>
+  <div class="share-options">
+    <button type="button" class="secondary" id="shareFullBtn">Koko kuvaaja
+      <span>Akseliasetukset, data ja sovitukset.</span>
+    </button>
+    <button type="button" class="secondary" id="shareAxesBtn">Vain koordinaatisto
+      <span>Lyhyt linkki ilman dataa. Akselien työkalupaneeli on aluksi piilotettu.</span>
+    </button>
+  </div>
+</dialog>
+
 <dialog id="shareLinkDialog" class="symbol-dialog" aria-labelledby="shareLinkHeading">
   <div class="symbol-dialog-header">
     <h2 id="shareLinkHeading">Kopioi jakolinkki</h2>
     <button type="button" class="secondary" id="shareLinkClose" aria-label="Sulje">×</button>
   </div>
-  <p>Kopioi alla oleva linkki. Se sisältää kuvaajan tiedot.</p>
+  <p>Kopioi alla oleva linkki.</p>
   <textarea id="shareLinkText" readonly rows="5" aria-label="Jakolinkki" style="width:100%;box-sizing:border-box;"></textarea>
 </dialog>
 <script>
@@ -1114,6 +1194,12 @@ const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 const AXIS_POLICY = Object.freeze({ maxIntervals: 20, targetIntervals: 10, inputDelay: 300, maxMinorDivisions: 10, maxMinorIntervals: 1000 });
 const AXIS_FIELDS = ["xMin", "xMax", "yMin", "yMax", "xStep", "yStep"];
+const DEFAULT_CHART = Object.freeze({
+  xTitle: "aika (s)", yTitle: "matka (m)", xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
+  xMinorDivisions: 2, yMinorDivisions: 2,
+  axisFontSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false,
+  xAxisPosition: "edge", yAxisPosition: "edge", axisTitlesNearAxes: false
+});
 
 // Application model. Raw cell text is retained even while an edit is incomplete.
 let nextRowId = 1;
@@ -1122,12 +1208,7 @@ const seriesColors = ["#2563eb", "#ff0000", "#059669", "#9333ea", "#dc2626", "#0
 const appState = {
   activeSeriesId: "series-1",
   series: [createSeries(1, "series-1", 0)],
-  chart: {
-    xTitle: "", yTitle: "", xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
-    xMinorDivisions: 2, yMinorDivisions: 2,
-    axisFontSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false,
-    xAxisPosition: "edge", yAxisPosition: "edge"
-  },
+  chart: { ...DEFAULT_CHART },
   trace: { enabled: false, x: null }
 };
 let currentTraceGeometry = null;
@@ -1264,7 +1345,7 @@ function updateSetting(id, userEdit = false) {
     appState.chart[id] = Number.isFinite(value) && value >= 1
       ? Math.min(AXIS_POLICY.maxMinorDivisions, Math.round(value)) : 2;
     if (value > AXIS_POLICY.maxMinorDivisions) element.value = String(AXIS_POLICY.maxMinorDivisions);
-  } else if (id === "showGrid" || id === "showMinorGrid" || id === "showAdvancedSettings") {
+  } else if (id === "showGrid" || id === "showMinorGrid" || id === "showAdvancedSettings" || id === "axisTitlesNearAxes") {
     appState.chart[id] = element.checked;
   } else if (id === "axisFontSize") {
     appState.chart[id] = Number(element.value) || 100;
@@ -1887,7 +1968,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   const { margin, plotW, responsiveAxisFontSize } = layout;
   const padding = 6;
   const lineHeight = responsiveAxisFontSize * 1.5;
-  const x = margin.left + 12, y = margin.top + 12;
+  const x = margin.left + 12, y = layout.annotationTop + 12;
   const availableWidth = plotW - 24;
   if (availableWidth <= 2 * padding || seriesResults.length === 0) return;
   ctx.save();
@@ -1945,8 +2026,10 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
     ? sy(0) : margin.top + plotH;
   const yAxisX = chart.yAxisPosition === "zero" && xMin <= 0 && xMax >= 0
     ? sx(0) : margin.left;
+  const annotationTop = margin.top + (chart.axisTitlesNearAxes && chart.yTitle.trim()
+    ? responsiveTitleFontSize * 1.6 : 0);
   return { cssWidth, cssHeight, xMin, xMax, yMin, yMax, xStep, yStep, margin,
-    plotW, plotH, sx, sy, xAxisY, yAxisX, responsiveAxisFontSize, responsiveTitleFontSize };
+    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize };
 }
 
 function drawGridAndAxes(ctx, layout, chart) {
@@ -2183,7 +2266,7 @@ function drawFitEquation(ctx, layout, fit, showEquation) {
     if (availableWidth > 2 * padding) {
       const fontSize = responsiveTitleFontSize;
       const textX = margin.left + inset + padding;
-      const textY = margin.top + inset + padding;
+      const textY = layout.annotationTop + inset + padding;
 
       ctx.save();
       ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
@@ -2208,6 +2291,18 @@ function drawAxisTitles(ctx, layout, chart) {
 
   const xTitle = chart.xTitle.trim();
   const yTitle = chart.yTitle.trim();
+
+  if (chart.axisTitlesNearAxes) {
+    const gap = Math.max(6, responsiveTitleFontSize * 0.4);
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(xTitle, margin.left + plotW - gap, layout.xAxisY - gap, Math.max(1, plotW - 2 * gap));
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(yTitle, layout.yAxisX + gap, margin.top + gap,
+      Math.max(1, layout.cssWidth - layout.yAxisX - 2 * gap));
+    return;
+  }
 
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
@@ -2299,7 +2394,7 @@ function handleSettingEdit(id) {
   refreshAfterEdit();
 }
 
-["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showAdvancedSettings","xAxisPosition","yAxisPosition","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
+["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showAdvancedSettings","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
@@ -2511,7 +2606,7 @@ document.getElementById("seriesColor").addEventListener("input", event => {
 const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
 const sharedChartKeys = ["xTitle", "yTitle", "xMin", "xMax", "yMin", "yMax", "xStep", "yStep",
   "xMinorDivisions", "yMinorDivisions", "axisFontSize", "showGrid", "showMinorGrid", "showAdvancedSettings",
-  "xAxisPosition", "yAxisPosition"];
+  "xAxisPosition", "yAxisPosition", "axisTitlesNearAxes"];
 const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
   "cubic", "exponentialE", "exponentialQ", "sqrt", "inverse"];
 
@@ -2551,6 +2646,7 @@ function validateSnapshot(value) {
   }
   chart.showAdvancedSettings = c.showAdvancedSettings === undefined
     ? chart.xMin !== 0 || chart.yMin !== 0 : bool(c.showAdvancedSettings);
+  chart.axisTitlesNearAxes = c.axisTitlesNearAxes === undefined ? false : bool(c.axisTitlesNearAxes);
   // Older links could store zero positions behind an unchecked enable box.
   const positionsEnabled = c.customAxisPositions === undefined ? true : bool(c.customAxisPositions);
   for (const key of ["xAxisPosition", "yAxisPosition"]) {
@@ -2680,22 +2776,101 @@ function finishAxisEdits() {
   }
 }
 
-async function createShareURL() {
+// The axes-only format is readable and stores only differences from its v1 defaults.
+// Keep these defaults stable; introduce a new version if the link defaults change.
+const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART });
+const MATH_CHART = Object.freeze({
+  ...AXES_LINK_DEFAULTS,
+  xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -10, yMax: 10, xStep: 1, yStep: 1,
+  xAxisPosition: "zero", yAxisPosition: "zero", axisTitlesNearAxes: true, showAdvancedSettings: true
+});
+const AXES_LINK_FIELDS = Object.freeze({
+  xt: "xTitle", yt: "yTitle", xmin: "xMin", xmax: "xMax", ymin: "yMin", ymax: "yMax",
+  xstep: "xStep", ystep: "yStep", xminor: "xMinorDivisions", yminor: "yMinorDivisions",
+  font: "axisFontSize", grid: "showGrid", minor: "showMinorGrid", advanced: "showAdvancedSettings",
+  xaxis: "xAxisPosition", yaxis: "yAxisPosition", names: "axisTitlesNearAxes"
+});
+
+function createAxesSnapshot(chart) {
+  return validateSnapshot({ version: 1, chart, active: 0, trace: { enabled: false, x: null },
+    series: [{ ...createSeries(1, "", 0), rows: Array.from({ length: 5 }, () => ["", "", false]) }]
+  });
+}
+
+function encodeAxesLink(chart) {
+  const validated = createAxesSnapshot(chart).chart;
+  if (sharedChartKeys.every(key => validated[key] === MATH_CHART[key])) return "math=true";
+  const params = new URLSearchParams({ axes: "1" });
+  for (const [key, field] of Object.entries(AXES_LINK_FIELDS)) {
+    const value = validated[field];
+    if (value !== AXES_LINK_DEFAULTS[field]) params.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value));
+  }
+  return params.toString();
+}
+
+function decodeAxesLink(payload) {
+  if (payload.length > SHARE_LIMITS.url) throw new Error("Jakolinkki on liian pitkä.");
+  const params = new URLSearchParams(payload);
+  if (params.get("axes") !== "1") throw new Error("Tätä jakolinkin versiota ei tueta.");
+  sharedAxesHidden(params, true);
+  const chart = { ...AXES_LINK_DEFAULTS }, seen = new Set();
+  for (const [key, value] of params) {
+    if (seen.has(key)) throw new Error("Koordinaatiston jakolinkki on virheellinen.");
+    seen.add(key);
+    if (key === "axes" || key === "tools") continue;
+    if (!Object.hasOwn(AXES_LINK_FIELDS, key)) throw new Error("Koordinaatiston jakolinkki sisältää tuntemattoman asetuksen.");
+    const field = AXES_LINK_FIELDS[key];
+    const type = typeof AXES_LINK_DEFAULTS[field];
+    if ((type === "boolean" && value !== "0" && value !== "1") || (type === "number" && !value.trim())) {
+      throw new Error("Koordinaatiston jakolinkki on virheellinen.");
+    }
+    chart[field] = type === "boolean" ? value === "1" : type === "number" ? Number(value) : value;
+  }
+  return createAxesSnapshot(chart);
+}
+
+function decodeMathLink(payload) {
+  const params = new URLSearchParams(payload);
+  if (params.getAll("math").length !== 1 || params.get("math") !== "true" ||
+      [...params.keys()].some(key => key !== "math" && key !== "tools")) {
+    throw new Error("Matematiikkakoordinaatiston jakolinkki on virheellinen.");
+  }
+  sharedAxesHidden(params, true);
+  return createAxesSnapshot(MATH_CHART);
+}
+
+function sharedAxesHidden(params, defaultHidden) {
+  const values = params.getAll("tools");
+  if (values.length > 1 || (values.length === 1 && values[0] !== "0" && values[0] !== "1")) {
+    throw new Error("Jakolinkin akseliasetusten näkyvyys on virheellinen.");
+  }
+  return values.length ? values[0] === "0" : defaultHidden;
+}
+
+async function createShareURL(scope = "chart") {
   const url = new URL(window.location.href);
   finishAxisEdits();
-  syncInitialValueDefaults();
-  const payload = await encodeSnapshot(createSnapshot());
-  url.hash = `plot=${payload}`;
+  if (scope === "axes") {
+    url.hash = encodeAxesLink(appState.chart);
+  } else {
+    syncInitialValueDefaults();
+    const payload = await encodeSnapshot(createSnapshot());
+    url.hash = `plot=${payload}`;
+  }
+  const params = new URLSearchParams(url.hash.slice(1));
+  const hideAxes = scope === "axes" || document.getElementById("axisControls").hidden;
+  if (!(params.has("math") && hideAxes)) params.set("tools", hideAxes ? "0" : "1");
+  url.hash = params.toString();
   if (url.href.length > SHARE_LIMITS.url) throw new Error("Jakolinkistä tuli liian pitkä. Vähennä jaettavan aineiston kokoa.");
   return url.href;
 }
 
-async function copyShareLink() {
+async function copyShareLink(scope = "chart") {
   const button = document.getElementById("shareChartBtn");
   button.disabled = true;
   setCopyStatus("shareStatus", "Luodaan jakolinkkiä…");
   try {
-    const url = await createShareURL();
+    const url = await createShareURL(scope);
     try {
       await writeClipboardPayload({ plainText: url });
       setCopyStatus("shareStatus", "Jakolinkki kopioitu!");
@@ -2715,12 +2890,22 @@ async function copyShareLink() {
 
 async function initializeApp() {
   const hash = window.location?.hash || "";
-  if (hash.startsWith("#plot=")) {
+  if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || hash.startsWith("#math=")) {
     const shell = document.getElementById("appShell");
     shell.inert = true;
     try {
-      applySnapshot(await decodeSnapshot(hash.slice(6)));
-      setCopyStatus("shareStatus", "Jaettu kuvaaja avattu.");
+      const mathPreset = hash.startsWith("#math=");
+      const axesOnly = hash.startsWith("#axes=") || mathPreset;
+      const params = new URLSearchParams(hash.slice(1));
+      const hideAxes = sharedAxesHidden(params, axesOnly);
+      if (!axesOnly && (params.getAll("plot").length !== 1 || [...params.keys()].some(key => key !== "plot" && key !== "tools"))) {
+        throw new Error("Jakolinkki on virheellinen.");
+      }
+      const snapshot = mathPreset ? decodeMathLink(hash.slice(1))
+        : axesOnly ? decodeAxesLink(hash.slice(1)) : await decodeSnapshot(params.get("plot"));
+      applySnapshot(snapshot);
+      setAxisControlsCollapsed(hideAxes);
+      setCopyStatus("shareStatus", axesOnly ? "Jaettu koordinaatisto avattu." : "Jaettu kuvaaja avattu.");
       return;
     } catch (error) {
       setCopyStatus("shareStatus", error.message, { error: true });
@@ -2733,7 +2918,14 @@ async function initializeApp() {
   updateOriginConstraintVisibility(); updateSeriesLabels(); draw();
 }
 
-document.getElementById("shareChartBtn").addEventListener("click", copyShareLink);
+document.getElementById("shareChartBtn").addEventListener("click", () => document.getElementById("shareOptionsDialog").showModal());
+document.getElementById("shareOptionsClose").addEventListener("click", () => document.getElementById("shareOptionsDialog").close());
+for (const [id, scope] of [["shareFullBtn", "chart"], ["shareAxesBtn", "axes"]]) {
+  document.getElementById(id).addEventListener("click", () => {
+    document.getElementById("shareOptionsDialog").close();
+    return copyShareLink(scope);
+  });
+}
 document.getElementById("shareLinkClose").addEventListener("click", () => document.getElementById("shareLinkDialog").close());
 
 const titleSymbols = [
@@ -2810,6 +3002,20 @@ function setupSymbolPicker(id) {
 
 setupSymbolPicker("xTitle");
 setupSymbolPicker("yTitle");
+function setAxisControlsCollapsed(collapsed) {
+  const controls = document.getElementById("axisControls");
+  controls.hidden = collapsed;
+  document.getElementById("appLayout").classList.toggle("axes-collapsed", collapsed);
+  const button = document.getElementById("toggleAxisControls");
+  button.hidden = !collapsed;
+  button.setAttribute("aria-expanded", String(!collapsed));
+  (collapsed ? button : document.getElementById("collapseAxisControls")).focus();
+  draw();
+}
+
+document.getElementById("collapseAxisControls").addEventListener("click", () => setAxisControlsCollapsed(true));
+document.getElementById("toggleAxisControls").addEventListener("click", () => setAxisControlsCollapsed(false));
+
 window.addEventListener("resize", draw);
 const startupReady = initializeApp();
 
