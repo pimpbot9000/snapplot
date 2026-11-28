@@ -236,6 +236,19 @@
     justify-content: flex-start;
   }
 
+  .chart-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    margin-top: 5px;
+  }
+
+  .chart-footer .share-button {
+    flex-shrink: 0;
+  }
+
   .chart-toolbar-center {
     min-width: 0;
     display: flex;
@@ -247,6 +260,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .copy-status {
@@ -391,7 +405,8 @@
     color: #111827;
   }
 
-  .trace-button {
+  .trace-button,
+  .share-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -400,7 +415,8 @@
     padding: 0;
   }
 
-  .trace-button svg {
+  .trace-button svg,
+  .share-button svg {
     width: 17px;
     height: 17px;
     pointer-events: none;
@@ -751,7 +767,8 @@
       font-size: 14px;
     }
 
-    .trace-button {
+    .trace-button,
+    .share-button {
       width: 40px;
       height: 40px;
     }
@@ -835,7 +852,7 @@
 </head>
 
 <body>
-<div class="wrap">
+<div class="wrap" id="appShell">
   <div class="brand">
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo">
     <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -962,6 +979,17 @@
       <div class="chart-wrap">
         <canvas id="chart" width="900" height="620"></canvas>
       </div>
+      <div class="chart-footer">
+          <div id="shareStatus" class="copy-status" role="status"></div>
+          <button type="button" class="secondary share-button" id="shareChartBtn" title="Kopioi jakolinkki" aria-label="Kopioi jakolinkki">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+            </svg>
+          </button>
+      </div>
     </section>
 
     <section class="panel data-panel">
@@ -1047,6 +1075,14 @@
   </div>
 </div>
 
+<dialog id="shareLinkDialog" class="symbol-dialog" aria-labelledby="shareLinkHeading">
+  <div class="symbol-dialog-header">
+    <h2 id="shareLinkHeading">Kopioi jakolinkki</h2>
+    <button type="button" class="secondary" id="shareLinkClose" aria-label="Sulje">×</button>
+  </div>
+  <p>Kopioi alla oleva linkki. Se sisältää kuvaajan tiedot.</p>
+  <textarea id="shareLinkText" readonly rows="5" aria-label="Jakolinkki" style="width:100%;box-sizing:border-box;"></textarea>
+</dialog>
 <script>
 const body = document.getElementById("dataBody");
 const canvas = document.getElementById("chart");
@@ -1071,6 +1107,7 @@ const appState = {
 };
 let currentTraceGeometry = null;
 const axisStepErrors = { x: "", y: "" };
+const axisCommitters = new Map();
 
 function activeSeries() {
   return appState.series.find(series => series.id === appState.activeSeriesId);
@@ -1114,6 +1151,11 @@ function selectSeries(id) {
   if (!appState.series.some(series => series.id === id)) return;
   appState.activeSeriesId = id;
   appState.trace.x = null;
+  syncActiveSeriesControls();
+  draw();
+}
+
+function syncActiveSeriesControls() {
   const series = activeSeries();
   renderDataTable(series);
   document.getElementById("seriesName").value = series.name;
@@ -1126,7 +1168,6 @@ function selectSeries(id) {
   document.getElementById("tableCopyStatus").textContent = "";
   updateSeriesLabels();
   updateOriginConstraintVisibility();
-  draw();
 }
 
 function updateSeriesLabels() {
@@ -2130,6 +2171,8 @@ document.getElementById("clearBtn").addEventListener("click", () => {
     }, 300);
   });
 
+  axisCommitters.set(id, commitAxisValue);
+
   element.addEventListener("blur", () => {
     commitAxisValue({ restoreInvalid: true });
   });
@@ -2363,6 +2406,209 @@ document.getElementById("seriesColor").addEventListener("input", event => {
   draw();
 });
 
+// Versioned sharing format. Internal IDs, DOM state and calculated fits are omitted.
+const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
+const sharedChartKeys = ["xTitle", "yTitle", "xMax", "yMax", "xStep", "yStep",
+  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "showGrid", "showMinorGrid"];
+const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
+  "cubic", "exponentialE", "exponentialQ", "sqrt", "inverse"];
+
+function createSnapshot() {
+  return validateSnapshot({
+    version: 1,
+    chart: Object.fromEntries(sharedChartKeys.map(key => [key, appState.chart[key]])),
+    active: appState.series.findIndex(series => series.id === appState.activeSeriesId),
+    trace: { ...appState.trace },
+    series: appState.series.map(series => ({
+      number: series.number, name: series.name, color: series.color,
+      rows: series.rows.map(row => [row.xText, row.yText, row.ignored]),
+      fit: { ...series.fit, initialValueEdited: !!series.fit.initialValueEdited }
+    }))
+  });
+}
+
+function validateSnapshot(value) {
+  const invalid = () => { throw new Error("Jakolinkin tiedot ovat virheelliset tai liian suuret."); };
+  const object = v => { if (!v || typeof v !== "object" || Array.isArray(v)) invalid(); return v; };
+  const text = (v, max) => { if (typeof v !== "string" || v.length > max) invalid(); return v; };
+  const bool = v => { if (typeof v !== "boolean") invalid(); return v; };
+  const number = (v, min, max = Number.MAX_VALUE, integer = false) => {
+    if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max || (integer && !Number.isInteger(v))) invalid();
+    return v;
+  };
+  object(value);
+  if (value.version !== 1) throw new Error("Tätä jakolinkin versiota ei tueta.");
+  const c = object(value.chart), chart = {};
+  for (const key of ["xTitle", "yTitle"]) chart[key] = text(c[key], 512);
+  for (const key of ["xMax", "yMax", "xStep", "yStep"]) chart[key] = number(c[key], Number.MIN_VALUE);
+  for (const axis of ["x", "y"]) if (axisTicks(chart[`${axis}Max`], chart[`${axis}Step`]).reduced) invalid();
+  for (const key of ["xMinorDivisions", "yMinorDivisions"]) chart[key] = number(c[key], 1, 10, true);
+  chart.axisFontSize = number(c.axisFontSize, 70, 160);
+  for (const key of ["showGrid", "showMinorGrid"]) chart[key] = bool(c[key]);
+  if (!Array.isArray(value.series) || !value.series.length || value.series.length > SHARE_LIMITS.series) invalid();
+  let rowCount = 0;
+  const numbers = new Set();
+  const series = value.series.map(raw => {
+    object(raw);
+    const n = number(raw.number, 1, 1000000, true);
+    if (numbers.has(n)) invalid();
+    numbers.add(n);
+    const color = text(raw.color, 7);
+    if (!/^#[0-9a-f]{6}$/i.test(color)) invalid();
+    if (!Array.isArray(raw.rows) || (rowCount += raw.rows.length) > SHARE_LIMITS.rows) invalid();
+    const rows = raw.rows.map(row => {
+      if (!Array.isArray(row) || row.length !== 3) invalid();
+      return [text(row[0], 128), text(row[1], 128), bool(row[2])];
+    });
+    const f = object(raw.fit);
+    if (!sharedFitTypes.includes(f.type)) invalid();
+    const fit = { type: f.type, throughOrigin: bool(f.throughOrigin), showEquation: bool(f.showEquation),
+      fixInitialValue: bool(f.fixInitialValue), initialValue: text(f.initialValue, 128),
+      initialValueEdited: bool(f.initialValueEdited) };
+    return { number: n, name: text(raw.name, 200), color, rows, fit };
+  });
+  const trace = object(value.trace);
+  return { version: 1, chart, series, active: number(value.active, 0, series.length - 1, true),
+    trace: { enabled: bool(trace.enabled), x: trace.x === null ? null : number(trace.x, 0) } };
+}
+
+async function readBoundedStream(stream, limit) {
+  const reader = stream.getReader(), chunks = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > limit) throw new Error("Jakolinkin tiedot ovat liian suuret.");
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  return bytes;
+}
+
+async function encodeSnapshot(snapshot) {
+  if (typeof CompressionStream === "undefined") throw new Error("Selain ei tue jakolinkin pakkaamista. Käytä uudempaa selainta.");
+  const bytes = new TextEncoder().encode(JSON.stringify(validateSnapshot(snapshot)));
+  if (bytes.length > SHARE_LIMITS.bytes) throw new Error("Kuvaajassa on liikaa tietoja jakolinkkiä varten.");
+  const compressed = await readBoundedStream(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate")), SHARE_LIMITS.bytes);
+  let binary = "";
+  for (const byte of compressed) binary += String.fromCharCode(byte);
+  return "v1." + btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+async function decodeSnapshot(payload) {
+  if (payload.length > SHARE_LIMITS.url) throw new Error("Jakolinkki on liian pitkä.");
+  if (!payload.startsWith("v1.")) throw new Error("Tätä jakolinkin versiota ei tueta.");
+  if (typeof DecompressionStream === "undefined") throw new Error("Selain ei tue jakolinkin avaamista. Käytä uudempaa selainta.");
+  const encoded = payload.slice(3);
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) throw new Error("Jakolinkki on vioittunut.");
+  try {
+    const binary = atob(encoded.replaceAll("-", "+").replaceAll("_", "/"));
+    const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+    const decoded = await readBoundedStream(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate")), SHARE_LIMITS.bytes);
+    return validateSnapshot(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded)));
+  } catch (error) {
+    throw new Error(`Jakolinkin avaaminen epäonnistui. ${error.message}`);
+  }
+}
+
+function applySnapshot(snapshot) {
+  // Validate everything before changing any existing work.
+  const value = validateSnapshot(snapshot);
+  const series = value.series.map((s, i) => ({ ...s, id: `series-${i + 1}`,
+    rows: s.rows.map(([x, y, ignored]) => createDataRow(x, y, ignored)) }));
+  appState.chart = value.chart;
+  appState.series = series;
+  appState.activeSeriesId = series[value.active].id;
+  appState.trace = value.trace;
+  nextSeriesId = series.length + 1;
+  axisStepErrors.x = axisStepErrors.y = "";
+  for (const key of sharedChartKeys) {
+    const element = document.getElementById(key);
+    if (typeof value.chart[key] === "boolean") element.checked = value.chart[key];
+    else element.value = String(value.chart[key]);
+  }
+  syncActiveSeriesControls();
+  syncTableHeaders();
+  syncMinorGridControls();
+  traceBtn.classList.toggle("active", appState.trace.enabled);
+  traceBtn.setAttribute("aria-pressed", String(appState.trace.enabled));
+  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
+  draw();
+}
+
+async function createShareURL() {
+  const url = new URL(window.location.href);
+  // Finish pending axis edits, and refuse to share a misleading draft value.
+  for (const commit of axisCommitters.values()) commit({ restoreInvalid: true });
+  for (const id of ["xMax", "yMax", "xStep", "yStep"]) {
+    if (parseNum(document.getElementById(id).value) !== appState.chart[id]) {
+      throw new Error("Korjaa akselikentän virheellinen arvo ennen jakamista.");
+    }
+  }
+  syncInitialValueDefaults();
+  const payload = await encodeSnapshot(createSnapshot());
+  url.hash = `plot=${payload}`;
+  if (url.href.length > SHARE_LIMITS.url) throw new Error("Jakolinkistä tuli liian pitkä. Vähennä jaettavan aineiston kokoa.");
+  return url.href;
+}
+
+async function copyShareLink() {
+  const button = document.getElementById("shareChartBtn");
+  const status = document.getElementById("shareStatus");
+  button.disabled = true;
+  status.classList.remove("grid-warning");
+  status.textContent = "Luodaan jakolinkkiä…";
+  try {
+    const url = await createShareURL();
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = "Jakolinkki kopioitu!";
+    } catch {
+      const field = document.getElementById("shareLinkText");
+      field.value = url;
+      document.getElementById("shareLinkDialog").showModal();
+      field.focus(); field.select();
+      status.textContent = "Kopioi linkki avautuneesta ikkunasta.";
+    }
+  } catch (error) {
+    status.classList.add("grid-warning");
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function initializeApp() {
+  const hash = window.location?.hash || "";
+  if (hash.startsWith("#plot=")) {
+    const shell = document.getElementById("appShell");
+    shell.inert = true;
+    try {
+      applySnapshot(await decodeSnapshot(hash.slice(6)));
+      document.getElementById("shareStatus").textContent = "Jaettu kuvaaja avattu.";
+      return;
+    } catch (error) {
+      document.getElementById("shareStatus").classList.add("grid-warning");
+      document.getElementById("shareStatus").textContent = error.message;
+    } finally {
+      shell.inert = false;
+    }
+  }
+  syncAxisSteps(); syncTableHeaders(); syncMinorGridControls();
+  updateOriginConstraintVisibility(); updateSeriesLabels(); draw();
+}
+
+document.getElementById("shareChartBtn").addEventListener("click", copyShareLink);
+document.getElementById("shareLinkClose").addEventListener("click", () => document.getElementById("shareLinkDialog").close());
+
 const titleSymbols = [
   ["Ω", "Ohmi"], ["°", "Aste"], ["°C", "Celsiusaste"],
   ["²", "Yläindeksi 2"], ["³", "Yläindeksi 3"], ["⁻¹", "Yläindeksi −1"],
@@ -2438,11 +2684,7 @@ function setupSymbolPicker(id) {
 setupSymbolPicker("xTitle");
 setupSymbolPicker("yTitle");
 window.addEventListener("resize", draw);
-syncAxisSteps();
-syncTableHeaders();
-updateOriginConstraintVisibility();
-updateSeriesLabels();
-draw();
+const startupReady = initializeApp();
 
 function seriesHasData(series) {
   return series.rows.some(row =>
