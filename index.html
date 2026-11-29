@@ -183,8 +183,7 @@
 
   .title-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
   .title-label-row label { margin: 0; }
-  .title-label-row .symbol-toggle { padding: 2px 7px; min-height: 24px; font-size: 14px; font-weight: 400; color: #111827; background: var(--button); }
-  .symbol-toggle[aria-expanded="true"] { background: #dbeafe; }
+  .title-label-row .symbol-toggle { padding: 2px 7px; min-height: 24px; border-radius: 3px; font-size: 14px; font-weight: 400; }
   .symbol-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
   .symbol-picker[hidden] { display: none; }
   .symbol-picker button { min-height: 32px; padding: 4px; font-size: 16px; font-weight: 400; }
@@ -218,7 +217,7 @@
     width: 100%;
     padding: 7px 10px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 3px;
     font-size: 13px;
     background: #fff;
     height: 36px;
@@ -430,7 +429,7 @@
     gap: 8px;
   }
 
-  #seriesColor { width: 100%; height: 36px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  #seriesColor { width: 100%; height: 36px; padding: 4px; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: pointer; }
   #activeSeriesLabel { color: var(--accent); overflow-wrap: anywhere; }
 
   .series-fit-controls {
@@ -490,11 +489,11 @@
     color: var(--text);
   }
 
-  .secondary:hover:not(:disabled), .symbol-toggle:hover:not(:disabled) { background: var(--button-hover); }
+  .secondary:hover:not(:disabled) { background: var(--button-hover); }
   .secondary:active:not(:disabled) { background: #d5deeb; }
   button:disabled { opacity: 0.55; cursor: wait; }
-  .copy-button { display: inline-flex; align-items: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
-  .copy-button:hover:not(:disabled) { background: #dce8ff; }
+  .copy-button, .symbol-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
+  .copy-button:hover:not(:disabled), .symbol-toggle:hover:not(:disabled), .symbol-toggle[aria-expanded="true"] { background: #dce8ff; }
   .copy-button svg { width: 15px; height: 15px; flex-shrink: 0; }
   .copy-action { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
   .copy-action .copy-button { flex-shrink: 0; }
@@ -685,22 +684,39 @@
     width: 34px;
   }
 
-  @media (max-height: 700px) {
-    .wrap { padding-top:7px; padding-bottom:7px; padding-left:clamp(12px, 2.5vw, 28px); padding-right:clamp(12px, 2.5vw, 28px); }
-    .brand { margin-bottom:8px; gap:10px; } .brand-logo { width:40px; height:40px; } h1 { font-size:26px; }
+  /* Short desktop viewports: use columns instead of shrinking the whole UI. */
+  @media screen and (min-width: 1051px) and (max-height: 800px) {
+    .wrap { padding: 8px clamp(12px, 2vw, 28px); }
+    .brand { margin-bottom: 10px; gap: 10px; }
+    .brand-logo { width: 32px; height: 32px; }
+    .brand-text { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 14px; }
+    h1 { font-size: 24px; flex-shrink: 0; }
+    .tagline { margin-top: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .layout { grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 10px; }
     .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 290px; }
     .panel { padding: 10px; }
-    .axis-group { margin-bottom: 14px; }
+    .chart-panel { padding: 8px; }
+    .axis-group { margin-bottom: 16px; }
+    .axis-group legend { margin-bottom: 8px; }
+    .axis-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .axis-values:has([id$="MinField"]:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .axis-values .axis-step-row { display: contents; }
+    .axis-values .field { min-width: 0; margin-bottom: 0; }
     .field { margin-bottom: 8px; }
     label { font-size: 12px; margin-bottom: 4px; }
     input[type="text"], input[type="number"], select {
       height: 32px;
-      font-size: 12px;
-      padding: 3px 5px;
+      font-size: 13px;
+      padding: 4px 6px;
     }
-    .hint { display: none; }
-    td input { height: 30px !important; }
+    .data-header { gap: 6px; margin-bottom: 10px; }
+    .data-panel thead th { padding: 5px 4px; }
+    td input { height: 28px !important; }
+    button { min-height: 28px; padding: 5px 8px; }
+    .data-panel tbody .delete { min-height: 26px; padding: 3px 7px; }
+    .series-fit-controls { margin-top: 10px; }
+    .series-divider { margin: 12px 0 6px; }
+    .add-series-extra { margin-bottom: 4px; }
   }
 
   @media (max-width: 1100px) {
@@ -1001,6 +1017,7 @@
             <div id="xTitleSymbols" class="symbol-picker" role="group" aria-label="Vaaka-akselin erikoismerkit" hidden></div>
           </dialog>
         </div>
+        <div class="axis-values">
         <div class="field">
           <label for="xMax">Maksimi</label>
           <input id="xMax" type="number" step="any" value="10">
@@ -1018,6 +1035,7 @@
             <label for="xMinorDivisions">Apuruudut</label>
             <input id="xMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
           </div>
+        </div>
         </div>
       </fieldset>
 
@@ -1037,6 +1055,7 @@
             <div id="yTitleSymbols" class="symbol-picker" role="group" aria-label="Pystyakselin erikoismerkit" hidden></div>
           </dialog>
         </div>        
+        <div class="axis-values">
         <div class="field">
           <label for="yMax">Maksimi</label>
           <input id="yMax" type="number" step="any" value="20">
@@ -1054,6 +1073,7 @@
             <label for="yMinorDivisions">Apuruudut</label>
             <input id="yMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
           </div>
+        </div>
         </div>
       </fieldset>
 
