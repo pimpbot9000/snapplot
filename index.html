@@ -141,17 +141,24 @@
     right: -7px;
     bottom: 0;
     z-index: 2;
-    width: 18px;
+    width: 28px;
     height: 24px;
     min-height: 24px;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 3px;
     background: var(--button);
     color: #111827;
     font-size: 18px;
     font-weight: 400;
     box-shadow: none;
+  }
+  .axis-collapse-handle svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    margin: auto;
+    pointer-events: none;
   }
   .axis-toggle-button[hidden] { display: none; }
   .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 320px; }
@@ -1165,6 +1172,18 @@
   [data-theme-tone="dark"] .series-tabs { scrollbar-color: #2a6175 transparent; }
   [data-theme-tone="dark"] .symbol-dialog::backdrop { background: rgba(0, 8, 16, 0.7); }
 
+  [data-theme="cyberpunk"] body {
+    background-color: #080c20;
+    background-image:
+      linear-gradient(125deg, transparent 0 17%, #35dcf526 17.1%, transparent 17.35% 78%, #fa47c629 78.1%, transparent 78.35%),
+      radial-gradient(ellipse at 3% 0%, #087e9e80, transparent 48%),
+      radial-gradient(ellipse at 100% 15%, #9c167d66, transparent 48%),
+      radial-gradient(ellipse at 55% 100%, #4935aa59, transparent 55%),
+      linear-gradient(#35dcf512 1px, transparent 1px),
+      linear-gradient(90deg, #35dcf512 1px, transparent 1px);
+    background-size: auto, auto, auto, auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+  }
   [data-theme="cyberpunk"] h1 {
     text-shadow: 0 0 10px #35dcf580, 0 0 24px #35dcf533;
   }
@@ -1175,9 +1194,11 @@
     text-shadow: 0 0 10px #ffb33c50;
   }
   [data-theme="cyberpunk"] .panel {
+    background: rgba(9, 30, 41, 0.80);
     box-shadow: inset 0 0 14px #35dcf50a, 0 0 10px #35dcf51f;
   }
   [data-theme="cyberpunk"] .chart-panel {
+    background: #091e29;
     border-color: #35bbdb;
     box-shadow: inset 0 0 18px #35dcf514, 0 0 14px #35dcf538;
   }
@@ -1484,7 +1505,12 @@
     </section>
 
     <button type="button" class="secondary axis-collapse-handle" id="collapseAxisControls"
-            title="Piilota akseliasetukset" aria-label="Piilota akseliasetukset" aria-controls="axisControls">‹</button>
+            title="Piilota akseliasetukset" aria-label="Piilota akseliasetukset" aria-controls="axisControls">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M9 4v16"/>
+      </svg>
+    </button>
     </div>
 
     <section class="panel chart-panel">
