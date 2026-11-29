@@ -6,8 +6,8 @@
 <title>FuzzPlot – Zero Fuss, Just Plot!</title>
 <style>
   @font-face {
-    font-family: "VT323";
-    src: url("assets/fonts/VT323-Regular.ttf") format("truetype");
+    font-family: "Modern DOS";
+    src: url("assets/fonts/ModernDOS8x16.ttf") format("truetype");
     font-style: normal;
     font-weight: 400;
     font-display: swap;
@@ -1322,11 +1322,20 @@
   }
   [data-theme="matrix"] body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background:
-      linear-gradient(180deg, #02080510, #020805c0),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='380'%3E%3Cg fill='%233cdb72' font-family='monospace' font-size='15' opacity='.42' style='writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;filter:drop-shadow(0 0 3px %2352f58a) drop-shadow(0 0 7px %233cdb72)'%3E%3Ctext x='20' y='-30'%3E01011010100110101101%3C/text%3E%3Ctext x='65' y='80'%3E101001110010101%3C/text%3E%3Ctext x='110' y='20'%3E00110100110101011%3C/text%3E%3Ctext x='155' y='160'%3E1100101011%3C/text%3E%3Ctext x='200' y='-60'%3E10110100011101010101%3C/text%3E%3Ctext x='245' y='100'%3E010101110010%3C/text%3E%3Ctext x='290' y='40'%3E100101001101011%3C/text%3E%3Ctext x='335' y='-10'%3E0110101100101101%3C/text%3E%3C/g%3E%3C/svg%3E"),
-      #020805;
+    background: #020805;
+    isolation: isolate;
   }
+  #matrixRain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.50;
+    z-index: -1;
+    background: transparent;
+  }
+  #matrixRain[hidden] { display: none; }
   [data-theme="matrix"] h1 {
     font-family: Consolas, "Courier New", monospace;
     font-weight: 700;
@@ -1341,7 +1350,7 @@
     box-shadow: inset 0 0 15px #26d96908, 0 0 10px #26d96918;
   }
   [data-theme="matrix"] .controls,
-  [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.92); }
+  [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.70); }
   [data-theme="matrix"] .chart-panel { background: #031009; }
   [data-theme="matrix"] .chart-footer { background: #031009; }
   [data-theme="matrix"] .axis-group legend,
@@ -1364,18 +1373,18 @@
     --bg: #000000;
     --panel: #000000;
     --surface: #000000;
-    --button: #202020;
-    --button-hover: #333333;
+    --button: #071407;
+    --button-hover: #123012;
     --text: #71ff45;
-    --muted: #a0bd96;
-    --line: #a8a8a8;
-    --line-soft: #606060;
+    --muted: #80b880;
+    --line: #489448;
+    --line-soft: #285428;
     --accent: #71ff45;
     --accent-soft: #173812;
-    --danger: #ff5555;
+    --danger: #aaffaa;
   }
   [data-theme="msdos"] body {
-    font-family: "VT323", "Courier New", monospace;
+    font-family: "Modern DOS", "Courier New", monospace;
     font-size: 16px;
     background: #000000;
   }
@@ -1389,8 +1398,8 @@
     display: inline-block;
     margin-left: 12px;
     padding: 3px 6px;
-    border: 1px dashed #ffff55;
-    color: #ffff55;
+    border: 1px dashed #aaffaa;
+    color: #aaffaa;
     font-size: 16px;
     vertical-align: middle;
   }
@@ -1398,15 +1407,15 @@
   [data-theme="msdos"] .panel,
   [data-theme="msdos"] .symbol-dialog,
   [data-theme="msdos"] .chart-copy-menu {
-    border: 3px double #bfbfbf;
+    border: 3px double #71c771;
     border-radius: 0;
     box-shadow: none;
   }
   [data-theme="msdos"] .axis-group legend,
   [data-theme="msdos"] .data-header-row > strong,
   [data-theme="msdos"] #fitHeading {
-    background: #0000aa;
-    color: #ffffff;
+    background: #173812;
+    color: #aaffaa;
     padding: 2px 6px;
     font-weight: 400;
     font-size: 18px;
@@ -1414,7 +1423,7 @@
   [data-theme="msdos"] button,
   [data-theme="msdos"] .title-label-row .symbol-toggle,
   [data-theme="msdos"] #chartCopyOptionsBtn {
-    border: 2px outset #bfbfbf;
+    border: 2px outset #71c771;
     border-radius: 0;
     color: var(--text);
     box-shadow: none;
@@ -1431,11 +1440,20 @@
   [data-theme="msdos"] input:disabled,
   [data-theme="msdos"] select:disabled,
   [data-theme="msdos"] tr.ignored-row td,
-  [data-theme="msdos"] tr.ignored-row td input[type="text"] { background: #252525; color: #aaaaaa; }
+  [data-theme="msdos"] tr.ignored-row td input[type="text"] { background: #0d200d; color: #608860; }
   [data-theme="msdos"] .chart-footer { background: #000000; }
+  [data-theme="msdos"] .chart-panel { border-color: #71c771; }
+  [data-theme="msdos"] .grid-warning:not(:empty),
+  [data-theme="msdos"] .delete,
+  [data-theme="msdos"] .data-panel tbody .delete:hover,
+  [data-theme="msdos"] #clearBtn:hover {
+    background: #173812;
+    color: #aaffaa;
+    border-color: #71c771;
+  }
   [data-theme="msdos"] .controls,
   [data-theme="msdos"] .table-scroll,
-  [data-theme="msdos"] .series-tabs { scrollbar-color: #aaaaaa #202020; }
+  [data-theme="msdos"] .series-tabs { scrollbar-color: #608860 #071407; }
 
   :root[data-theme="dark"] {
     --bg: #07151e;
@@ -1641,7 +1659,7 @@
     <select id="themeSelect" aria-label="Teema">
       <option value="light">Vaalea</option>
       <option value="dark">Tumma</option>
-      <option value="geoplot99">GeoPlot ’99</option>
+      <option value="geoplot99">World Wide Web</option>
       <option value="msdos">MS-DOS</option>
       <option value="matrix">Matrix</option>
       <option value="cyberpunk">Cyberpunk</option>
@@ -2743,10 +2761,10 @@ const CHART_PALETTES = {
     series: { "#2563eb": "#52f58a", "#ff0000": "#e5ffab", "#059669": "#48d6b1",
       "#9333ea": "#bac8ff", "#dc2626": "#ffb6a1", "#0891b2": "#76dfff" } },
   msdos: { background: "#000000", minor: "#173812", grid: "#34782a", numbers: "#71ff45", axes: "#71ff45",
-    fit: "#71ff45", text: "#71ff45", overlay: "rgba(0, 0, 0, 0.94)", trace: "#ffff55",
-    fontFamily: '"VT323", "Courier New", monospace',
-    series: { "#2563eb": "#55ffff", "#ff0000": "#ff5555", "#059669": "#55ff55",
-      "#9333ea": "#ff55ff", "#dc2626": "#ffaa55", "#0891b2": "#aaaaff" } },
+    fit: "#71ff45", text: "#71ff45", overlay: "rgba(0, 0, 0, 0.94)", trace: "#c0ffc0",
+    fontFamily: 'system-ui, "Segoe UI", Arial, sans-serif',
+    series: { "#2563eb": "#71ff45", "#ff0000": "#b0ffb0", "#059669": "#55ff55",
+      "#9333ea": "#70b870", "#dc2626": "#8cdb8c", "#0891b2": "#449944" } },
   barbie: { background: "#fff9fd", minor: "#f8e8f2", grid: "#e6bfd6", numbers: "#79516a", axes: "#622044",
     fit: "#bb126b", text: "#622044", overlay: "rgba(255, 249, 253, 0.94)", trace: "#bb126b" },
   geoplot99: { background: "#ffffff", minor: "#e6e6e6", grid: "#c0c0c0", numbers: "#000000", axes: "#000000",
@@ -2771,16 +2789,174 @@ const CHART_PALETTES = {
     fontFamily: 'Georgia, "Times New Roman", serif' }
 };
 let activeTheme = "light";
+// Matrix (1999) reference: carlnewton.github.io/digital-rain-analysis/
+// Simulation owns integer grid positions; rendering never advances the simulation.
+function createMatrixSimulation(width, height, random = Math.random) {
+  const rowHeight = 17, columnWidth = 20, rows = Math.ceil(height / rowHeight);
+  const kana = Array.from("ﾊﾋｼﾂｳﾅﾐﾓﾆｻﾜｵﾘﾎﾏｹﾒｴｶｷﾑﾃﾗﾕ");
+  const others = Array.from("2345678901=+<>÷");
+  function glyph() {
+    const mirrored = random() < 0.78;
+    const pool = mirrored ? kana : others;
+    return {text: pool[Math.floor(random() * pool.length)], mirrored};
+  }
+  function stream(column, initial = false) {
+    const start = random() < 0.45 ? Math.floor(random() * Math.max(1, rows - 4)) : 0;
+    return {column, start, head: start - 1, erase: start, cells: new Map(),
+      length: 7 + Math.floor(random() * 26), speed: 5 + random() * 5,
+      brightness: 0.25 + random() * 0.75, highlighted: random() < 0.2,
+      next: random() * (initial ? 1.5 : 3), eraseClock: 0, erasing: false,
+      mutation: 0.1 + random() * 0.4, done: false, idle: 0};
+  }
+  const streams = Array.from({length: Math.ceil(width / columnWidth)}, (_, i) => stream(i, true));
+  function update(dt) {
+    for (let i = 0; i < streams.length; i++) {
+      const s = streams[i];
+      for (const cell of s.cells.values()) cell.fade = Math.min(1, cell.fade + dt / 0.09);
+      if (s.done) {
+        s.idle -= dt;
+        if (s.idle <= 0) streams[i] = stream(i);
+        continue;
+      }
+      s.next -= dt;
+      while (s.next <= 0 && s.head < rows - 1) {
+        s.head++;
+        s.cells.set(s.head, {glyph: glyph(), previous: null, fade: 1, strength: 0.65 + random() * 0.35});
+        s.next += 1 / s.speed;
+        if (random() < 0.035) s.next += 0.12 + random() * 0.25;
+        if (s.head - s.start >= s.length) s.erasing = true;
+      }
+      if (s.head === rows - 1) s.erasing = true;
+      if (s.erasing) {
+        s.eraseClock += dt * s.speed * 0.9;
+        while (s.eraseClock >= 1) {
+          s.cells.delete(s.erase++);
+          s.eraseClock--;
+          if (s.erase > s.head) {
+            s.done = true;
+            s.idle = 0.3 + random() * 2.5;
+            break;
+          }
+        }
+      }
+      s.mutation -= dt;
+      if (s.mutation <= 0) {
+        s.mutation += 0.12 + random() * 0.35;
+        for (const cell of s.cells.values()) {
+          if (random() < 0.07) {
+            cell.previous = cell.glyph;
+            cell.glyph = glyph();
+            cell.fade = 0;
+          }
+        }
+      }
+    }
+  }
+  return {width, height, rowHeight, columnWidth, rows, streams, update};
+}
+
+function renderMatrixRain(ctx, simulation) {
+  ctx.clearRect(0, 0, simulation.width, simulation.height);
+  ctx.font = '14px "MS Gothic", "Yu Gothic", monospace';
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  function paint(glyph, x, y, alpha) {
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    if (glyph.mirrored) ctx.scale(-1, 1);
+    ctx.fillText(glyph.text, 0, 0);
+    ctx.restore();
+  }
+  for (const s of simulation.streams) {
+    for (const [row, cell] of s.cells) {
+      const head = s.highlighted && row === s.head && !s.done;
+      const distance = (s.head - row) / Math.max(s.length, 1);
+      const fade = Math.max(0.08, 1 - distance * 0.7);
+      const intensity = s.brightness * cell.strength * fade;
+      ctx.fillStyle = head ? "#dbffe4" : intensity > 0.65 ? "#65d889" : intensity > 0.35 ? "#299b50" : "#125b30";
+      ctx.shadowColor = "#57bb78";
+      ctx.shadowBlur = head ? 3 : 0.6;
+      const alpha = head ? 1 : 0.35 + intensity * 0.65;
+      const x = s.column * simulation.columnWidth + simulation.columnWidth / 2;
+      const y = row * simulation.rowHeight;
+      if (cell.previous && cell.fade < 1) paint(cell.previous, x, y, alpha * (1 - cell.fade));
+      paint(cell.glyph, x, y, alpha * cell.fade);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+// This canvas is decorative and never included in exported plots.
+const matrixRain = (() => {
+  let canvas, context, simulation, frame = null, last = null, accumulator = 0, ratio = 1;
+  const step = 1 / 60;
+  function resize() {
+    const width = window.innerWidth, height = window.innerHeight;
+    ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    simulation = createMatrixSimulation(width, height);
+    for (let i = 0; i < 180; i++) simulation.update(step);
+  }
+  function render() { renderMatrixRain(context, simulation); }
+  function tick(time) {
+    frame = null;
+    if (activeTheme !== "matrix" || document.hidden) return;
+    if (simulation.width !== window.innerWidth || simulation.height !== window.innerHeight ||
+        ratio !== (window.devicePixelRatio || 1)) resize();
+    accumulator += last === null ? 0 : Math.min((time - last) / 1000, 0.25);
+    last = time;
+    while (accumulator >= step) {
+      simulation.update(step);
+      accumulator -= step;
+    }
+    render();
+    frame = window.requestAnimationFrame(tick);
+  }
+  function sync() {
+    if (!window.requestAnimationFrame) return;
+    if (frame !== null) window.cancelAnimationFrame(frame);
+    frame = null;
+    last = null;
+    accumulator = 0;
+    if (activeTheme !== "matrix") {
+      if (canvas) canvas.hidden = true;
+      return;
+    }
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "matrixRain";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      context = canvas.getContext("2d");
+    }
+    canvas.hidden = false;
+    if (!simulation || simulation.width !== window.innerWidth || simulation.height !== window.innerHeight ||
+        ratio !== (window.devicePixelRatio || 1)) resize();
+    render();
+    if (!document.hidden) frame = window.requestAnimationFrame(tick);
+  }
+  if (document.addEventListener) document.addEventListener("visibilitychange", sync);
+  window.addEventListener("resize", () => {
+    if (activeTheme === "matrix" && canvas) { resize(); sync(); }
+  });
+  return {sync};
+})();
 let dosFontReady;
 function ensureThemeFont(theme) {
-  if (!["msdos", "matrix"].includes(theme) || !document.fonts) return Promise.resolve();
-  return dosFontReady ||= document.fonts.load('16px "VT323"').catch(() => []);
+  if (!["msdos"].includes(theme) || !document.fonts) return Promise.resolve();
+  return dosFontReady ||= document.fonts.load('16px "Modern DOS"').catch(() => []);
 }
 
 function applyTheme(theme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) return;
   activeTheme = theme;
-  if (["msdos", "matrix"].includes(theme)) ensureThemeFont(theme).then(() => {
+  matrixRain.sync();
+  if (["msdos"].includes(theme)) ensureThemeFont(theme).then(() => {
     if (activeTheme === theme) draw();
   });
   document.documentElement.setAttribute("data-theme", theme);
