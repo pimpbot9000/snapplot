@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FuzzPlot – Zero Fuss, Just Plot!</title>
 <style>
+  @font-face {
+    font-family: "VT323";
+    src: url("assets/fonts/VT323-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
   :root {
     color-scheme: light;
     --bg: #f0f3f7;
@@ -1022,6 +1029,91 @@
     }
   }
 
+  :root[data-theme="barbie"] {
+    --bg: #fce0f0;
+    --panel: #fff9fd;
+    --surface: #fff0f8;
+    --button: #fbd4e9;
+    --button-hover: #f6b9da;
+    --text: #622044;
+    --muted: #86516c;
+    --line: #e9a6cb;
+    --line-soft: #f0c2dc;
+    --accent: #bb126b;
+    --accent-soft: #fce0ef;
+    --danger: #b51b42;
+  }
+  [data-theme="barbie"] body {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='150' viewBox='0 0 180 150'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2' opacity='.55'%3E%3Cpath d='M28 44C2 28 18 12 28 25C38 12 54 28 28 44Z'/%3E%3Cpath d='M133 120C107 104 123 88 133 101C143 88 159 104 133 120Z'/%3E%3Cpath d='M126 26L129 36L139 39L129 42L126 52L123 42L113 39L123 36Z'/%3E%3Cpath d='M44 109V123M37 116H51'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 10% 0%, #fff3facc, transparent 45%),
+      linear-gradient(135deg, #f9b4dc, #f689c4 55%, #efb6f0);
+  }
+  [data-theme="barbie"] .brand { color: #c21875; }
+  [data-theme="barbie"] h1 {
+    font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+    font-style: italic;
+    letter-spacing: -0.045em;
+    text-shadow: 2px 2px #ffffff, 0 0 16px #ff55b680;
+  }
+  [data-theme="barbie"] h1::after {
+    content: " ♡ ✧";
+    color: #e23a94;
+    font-style: normal;
+  }
+  [data-theme="barbie"] .axis-group legend,
+  [data-theme="barbie"] .data-header > strong,
+  [data-theme="barbie"] #fitHeading {
+    font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  }
+  [data-theme="barbie"] .axis-group legend::before,
+  [data-theme="barbie"] .data-header > strong::before {
+    content: "♡ ";
+    color: #bb126b;
+  }
+  [data-theme="barbie"] .tagline { color: #95416d; }
+  [data-theme="barbie"] .tagline::after { content: " ♡"; color: #bb126b; }
+  [data-theme="barbie"] .panel {
+    border-color: #e681bb;
+    box-shadow: inset 0 0 0 2px #ffffff, 0 3px 18px #c5247733;
+  }
+  [data-theme="barbie"] .controls,
+  [data-theme="barbie"] .data-panel {
+    background: linear-gradient(160deg, #fff7fc, #ffe0f1);
+  }
+  [data-theme="barbie"] .chart-panel { background: #fff9fd; }
+  [data-theme="barbie"] canvas { background: #fff9fd; }
+  [data-theme="barbie"] .chart-footer { background: rgba(255, 249, 253, 0.96); }
+  [data-theme="barbie"] .copy-button,
+  [data-theme="barbie"] .symbol-toggle {
+    color: #ffffff;
+    background: linear-gradient(#d9288a, #ac0c60);
+    border-color: #a80d5e;
+    box-shadow: inset 0 1px #ffffff80, 0 2px 5px #c5247733;
+  }
+  [data-theme="barbie"] .copy-button:hover:not(:disabled),
+  [data-theme="barbie"] .symbol-toggle:hover:not(:disabled),
+  [data-theme="barbie"] .symbol-toggle[aria-expanded="true"] { background: #9e0e59; }
+  [data-theme="barbie"] .axis-collapse-handle { color: var(--accent); }
+  [data-theme="barbie"] .series-tabs button[aria-pressed="true"],
+  [data-theme="barbie"] .trace-button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+    outline-color: var(--accent);
+  }
+  [data-theme="barbie"] .data-panel thead th { background: #fce0ef; color: var(--text); }
+  [data-theme="barbie"] input:disabled,
+  [data-theme="barbie"] select:disabled,
+  [data-theme="barbie"] tr.ignored-row td,
+  [data-theme="barbie"] tr.ignored-row td input[type="text"] { background: #f4e6ee; color: var(--muted); }
+  [data-theme="barbie"] .data-panel input.data-input:focus,
+  [data-theme="barbie"] .add-series-extra:hover,
+  [data-theme="barbie"] .secondary:active:not(:disabled) { background: var(--accent-soft); }
+  [data-theme="barbie"] .controls,
+  [data-theme="barbie"] .table-scroll,
+  [data-theme="barbie"] .series-tabs { scrollbar-color: #d998bd transparent; }
+
   :root[data-theme="geoplot99"] {
     --bg: #008080;
     --panel: #c0c0c0;
@@ -1215,6 +1307,137 @@
     box-shadow: 0 0 10px #35dcf54d, inset 0 0 6px #35dcf514;
   }
 
+  :root[data-theme="matrix"] {
+    --bg: #020805;
+    --panel: #031009;
+    --surface: #06150d;
+    --button: #10291b;
+    --button-hover: #19452c;
+    --text: #bcf5cd;
+    --muted: #80b78f;
+    --line: #287744;
+    --line-soft: #164c2b;
+    --accent: #52f58a;
+    --accent-soft: #123d24;
+    --danger: #ff9292;
+  }
+  [data-theme="matrix"] body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      linear-gradient(180deg, #02080510, #020805c0),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='380'%3E%3Cg fill='%233cdb72' font-family='monospace' font-size='15' opacity='.42' style='writing-mode:vertical-rl;text-orientation:upright;letter-spacing:1px;filter:drop-shadow(0 0 3px %2352f58a) drop-shadow(0 0 7px %233cdb72)'%3E%3Ctext x='20' y='-30'%3E01011010100110101101%3C/text%3E%3Ctext x='65' y='80'%3E101001110010101%3C/text%3E%3Ctext x='110' y='20'%3E00110100110101011%3C/text%3E%3Ctext x='155' y='160'%3E1100101011%3C/text%3E%3Ctext x='200' y='-60'%3E10110100011101010101%3C/text%3E%3Ctext x='245' y='100'%3E010101110010%3C/text%3E%3Ctext x='290' y='40'%3E100101001101011%3C/text%3E%3Ctext x='335' y='-10'%3E0110101100101101%3C/text%3E%3C/g%3E%3C/svg%3E"),
+      #020805;
+  }
+  [data-theme="matrix"] h1 {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 5px #52f58a80, 0 0 18px #52f58a40;
+  }
+  [data-theme="matrix"] .brand-logo { filter: drop-shadow(0 0 5px #52f58a60); }
+  [data-theme="matrix"] .tagline { color: #8fd5a3; font-family: Consolas, "Courier New", monospace; }
+  [data-theme="matrix"] .panel {
+    border-radius: 3px;
+    border-color: #287744;
+    box-shadow: inset 0 0 15px #26d96908, 0 0 10px #26d96918;
+  }
+  [data-theme="matrix"] .controls,
+  [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.92); }
+  [data-theme="matrix"] .chart-panel { background: #031009; }
+  [data-theme="matrix"] .chart-footer { background: #031009; }
+  [data-theme="matrix"] .axis-group legend,
+  [data-theme="matrix"] .data-header > strong,
+  [data-theme="matrix"] #fitHeading {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 600;
+  }
+  [data-theme="matrix"] .copy-button,
+  [data-theme="matrix"] .symbol-toggle { border: 1px solid #287744; }
+  [data-theme="matrix"] input:disabled,
+  [data-theme="matrix"] select:disabled,
+  [data-theme="matrix"] tr.ignored-row td,
+  [data-theme="matrix"] tr.ignored-row td input[type="text"] { background: #102519; color: var(--muted); }
+  [data-theme="matrix"] .controls,
+  [data-theme="matrix"] .table-scroll,
+  [data-theme="matrix"] .series-tabs { scrollbar-color: #287744 transparent; }
+
+  :root[data-theme="msdos"] {
+    --bg: #000000;
+    --panel: #000000;
+    --surface: #000000;
+    --button: #202020;
+    --button-hover: #333333;
+    --text: #71ff45;
+    --muted: #a0bd96;
+    --line: #a8a8a8;
+    --line-soft: #606060;
+    --accent: #71ff45;
+    --accent-soft: #173812;
+    --danger: #ff5555;
+  }
+  [data-theme="msdos"] body {
+    font-family: "VT323", "Courier New", monospace;
+    font-size: 16px;
+    background: #000000;
+  }
+  [data-theme="msdos"] button,
+  [data-theme="msdos"] input,
+  [data-theme="msdos"] select,
+  [data-theme="msdos"] textarea { font-size: 16px; }
+  [data-theme="msdos"] h1 { font-weight: 400; letter-spacing: 0; }
+  [data-theme="msdos"] h1::after {
+    content: " MS-DOS Edition";
+    display: inline-block;
+    margin-left: 12px;
+    padding: 3px 6px;
+    border: 1px dashed #ffff55;
+    color: #ffff55;
+    font-size: 16px;
+    vertical-align: middle;
+  }
+  [data-theme="msdos"] .tagline { color: var(--accent); }
+  [data-theme="msdos"] .panel,
+  [data-theme="msdos"] .symbol-dialog,
+  [data-theme="msdos"] .chart-copy-menu {
+    border: 3px double #bfbfbf;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  [data-theme="msdos"] .axis-group legend,
+  [data-theme="msdos"] .data-header > strong,
+  [data-theme="msdos"] #fitHeading {
+    background: #0000aa;
+    color: #ffffff;
+    padding: 2px 6px;
+    font-weight: 400;
+    font-size: 18px;
+  }
+  [data-theme="msdos"] button,
+  [data-theme="msdos"] .title-label-row .symbol-toggle,
+  [data-theme="msdos"] #chartCopyOptionsBtn {
+    border: 2px outset #bfbfbf;
+    border-radius: 0;
+    color: var(--text);
+    box-shadow: none;
+  }
+  [data-theme="msdos"] button:active:not(:disabled) { border-style: inset; }
+  [data-theme="msdos"] input[type="text"],
+  [data-theme="msdos"] input[type="number"],
+  [data-theme="msdos"] select,
+  [data-theme="msdos"] textarea {
+    border: 1px solid #71ff45;
+    border-radius: 0;
+  }
+  [data-theme="msdos"] .data-panel input.data-input { border: 0; }
+  [data-theme="msdos"] input:disabled,
+  [data-theme="msdos"] select:disabled,
+  [data-theme="msdos"] tr.ignored-row td,
+  [data-theme="msdos"] tr.ignored-row td input[type="text"] { background: #252525; color: #aaaaaa; }
+  [data-theme="msdos"] .chart-footer { background: #000000; }
+  [data-theme="msdos"] .controls,
+  [data-theme="msdos"] .table-scroll,
+  [data-theme="msdos"] .series-tabs { scrollbar-color: #aaaaaa #202020; }
+
   :root[data-theme="dark"] {
     --bg: #07151e;
     --panel: #0b202b;
@@ -1346,7 +1569,6 @@
   [data-theme="middle-earth"] .copy-button:hover:not(:disabled),
   [data-theme="middle-earth"] .symbol-toggle:hover:not(:disabled) { background: #3e4824; }
   [data-theme="middle-earth"] .series-tabs button[aria-pressed="true"] { background: #e9c35e; color: #182b1a; border-color: #f6e7be; }
-  [data-theme="middle-earth"] .axis-group legend::before { content: "❧ "; }
   [data-theme="middle-earth"] input:disabled,
   [data-theme="middle-earth"] select:disabled,
   [data-theme="middle-earth"] tr.ignored-row td,
@@ -1383,8 +1605,11 @@
       <option value="light">Vaalea</option>
       <option value="dark">Tumma</option>
       <option value="geoplot99">GeoPlot ’99</option>
+      <option value="msdos">MS-DOS</option>
+      <option value="matrix">Matrix</option>
       <option value="cyberpunk">Cyberpunk</option>
       <option value="kpop">K-pop ♡</option>
+      <option value="barbie">Barbie</option>
       <option value="middle-earth">Middle-Earth</option>
     </select>
   </label>
@@ -2473,6 +2698,18 @@ function refreshAfterEdit() {
 }
 
 const CHART_PALETTES = {
+  matrix: { background: "#031009", minor: "#0c2415", grid: "#205336", numbers: "#9cdbaf", axes: "#52f58a",
+    fit: "#52f58a", text: "#bcf5cd", overlay: "rgba(3, 16, 9, 0.94)", trace: "#e5ffab", glow: 4,
+    fontFamily: 'system-ui, "Segoe UI", Arial, sans-serif',
+    series: { "#2563eb": "#52f58a", "#ff0000": "#e5ffab", "#059669": "#48d6b1",
+      "#9333ea": "#bac8ff", "#dc2626": "#ffb6a1", "#0891b2": "#76dfff" } },
+  msdos: { background: "#000000", minor: "#173812", grid: "#34782a", numbers: "#71ff45", axes: "#71ff45",
+    fit: "#71ff45", text: "#71ff45", overlay: "rgba(0, 0, 0, 0.94)", trace: "#ffff55",
+    fontFamily: '"VT323", "Courier New", monospace',
+    series: { "#2563eb": "#55ffff", "#ff0000": "#ff5555", "#059669": "#55ff55",
+      "#9333ea": "#ff55ff", "#dc2626": "#ffaa55", "#0891b2": "#aaaaff" } },
+  barbie: { background: "#fff9fd", minor: "#f8e8f2", grid: "#e6bfd6", numbers: "#79516a", axes: "#622044",
+    fit: "#bb126b", text: "#622044", overlay: "rgba(255, 249, 253, 0.94)", trace: "#bb126b" },
   geoplot99: { background: "#ffffff", minor: "#e6e6e6", grid: "#c0c0c0", numbers: "#000000", axes: "#000000",
     fit: "#000080", text: "#000000", overlay: "rgba(255, 255, 255, 0.94)", trace: "#b00000",
     fontFamily: 'Tahoma, Verdana, Arial, sans-serif' },
@@ -2495,14 +2732,25 @@ const CHART_PALETTES = {
     fontFamily: 'Georgia, "Times New Roman", serif' }
 };
 let activeTheme = "light";
+let dosFontReady;
+function ensureThemeFont(theme) {
+  if (!["msdos", "matrix"].includes(theme) || !document.fonts) return Promise.resolve();
+  return dosFontReady ||= document.fonts.load('16px "VT323"').catch(() => []);
+}
 
 function applyTheme(theme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) return;
   activeTheme = theme;
+  if (["msdos", "matrix"].includes(theme)) ensureThemeFont(theme).then(() => {
+    if (activeTheme === theme) draw();
+  });
   document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99"].includes(theme) ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
   document.getElementById("slogan").textContent = theme === "cyberpunk" ? "Plot the Future."
-    : theme === "kpop" ? "Zero Fuss, Just Plot! ♡"
+    : theme === "kpop" ? "No Bias. Just Plot. ♡"
+    : theme === "matrix" ? "Follow the white rabbit."
+    : theme === "msdos" ? "C:\\> PLOT.EXE "
+    : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
     : theme === "middle-earth" ? "One Plot to Rule Them All."
     : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
   document.getElementById("themeSelect").value = theme;
@@ -3058,6 +3306,7 @@ async function writeClipboardPayload({ plainText, htmlTable, image }) {
 }
 
 async function createChartImage(theme = activeTheme) {
+  await ensureThemeFont(theme);
   if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error("Tuntematon teema");
   const viewport = chartViewport();
   const output = document.createElement("canvas");
