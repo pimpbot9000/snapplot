@@ -395,9 +395,8 @@
   canvas {
     display: block;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    top: 0;
+    left: 0;
     background: #fff;
     border-radius: 7px;
   }
@@ -2761,18 +2760,30 @@ function applyTheme(theme) {
 function chartViewport() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
-  const cssHeight = Math.max(1, Math.min(rect.width / 1.1, rect.height));
-  const cssWidth = cssHeight * 1.1;
-  return { cssWidth, cssHeight, dpr };
+  // Fit the original aspect ratio to whole physical pixels.
+  // Round the available edges inward so the canvas cannot be clipped.
+  const minX = Math.ceil(rect.left * dpr);
+  const minY = Math.ceil(rect.top * dpr);
+  const maxX = Math.floor(rect.right * dpr);
+  const maxY = Math.floor(rect.bottom * dpr);
+  const pixelHeight = Math.max(1, Math.min(Math.floor((maxX - minX) / 1.1), maxY - minY));
+  const pixelWidth = Math.max(1, Math.min(Math.round(pixelHeight * 1.1), maxX - minX));
+  const cssWidth = pixelWidth / dpr;
+  const cssHeight = pixelHeight / dpr;
+  const left = Math.round((minX + maxX - pixelWidth) / 2) / dpr - rect.left;
+  const top = Math.round((minY + maxY - pixelHeight) / 2) / dpr - rect.top;
+  return { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top, dpr };
 }
 
 function draw() {
-  const { cssWidth, cssHeight, dpr } = chartViewport();
+  const { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top } = chartViewport();
   canvas.style.width = `${cssWidth}px`;
   canvas.style.height = `${cssHeight}px`;
-  canvas.width = Math.round(cssWidth * dpr);
-  canvas.height = Math.round(cssHeight * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvas.style.left = `${left}px`;
+  canvas.style.top = `${top}px`;
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  ctx.setTransform(canvas.width / cssWidth, 0, 0, canvas.height / cssHeight, 0, 0);
   ctx.clearRect(0, 0, cssWidth, cssHeight);
 
   const seriesResults = appState.series.map(prepareSeries);
@@ -2882,7 +2893,25 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
 function drawGridAndAxes(ctx, layout, chart) {
   const { xMin, xMax, yMin, yMax, xStep, yStep, margin, plotW, plotH, sx, sy, xAxisY, yAxisX, responsiveAxisFontSize } = layout;
   ctx.font = `${responsiveAxisFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
-  ctx.lineWidth = 1;
+  // Align straight lines to the backing-store pixel grid. Leave curves,
+  // points and text antialiased; do not change their mathematical coordinates.
+  const { a: scaleX, d: scaleY } = ctx.getTransform();
+  function verticalLine(x, y1, y2, width, color) {
+    const pixels = Math.max(1, Math.round(width * scaleX));
+    const left = Math.round(x * scaleX - pixels / 2);
+    const top = Math.round(Math.min(y1, y2) * scaleY);
+    const bottom = Math.round(Math.max(y1, y2) * scaleY);
+    ctx.fillStyle = color;
+    ctx.fillRect(left / scaleX, top / scaleY, pixels / scaleX, (bottom - top) / scaleY);
+  }
+  function horizontalLine(y, x1, x2, width, color) {
+    const pixels = Math.max(1, Math.round(width * scaleY));
+    const top = Math.round(y * scaleY - pixels / 2);
+    const left = Math.round(Math.min(x1, x2) * scaleX);
+    const right = Math.round(Math.max(x1, x2) * scaleX);
+    ctx.fillStyle = color;
+    ctx.fillRect(left / scaleX, top / scaleY, (right - left) / scaleX, pixels / scaleY);
+  }
 
   const { showGrid, showMinorGrid, xMinorDivisions, yMinorDivisions } = chart;
 
@@ -2898,45 +2927,22 @@ function drawGridAndAxes(ctx, layout, chart) {
 
   // Minor grid first, so the darker main grid stays visually dominant.
   if (showGrid && showMinorGrid) {
-    ctx.strokeStyle = layout.palette.minor;
-    ctx.lineWidth = 1;
-
     for (const x of xMinorTicks.values) {
       const majorIndex = (x - xMin) / xStep;
       if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
-
-      const px = sx(x);
-      ctx.beginPath();
-      ctx.moveTo(px, margin.top);
-      ctx.lineTo(px, margin.top + plotH);
-      ctx.stroke();
+      verticalLine(sx(x), margin.top, margin.top + plotH, 1, layout.palette.minor);
     }
-
     for (const y of yMinorTicks.values) {
       const majorIndex = (y - yMin) / yStep;
       if (Math.abs(majorIndex - Math.round(majorIndex)) < 1e-8) continue;
-
-      const py = sy(y);
-      ctx.beginPath();
-      ctx.moveTo(margin.left, py);
-      ctx.lineTo(margin.left + plotW, py);
-      ctx.stroke();
+      horizontalLine(sy(y), margin.left, margin.left + plotW, 1, layout.palette.minor);
     }
   }
 
-  ctx.fillStyle = layout.palette.numbers;
-
   for (const x of xTicks.values) {
     const px = sx(x);
-
-    if (showGrid) {
-      ctx.strokeStyle = layout.palette.grid;
-      ctx.beginPath();
-      ctx.moveTo(px, margin.top);
-      ctx.lineTo(px, margin.top + plotH);
-      ctx.stroke();
-    }
-
+    if (showGrid) verticalLine(px, margin.top, margin.top + plotH, 1, layout.palette.grid);
+    ctx.fillStyle = layout.palette.numbers;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     const atMovedCrossing = x === 0 && yAxisX !== margin.left && px === yAxisX;
@@ -2946,15 +2952,8 @@ function drawGridAndAxes(ctx, layout, chart) {
 
   for (const y of yTicks.values) {
     const py = sy(y);
-
-    if (showGrid) {
-      ctx.strokeStyle = layout.palette.grid;
-      ctx.beginPath();
-      ctx.moveTo(margin.left, py);
-      ctx.lineTo(margin.left + plotW, py);
-      ctx.stroke();
-    }
-
+    if (showGrid) horizontalLine(py, margin.left, margin.left + plotW, 1, layout.palette.grid);
+    ctx.fillStyle = layout.palette.numbers;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     // One zero label is enough when both axes meet inside the plot.
@@ -2963,31 +2962,15 @@ function drawGridAndAxes(ctx, layout, chart) {
     }
   }
 
-  // Preserve the connected corner in the default layout; moved axes are separate lines.
-  ctx.strokeStyle = layout.palette.axes;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(yAxisX, margin.top);
-  ctx.lineTo(yAxisX, margin.top + plotH);
-  if (yAxisX !== margin.left || xAxisY !== margin.top + plotH) ctx.moveTo(margin.left, xAxisY);
-  ctx.lineTo(margin.left + plotW, xAxisY);
-  ctx.stroke();
+  // Draw the two axes with slightly overlapping ends at the default corner.
+  verticalLine(yAxisX, margin.top, margin.top + plotH + (xAxisY === margin.top + plotH ? 1 : 0), 2, layout.palette.axes);
+  horizontalLine(xAxisY, margin.left - (yAxisX === margin.left ? 1 : 0), margin.left + plotW, 2, layout.palette.axes);
 
-  // ticks
-  ctx.lineWidth = 1.5;
   for (const x of xTicks.values) {
-    const px = sx(x);
-    ctx.beginPath();
-    ctx.moveTo(px, xAxisY);
-    ctx.lineTo(px, xAxisY + 6);
-    ctx.stroke();
+    verticalLine(sx(x), xAxisY, xAxisY + 6, 1.5, layout.palette.axes);
   }
   for (const y of yTicks.values) {
-    const py = sy(y);
-    ctx.beginPath();
-    ctx.moveTo(yAxisX - 6, py);
-    ctx.lineTo(yAxisX, py);
-    ctx.stroke();
+    horizontalLine(sy(y), yAxisX - 6, yAxisX, 1.5, layout.palette.axes);
   }
 
   return gridMessage;
@@ -3310,10 +3293,10 @@ async function createChartImage(theme = activeTheme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error("Tuntematon teema");
   const viewport = chartViewport();
   const output = document.createElement("canvas");
-  output.width = Math.round(viewport.cssWidth * viewport.dpr);
-  output.height = Math.round(viewport.cssHeight * viewport.dpr);
+  output.width = viewport.pixelWidth;
+  output.height = viewport.pixelHeight;
   const outputContext = output.getContext("2d");
-  outputContext.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+  outputContext.setTransform(output.width / viewport.cssWidth, 0, 0, output.height / viewport.cssHeight, 0, 0);
   // The export is opaque, including light mode, and never redraws the visible canvas.
   const palette = { ...CHART_PALETTES[theme], background: CHART_PALETTES[theme].background || "#ffffff" };
   renderChart(outputContext, viewport, appState.chart, appState.series.map(prepareSeries),
@@ -3443,8 +3426,8 @@ canvas.addEventListener("click", (event) => {
   if (!appState.trace.enabled || !currentTraceGeometry?.fitFn) return;
 
   const rect = canvas.getBoundingClientRect();
-  const clickX = event.clientX - rect.left;
-  const clickY = event.clientY - rect.top;
+  const clickX = (event.clientX - rect.left) * currentTraceGeometry.cssWidth / rect.width;
+  const clickY = (event.clientY - rect.top) * currentTraceGeometry.cssHeight / rect.height;
 
   const { margin, plotW, plotH, xMin, xMax } = currentTraceGeometry;
   const insidePlot =
@@ -3926,6 +3909,18 @@ document.getElementById("collapseAxisControls").addEventListener("click", () => 
 document.getElementById("toggleAxisControls").addEventListener("click", () => setAxisControlsCollapsed(false));
 
 window.addEventListener("resize", draw);
+if (typeof ResizeObserver !== "undefined") {
+  const chartResizeObserver = new ResizeObserver(() => draw());
+  chartResizeObserver.observe(canvas.parentElement);
+}
+function watchPixelDensity() {
+  const query = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  query.addEventListener("change", () => {
+    draw();
+    watchPixelDensity();
+  }, { once: true });
+}
+watchPixelDensity();
 document.getElementById("themeSelect").addEventListener("change", event => {
   applyTheme(event.target.value);
   draw();
