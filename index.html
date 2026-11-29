@@ -1061,12 +1061,12 @@
     font-style: normal;
   }
   [data-theme="barbie"] .axis-group legend,
-  [data-theme="barbie"] .data-header > strong,
+  [data-theme="barbie"] .data-header-row > strong,
   [data-theme="barbie"] #fitHeading {
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
   }
   [data-theme="barbie"] .axis-group legend::before,
-  [data-theme="barbie"] .data-header > strong::before {
+  [data-theme="barbie"] .data-header-row > strong::before {
     content: "♡ ";
     color: #bb126b;
   }
@@ -1152,7 +1152,7 @@
   }
   [data-theme="geoplot99"] .axis-group legend,
   [data-theme="geoplot99"] #fitHeading,
-  [data-theme="geoplot99"] .data-header > strong {
+  [data-theme="geoplot99"] .data-header-row > strong {
     background: linear-gradient(90deg, #000080, #1084d0);
     color: #ffffff;
     padding: 3px 6px;
@@ -1345,7 +1345,7 @@
   [data-theme="matrix"] .chart-panel { background: #031009; }
   [data-theme="matrix"] .chart-footer { background: #031009; }
   [data-theme="matrix"] .axis-group legend,
-  [data-theme="matrix"] .data-header > strong,
+  [data-theme="matrix"] .data-header-row > strong,
   [data-theme="matrix"] #fitHeading {
     font-family: Consolas, "Courier New", monospace;
     font-weight: 600;
@@ -1403,7 +1403,7 @@
     box-shadow: none;
   }
   [data-theme="msdos"] .axis-group legend,
-  [data-theme="msdos"] .data-header > strong,
+  [data-theme="msdos"] .data-header-row > strong,
   [data-theme="msdos"] #fitHeading {
     background: #0000aa;
     color: #ffffff;
@@ -1519,7 +1519,7 @@
   [data-theme="kpop"] .symbol-toggle:hover:not(:disabled) { background: #613394; }
   [data-theme="kpop"] .series-tabs button[aria-pressed="true"] { background: #702d80; color: #fff; border-color: #ff80df; }
   [data-theme="kpop"] .axis-group legend::before,
-  [data-theme="kpop"] .data-header > strong::before { content: "✦ "; color: #ffb0ee; }
+  [data-theme="kpop"] .data-header-row > strong::before { content: "✦ "; color: #ffb0ee; }
   [data-theme="kpop"] .axis-group:nth-of-type(2) legend { color: #91e9ff; }
   [data-theme="kpop"] input:disabled,
   [data-theme="kpop"] select:disabled,
@@ -1547,7 +1547,7 @@
   [data-theme="middle-earth"] h1,
   [data-theme="middle-earth"] .tagline,
   [data-theme="middle-earth"] .axis-group legend,
-  [data-theme="middle-earth"] .data-header > strong,
+  [data-theme="middle-earth"] .data-header-row > strong,
   [data-theme="middle-earth"] #fitHeading { font-family: Georgia, "Times New Roman", serif; }
   [data-theme="middle-earth"] h1 { color: #f3d57b; letter-spacing: -0.02em; text-shadow: 0 2px 0 #46371b; }
   [data-theme="middle-earth"] .tagline { color: #dccb8f; font-style: italic; }
@@ -1581,6 +1581,44 @@
   }
   @media (max-width: 600px) {
     [data-theme="kpop"] .kpop-wordmark { display: block; margin: 4px 0 0; font-size: 12px; }
+  }
+
+  /* Keep the Data heading and its actions on one compact row. */
+  .data-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .data-header-row > strong { flex: 0 0 auto; }
+  .data-header-row .buttons {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .data-header-row .copy-action { min-width: 0; }
+  .data-header-row button {
+    padding: 5px 6px;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .data-header-row #copyTableBtn { gap: 4px; flex-shrink: 1; min-width: 0; }
+  .data-header-row #copyTableBtn svg { width: 13px; height: 13px; }
+  /* On particularly narrow panels allow the longer captions to wrap inside
+     their buttons, rather than moving either button to another row. */
+  @media (min-width: 1051px) and (max-width: 1100px), (max-width: 360px) {
+    .data-header-row { gap: 4px; }
+    .data-header-row button { padding-inline: 3px; font-size: 11px; white-space: normal; }
+    .data-header-row .copy-action .copy-button { flex-shrink: 1; }
+    .data-header-row #copyTableBtn svg { width: 12px; height: 12px; }
+  }
+  [data-theme="msdos"] .data-header-row button { font-size: 14px; }
+  @media (min-width: 1051px) and (max-width: 1100px), (max-width: 360px) {
+    [data-theme="msdos"] .data-header-row button { font-size: 14px; }
   }
 
 </style>
@@ -1805,7 +1843,21 @@
 
     <section class="panel data-panel">
       <div class="data-header">
-        <strong>Data</strong>
+        <div class="data-header-row">
+          <strong>Data</strong>
+          <div class="buttons">
+            <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
+            <div class="copy-action">
+              <button class="secondary copy-button" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="8" width="12" height="12" rx="2"/>
+                  <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                </svg>
+                Kopioi taulukko
+              </button>
+            </div>
+          </div>
+        </div>
         <div id="seriesTabs" class="series-tabs" role="group" aria-label="Muokattava datasarja" hidden></div>
         <div id="seriesProperties" class="series-properties" hidden>
           <div>
@@ -1817,19 +1869,7 @@
             <input id="seriesColor" type="color" value="#2563eb">
           </div>
         </div>
-        <div class="buttons">
-          <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
-          <div class="copy-action">
-            <button class="secondary copy-button" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="8" y="8" width="12" height="12" rx="2"/>
-                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
-              </svg>
-              Kopioi taulukko
-            </button>
-            <span id="tableCopyStatus" class="copy-status" role="status"></span>
-          </div>
-        </div>
+        <span id="tableCopyStatus" class="copy-status" role="status"></span>
       </div>
 
       <div class="table-scroll">
@@ -2745,7 +2785,7 @@ function applyTheme(theme) {
   });
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked within plots interlinked."
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "Plot the Future."
     : theme === "kpop" ? "No Bias. Just Plot. ♡"
     : theme === "matrix" ? "Follow the white rabbit."
     : theme === "msdos" ? "C:\\> PLOT.EXE "
