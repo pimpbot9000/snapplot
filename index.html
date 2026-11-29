@@ -71,6 +71,10 @@
   }
 
 
+  .theme-control { margin: 0 0 0 auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .theme-control select { width: 132px; }
+  .kpop-wordmark { display: none; }
+
   .brand-text {
     display: flex;
     flex-direction: column;
@@ -230,6 +234,12 @@
     border-color: #94a3b8;
   }
   input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent); }
+  input[type="text"]:focus-visible,
+  input[type="number"]:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: -2px;
+  }
 
   .axis-grid {
     display: grid;
@@ -495,6 +505,25 @@
   .copy-button, .symbol-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
   .copy-button:hover:not(:disabled), .symbol-toggle:hover:not(:disabled), .symbol-toggle[aria-expanded="true"] { background: #dce8ff; }
   .copy-button svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .chart-copy-actions { position: relative; display: inline-flex; }
+  .chart-copy-actions:has(#chartCopyOptionsBtn:not([hidden])) #copyChartBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  #chartCopyOptionsBtn { width: 28px; padding: 0; border-left: 1px solid var(--line); border-radius: 0 6px 6px 0; }
+  #chartCopyOptionsBtn[hidden], #chartCopyMenu[hidden] { display: none; }
+  .chart-copy-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 5;
+    width: 240px;
+    max-width: calc(100vw - 48px);
+    padding: 5px;
+    display: grid;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .chart-copy-menu button { text-align: left; color: var(--text); }
   .copy-action { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
   .copy-action .copy-button { flex-shrink: 0; }
   .copy-action .copy-status:not(.grid-warning) { white-space: nowrap; }
@@ -986,8 +1015,330 @@
     }
   }
 
+  :root[data-theme="geoplot99"] {
+    --bg: #008080;
+    --panel: #c0c0c0;
+    --surface: #c0c0c0;
+    --button: #c0c0c0;
+    --button-hover: #d4d0c8;
+    --text: #000000;
+    --muted: #444444;
+    --line: #808080;
+    --line-soft: #a0a0a0;
+    --accent: #000080;
+    --accent-soft: #dddded;
+    --danger: #b00000;
+  }
+  [data-theme="geoplot99"] body {
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    background: repeating-linear-gradient(135deg, #ffffff08 0 1px, transparent 1px 4px), var(--bg);
+  }
+  [data-theme="geoplot99"] .brand { color: #ffffff; }
+  [data-theme="geoplot99"] h1 {
+    font-family: "Times New Roman", serif;
+    text-shadow: 2px 2px #000080;
+    letter-spacing: -0.04em;
+  }
+  [data-theme="geoplot99"] .brand-logo { color: #ffff80; }
+  [data-theme="geoplot99"] .tagline {
+    color: #ffffff;
+    font-family: "Courier New", monospace;
+  }
+  [data-theme="geoplot99"] .panel,
+  [data-theme="geoplot99"] .symbol-dialog,
+  [data-theme="geoplot99"] .chart-copy-menu {
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    border-radius: 0;
+    box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px #808080;
+  }
+  [data-theme="geoplot99"] .axis-group legend,
+  [data-theme="geoplot99"] #fitHeading,
+  [data-theme="geoplot99"] .data-header > strong {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #ffffff;
+    padding: 3px 6px;
+    font-weight: 700;
+  }
+  [data-theme="geoplot99"] button,
+  [data-theme="geoplot99"] .title-label-row .symbol-toggle,
+  [data-theme="geoplot99"] #chartCopyOptionsBtn {
+    background: var(--button);
+    color: #000000;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    border-radius: 0;
+    box-shadow: inset -1px -1px #808080;
+  }
+  [data-theme="geoplot99"] button:hover:not(:disabled) { background: #d4d0c8; }
+  [data-theme="geoplot99"] button:active:not(:disabled),
+  [data-theme="geoplot99"] .series-tabs button[aria-pressed="true"],
+  [data-theme="geoplot99"] .trace-button.active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    background: #dddded;
+    color: #000080;
+    box-shadow: none;
+  }
+  [data-theme="geoplot99"] input[type="text"],
+  [data-theme="geoplot99"] input[type="number"],
+  [data-theme="geoplot99"] select,
+  [data-theme="geoplot99"] textarea {
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    border-radius: 0;
+    background: #ffffff;
+    color: #000000;
+  }
+  [data-theme="geoplot99"] input:disabled,
+  [data-theme="geoplot99"] select:disabled { background: #d4d0c8; color: #666666; }
+  [data-theme="geoplot99"] .data-panel input.data-input { border: 0; }
+  [data-theme="geoplot99"] .data-panel thead th { background: #dddddd; color: #000000; }
+  [data-theme="geoplot99"] .data-panel tbody .delete { color: #b00000; }
+  [data-theme="geoplot99"] canvas { background: #ffffff; }
+  [data-theme="geoplot99"] .chart-footer { background: #c0c0c0; }
+  [data-theme="geoplot99"] :where(button, input, select, textarea):focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -4px;
+  }
+
+  :root[data-theme-tone="dark"] {
+    color-scheme: dark;
+    --bg: #06151d;
+    --panel: #091e29;
+    --surface: #0b2330;
+    --button: #123342;
+    --button-hover: #1b495a;
+    --text: #d2f6ff;
+    --muted: #91b3c0;
+    --line: #2a5668;
+    --line-soft: #194354;
+    --grid: #164356;
+    --accent: #35dcf5;
+    --accent-soft: #103b4b;
+    --danger: #ff7395;
+  }
+  [data-theme-tone="dark"] .brand { color: var(--accent); }
+  [data-theme-tone="dark"] .tagline { color: #ffb33c; }
+  [data-theme-tone="dark"] .panel { border-color: var(--line); }
+  [data-theme-tone="dark"] .chart-panel { border-color: #278ca7; }
+  [data-theme-tone="dark"] label,
+  [data-theme-tone="dark"] .data-panel thead th { color: var(--text); }
+  [data-theme-tone="dark"] input[type="text"],
+  [data-theme-tone="dark"] input[type="number"],
+  [data-theme-tone="dark"] select,
+  [data-theme-tone="dark"] textarea,
+  [data-theme-tone="dark"] #seriesColor,
+  [data-theme-tone="dark"] .symbol-dialog,
+  [data-theme-tone="dark"] canvas,
+  [data-theme-tone="dark"] .data-panel tbody td,
+  [data-theme-tone="dark"] .data-panel thead .ignore-col,
+  [data-theme-tone="dark"] thead { background: var(--panel); color: var(--text); }
+  [data-theme-tone="dark"] .data-panel thead th { background: var(--button); }
+  [data-theme-tone="dark"] .data-panel table th,
+  [data-theme-tone="dark"] .data-panel table td { border-color: var(--line); }
+  [data-theme-tone="dark"] .data-panel thead .row-actions { background: transparent; }
+  [data-theme-tone="dark"] input:disabled,
+  [data-theme-tone="dark"] select:disabled,
+  [data-theme-tone="dark"] tr.ignored-row td,
+  [data-theme-tone="dark"] tr.ignored-row td input[type="text"] { background: #102a36; color: var(--muted); }
+  [data-theme-tone="dark"] .copy-button,
+  [data-theme-tone="dark"] .symbol-toggle,
+  [data-theme-tone="dark"] .axis-collapse-handle,
+  [data-theme-tone="dark"] .series-tabs button[aria-pressed="true"] { color: var(--accent); }
+  [data-theme-tone="dark"] .series-tabs button[aria-pressed="true"] { border-color: var(--accent); }
+  [data-theme-tone="dark"] .copy-button:hover:not(:disabled),
+  [data-theme-tone="dark"] .symbol-toggle:hover:not(:disabled),
+  [data-theme-tone="dark"] .symbol-toggle[aria-expanded="true"],
+  [data-theme-tone="dark"] .series-tabs button[aria-pressed="true"]:hover,
+  [data-theme-tone="dark"] .secondary:active:not(:disabled),
+  [data-theme-tone="dark"] .add-series-extra:hover,
+  [data-theme-tone="dark"] .data-panel input.data-input:focus { background: var(--button-hover); }
+  [data-theme-tone="dark"] .trace-button.active { background: var(--accent-soft); color: var(--accent); outline-color: var(--accent); }
+  [data-theme-tone="dark"] .chart-footer { background: rgba(9, 30, 41, 0.96); }
+  [data-theme-tone="dark"] .grid-warning:not(:empty),
+  [data-theme-tone="dark"] .delete,
+  [data-theme-tone="dark"] .data-panel tbody .delete:hover,
+  [data-theme-tone="dark"] #clearBtn:hover { background: #391d2c; color: var(--danger); border-color: #a13b5b; }
+  [data-theme-tone="dark"] .data-panel tbody .delete { background: transparent; }
+  [data-theme-tone="dark"] .controls,
+  [data-theme-tone="dark"] .table-scroll,
+  [data-theme-tone="dark"] .series-tabs { scrollbar-color: #2a6175 transparent; }
+  [data-theme-tone="dark"] .symbol-dialog::backdrop { background: rgba(0, 8, 16, 0.7); }
+
+  [data-theme="cyberpunk"] h1 {
+    text-shadow: 0 0 10px #35dcf580, 0 0 24px #35dcf533;
+  }
+  [data-theme="cyberpunk"] .brand-logo {
+    filter: drop-shadow(0 0 5px #35dcf580);
+  }
+  [data-theme="cyberpunk"] .tagline {
+    text-shadow: 0 0 10px #ffb33c50;
+  }
+  [data-theme="cyberpunk"] .panel {
+    box-shadow: inset 0 0 14px #35dcf50a, 0 0 10px #35dcf51f;
+  }
+  [data-theme="cyberpunk"] .chart-panel {
+    border-color: #35bbdb;
+    box-shadow: inset 0 0 18px #35dcf514, 0 0 14px #35dcf538;
+  }
+  [data-theme="cyberpunk"] .axis-group legend,
+  [data-theme="cyberpunk"] #fitHeading {
+    text-shadow: 0 0 9px #35dcf54d;
+  }
+  [data-theme="cyberpunk"] .copy-button:hover:not(:disabled),
+  [data-theme="cyberpunk"] .symbol-toggle:hover:not(:disabled),
+  [data-theme="cyberpunk"] .symbol-toggle[aria-expanded="true"],
+  [data-theme="cyberpunk"] .trace-button.active,
+  [data-theme="cyberpunk"] .series-tabs button[aria-pressed="true"],
+  [data-theme="cyberpunk"] :where(button, input, select, textarea):focus-visible {
+    box-shadow: 0 0 10px #35dcf54d, inset 0 0 6px #35dcf514;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #07151e;
+    --panel: #0b202b;
+    --surface: #102630;
+    --button: #1b3442;
+    --button-hover: #294653;
+    --text: #e4ebf0;
+    --muted: #a6b7c6;
+    --line: #344b58;
+    --line-soft: #263e4a;
+    --grid: #2a424e;
+    --accent: #9dbfff;
+    --accent-soft: #203957;
+    --danger: #ff8796;
+  }
+  [data-theme="dark"] .brand { color: var(--text); }
+  [data-theme="dark"] .brand-logo { color: var(--accent); }
+  [data-theme="dark"] .tagline { color: var(--muted); }
+  [data-theme="dark"] .chart-panel { border-color: var(--line); }
+  [data-theme="dark"] .chart-footer { background: rgba(11, 32, 43, 0.96); }
+  [data-theme="dark"] input:disabled,
+  [data-theme="dark"] select:disabled,
+  [data-theme="dark"] tr.ignored-row td,
+  [data-theme="dark"] tr.ignored-row td input[type="text"] { background: #162d38; }
+  [data-theme="dark"] .controls,
+  [data-theme="dark"] .table-scroll,
+  [data-theme="dark"] .series-tabs { scrollbar-color: #47606e transparent; }
+
+  :root[data-theme="kpop"] {
+    --bg: #100c2c;
+    --panel: #1b153f;
+    --surface: #21194c;
+    --button: #382269;
+    --button-hover: #513184;
+    --text: #fff0ff;
+    --muted: #c8b6e5;
+    --line: #7950aa;
+    --line-soft: #4b3473;
+    --accent: #ff80df;
+    --accent-soft: #46235d;
+    --danger: #ff91b6;
+  }
+  [data-theme="kpop"] body {
+    background: radial-gradient(ellipse at 0 100%, #362067 0, transparent 55%),
+      radial-gradient(ellipse at 100% 0, #43174e 0, transparent 50%), var(--bg);
+  }
+  [data-theme="kpop"] .brand { color: #ffe4ff; }
+  [data-theme="kpop"] h1 { text-shadow: 0 0 14px #ec5ae580; }
+  [data-theme="kpop"] .kpop-wordmark {
+    display: inline-block;
+    margin-left: 12px;
+    vertical-align: middle;
+    font-size: 0.6em;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #ffb5f0;
+  }
+  [data-theme="kpop"] .brand-logo { color: #9feaff; }
+  [data-theme="kpop"] .tagline { color: #dfb9ff; }
+  [data-theme="kpop"] .panel {
+    border-color: #b574e8;
+    box-shadow: inset 0 0 12px #bd62f21a, 0 0 8px #c64fff30;
+  }
+  [data-theme="kpop"] .chart-panel {
+    background: #fbf2ff;
+    border-color: #8ddfff;
+    box-shadow: inset 0 0 16px #d887f13d, 0 0 9px #8ddfff4d;
+  }
+  [data-theme="kpop"] canvas { background: #fbf2ff; }
+  [data-theme="kpop"] .chart-footer { background: rgba(251, 242, 255, 0.96); }
+  [data-theme="kpop"] .chart-panel .copy-status { color: #684981; }
+  [data-theme="kpop"] .copy-button,
+  [data-theme="kpop"] .symbol-toggle {
+    background: linear-gradient(135deg, #58258b, #35246b);
+    border-color: #ce8bef;
+    color: #fff0ff;
+  }
+  [data-theme="kpop"] .copy-button:hover:not(:disabled),
+  [data-theme="kpop"] .symbol-toggle:hover:not(:disabled) { background: #613394; }
+  [data-theme="kpop"] .series-tabs button[aria-pressed="true"] { background: #702d80; color: #fff; border-color: #ff80df; }
+  [data-theme="kpop"] .axis-group legend::before,
+  [data-theme="kpop"] .data-header > strong::before { content: "✦ "; color: #ffb0ee; }
+  [data-theme="kpop"] .axis-group:nth-of-type(2) legend { color: #91e9ff; }
+  [data-theme="kpop"] input:disabled,
+  [data-theme="kpop"] select:disabled,
+  [data-theme="kpop"] tr.ignored-row td,
+  [data-theme="kpop"] tr.ignored-row td input[type="text"] { background: #31214e; }
+  [data-theme="kpop"] .controls,
+  [data-theme="kpop"] .table-scroll,
+  [data-theme="kpop"] .series-tabs { scrollbar-color: #7950aa transparent; }
+
+  :root[data-theme="middle-earth"] {
+    --bg: #08180f;
+    --panel: #0e2117;
+    --surface: #142b1d;
+    --button: #29351c;
+    --button-hover: #3e4824;
+    --text: #f4ebcb;
+    --muted: #bfb995;
+    --line: #877440;
+    --line-soft: #4a5430;
+    --accent: #e9c35e;
+    --accent-soft: #3e371a;
+    --danger: #f39379;
+  }
+  [data-theme="middle-earth"] body { background: radial-gradient(ellipse at top, #1c3623, #08180f 75%); }
+  [data-theme="middle-earth"] h1,
+  [data-theme="middle-earth"] .tagline,
+  [data-theme="middle-earth"] .axis-group legend,
+  [data-theme="middle-earth"] .data-header > strong,
+  [data-theme="middle-earth"] #fitHeading { font-family: Georgia, "Times New Roman", serif; }
+  [data-theme="middle-earth"] h1 { color: #f3d57b; letter-spacing: -0.02em; text-shadow: 0 2px 0 #46371b; }
+  [data-theme="middle-earth"] .tagline { color: #dccb8f; font-style: italic; }
+  [data-theme="middle-earth"] .panel {
+    border-color: #ac8a3d;
+    box-shadow: inset 0 0 0 2px #1d301b, inset 0 0 0 3px #877440;
+  }
+  [data-theme="middle-earth"] .chart-panel {
+    background: #f6e7be;
+    border: 2px solid #bf963b;
+    box-shadow: inset 0 0 0 2px #f4d781, inset 0 0 0 3px #8b6c31;
+  }
+  [data-theme="middle-earth"] canvas { background: #f6e7be; }
+  [data-theme="middle-earth"] .chart-footer { background: rgba(246, 231, 190, 0.96); }
+  [data-theme="middle-earth"] .chart-panel .copy-status { color: #685128; }
+  [data-theme="middle-earth"] .copy-button,
+  [data-theme="middle-earth"] .symbol-toggle { background: linear-gradient(#344126, #182b1a); border-color: #ac8a3d; color: #f3d57b; }
+  [data-theme="middle-earth"] .copy-button:hover:not(:disabled),
+  [data-theme="middle-earth"] .symbol-toggle:hover:not(:disabled) { background: #3e4824; }
+  [data-theme="middle-earth"] .series-tabs button[aria-pressed="true"] { background: #e9c35e; color: #182b1a; border-color: #f6e7be; }
+  [data-theme="middle-earth"] .axis-group legend::before { content: "❧ "; }
+  [data-theme="middle-earth"] input:disabled,
+  [data-theme="middle-earth"] select:disabled,
+  [data-theme="middle-earth"] tr.ignored-row td,
+  [data-theme="middle-earth"] tr.ignored-row td input[type="text"] { background: #243327; }
+  [data-theme="middle-earth"] .controls,
+  [data-theme="middle-earth"] .table-scroll,
+  [data-theme="middle-earth"] .series-tabs { scrollbar-color: #877440 transparent; }
+
   @media (prefers-reduced-motion: reduce) {
     button, input, select { transition: none; }
+  }
+  @media (max-width: 600px) {
+    [data-theme="kpop"] .kpop-wordmark { display: block; margin: 4px 0 0; font-size: 12px; }
   }
 
 </style>
@@ -1005,7 +1356,17 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
-  <div class="brand-text"><h1>FuzzPlot</h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1>FuzzPlot <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <label class="theme-control" for="themeSelect">
+    <select id="themeSelect" aria-label="Teema">
+      <option value="light">Vaalea</option>
+      <option value="dark">Tumma</option>
+      <option value="geoplot99">GeoPlot ’99</option>
+      <option value="cyberpunk">Cyberpunk</option>
+      <option value="kpop">K-pop ♡</option>
+      <option value="middle-earth">Middle-Earth</option>
+    </select>
+  </label>
 </div>
 
   <div class="layout" id="appLayout">
@@ -1158,6 +1519,7 @@
 
         <div class="chart-toolbar-right">
           <span id="chartCopyStatus" class="copy-status" role="status"></span>
+          <div class="chart-copy-actions" id="chartCopyActions">
           <button class="secondary copy-button" id="copyChartBtn">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="8" y="8" width="12" height="12" rx="2"/>
@@ -1165,6 +1527,14 @@
             </svg>
             Kopioi kuvaaja
           </button>
+          <button type="button" class="secondary copy-button" id="chartCopyOptionsBtn" aria-label="Kuvan kopiointivaihtoehdot" aria-expanded="false" aria-controls="chartCopyMenu" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="chart-copy-menu" id="chartCopyMenu" role="group" aria-label="Kuvan kopiointivaihtoehdot" hidden>
+            <button type="button" class="secondary" id="copyChartThemedBtn">Kopioi nykyisellä teemalla</button>
+            <button type="button" class="secondary" id="copyChartLightBtn">Kopioi vaaleana</button>
+          </div>
+          </div>
         </div>
       </div>
       <div class="chart-wrap">
@@ -1327,7 +1697,7 @@ const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
 const axisDrafts = {};
 const slogans = [
     "Zero Fuss. Just Plot!",
-    "Step 1. Plot!",
+    "Step 1. Plot. Step 2: ??? Step 3. Profit!",
     "Life Is Short. Just Plot.",
     "May the Plot Be with You",
     "Plot Happens",
@@ -1359,9 +1729,8 @@ const slogans = [
     "We're gonna need a bigger Plot.",
     "Dillon! You son of a Plot!",
     "What's the difference? Fantasy, reality, dreams, memories. It's all the same, just Plot.",
-    "All those Plots will be lost in time. Like tears in rain.",
     "Plot first. Ask questions later.",
-    "I've seen plots you people wouldn't believe. Exponential curves beyond the limits of Excel. I've watched data points disappear into statistical noise. All those measurements, lost forever in unsaved spreadsheets. Time to Plot."
+    "All those moments will be lost in time, like tears in rain. Time to Plot."
 ];
 
 const slogan = slogans[
@@ -2077,11 +2446,54 @@ function refreshAfterEdit() {
   draw();
 }
 
-function draw() {
+const CHART_PALETTES = {
+  geoplot99: { background: "#ffffff", minor: "#e6e6e6", grid: "#c0c0c0", numbers: "#000000", axes: "#000000",
+    fit: "#000080", text: "#000000", overlay: "rgba(255, 255, 255, 0.94)", trace: "#b00000",
+    fontFamily: 'Tahoma, Verdana, Arial, sans-serif' },
+  light: { minor: "#e5e7eb", grid: "#b8c2cf", numbers: "#4b5563", axes: "#111827",
+    fit: "#111827", text: "#111827", overlay: "rgba(255, 255, 255, 0.92)", trace: "#dc2626" },
+  dark: { background: "#0b202b", minor: "#1b333f", grid: "#304955", numbers: "#adbfcc", axes: "#b8cad7",
+    fit: "#d4e1ea", text: "#d4e1ea", overlay: "rgba(11, 32, 43, 0.94)", trace: "#ff8796",
+    series: { "#2563eb": "#4785f5", "#ff0000": "#ff465d", "#059669": "#42c99a",
+      "#9333ea": "#b984f2", "#dc2626": "#f77380", "#0891b2": "#48bfd8" } },
+  cyberpunk: { background: "#091e29", minor: "#102f3e", grid: "#1b4a5d", numbers: "#b4dce8", axes: "#83edff",
+    fit: "#61ddff", text: "#bcefff", overlay: "rgba(9, 30, 41, 0.94)", trace: "#ffb33c", glow: 12,
+    series: { "#2563eb": "#61ddff", "#ff0000": "#ff4b75", "#059669": "#59efb9",
+      "#9333ea": "#ce8cff", "#dc2626": "#ff8c9f", "#0891b2": "#69f4ed" } },
+  kpop: { background: "#fbf2ff", minor: "#eee2f6", grid: "#dec8ef", numbers: "#56366c", axes: "#382052",
+    fit: "#7733b7", text: "#56306f", overlay: "rgba(251, 242, 255, 0.94)", trace: "#c32a83",
+    series: { "#2563eb": "#3553df", "#ff0000": "#d51d71", "#059669": "#087b68",
+      "#9333ea": "#8b37b3", "#dc2626": "#bd3434", "#0891b2": "#087992" } },
+  "middle-earth": { background: "#f6e7be", minor: "#eaddb9", grid: "#d7bf87", numbers: "#514027", axes: "#342a1c",
+    fit: "#394d29", text: "#342a1c", overlay: "rgba(246, 231, 190, 0.94)", trace: "#a54c25",
+    fontFamily: 'Georgia, "Times New Roman", serif' }
+};
+let activeTheme = "light";
+
+function applyTheme(theme) {
+  if (!Object.hasOwn(CHART_PALETTES, theme)) return;
+  activeTheme = theme;
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99"].includes(theme) ? "light" : "dark");
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "Plot the Future."
+    : theme === "kpop" ? "Zero Fuss, Just Plot! ♡"
+    : theme === "middle-earth" ? "One Plot to Rule Them All."
+    : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
+  document.getElementById("themeSelect").value = theme;
+  document.getElementById("chartCopyOptionsBtn").hidden = theme === "light";
+  setChartCopyMenuOpen(false);
+}
+
+function chartViewport() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
   const cssHeight = Math.max(1, Math.min(rect.width / 1.1, rect.height));
   const cssWidth = cssHeight * 1.1;
+  return { cssWidth, cssHeight, dpr };
+}
+
+function draw() {
+  const { cssWidth, cssHeight, dpr } = chartViewport();
   canvas.style.width = `${cssWidth}px`;
   canvas.style.height = `${cssHeight}px`;
   canvas.width = Math.round(cssWidth * dpr);
@@ -2092,7 +2504,7 @@ function draw() {
   const seriesResults = appState.series.map(prepareSeries);
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
-    seriesResults, appState.activeSeriesId, appState.trace);
+    seriesResults, appState.activeSeriesId, appState.trace, CHART_PALETTES[activeTheme]);
   currentTraceGeometry = result.traceGeometry;
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   document.getElementById("gridStatus").textContent =
@@ -2101,13 +2513,20 @@ function draw() {
 }
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
-function renderChart(ctx, viewport, chart, seriesResults, activeId, trace) {
+function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palette = CHART_PALETTES.light) {
   const layout = calculateChartLayout(viewport, chart);
+  layout.palette = palette;
+  if (palette.background) {
+    ctx.fillStyle = palette.background;
+    ctx.fillRect(0, 0, viewport.cssWidth, viewport.cssHeight);
+  }
+  if (palette.series) seriesResults = seriesResults.map(series => ({ ...series,
+    color: palette.series[series.color.toLowerCase()] || series.color }));
   const gridMessage = drawGridAndAxes(ctx, layout, chart);
   const active = seriesResults.find(series => series.id === activeId);
   const multiple = seriesResults.length > 1;
   for (const series of seriesResults) {
-    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : "#111827", series.fit.discontinuities);
+    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
   }
   drawTrace(ctx, layout, active?.fit.evaluate, trace);
   for (const series of seriesResults) drawDataPoints(ctx, layout, series.points, series.color);
@@ -2125,7 +2544,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   const availableWidth = plotW - 24;
   if (availableWidth <= 2 * padding || seriesResults.length === 0) return;
   ctx.save();
-  ctx.font = `600 ${responsiveAxisFontSize}px system-ui, sans-serif`;
+  ctx.font = `600 ${responsiveAxisFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
   const labels = seriesResults.map(series => {
     const equation = series.showEquation && series.fit.evaluate ? `: ${series.fit.equation}` : "";
     return `${series.name}${equation}`;
@@ -2134,7 +2553,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   const width = Math.min(availableWidth, textWidth + 2 * padding);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+  ctx.fillStyle = layout.palette.overlay;
   ctx.fillRect(x, y, width, lineHeight * seriesResults.length + 2 * padding);
   seriesResults.forEach((series, index) => {
     ctx.fillStyle = series.color;
@@ -2183,12 +2602,12 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
   const annotationTop = margin.top + (chart.axisTitlesNearAxes && chart.yTitle.trim()
     ? responsiveTitleFontSize * 1.6 : 0);
   return { cssWidth, cssHeight, xMin, xMax, yMin, yMax, xStep, yStep, margin,
-    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize };
+    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize, palette: CHART_PALETTES.light };
 }
 
 function drawGridAndAxes(ctx, layout, chart) {
   const { xMin, xMax, yMin, yMax, xStep, yStep, margin, plotW, plotH, sx, sy, xAxisY, yAxisX, responsiveAxisFontSize } = layout;
-  ctx.font = `${responsiveAxisFontSize}px system-ui, sans-serif`;
+  ctx.font = `${responsiveAxisFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
   ctx.lineWidth = 1;
 
   const { showGrid, showMinorGrid, xMinorDivisions, yMinorDivisions } = chart;
@@ -2205,7 +2624,7 @@ function drawGridAndAxes(ctx, layout, chart) {
 
   // Minor grid first, so the darker main grid stays visually dominant.
   if (showGrid && showMinorGrid) {
-    ctx.strokeStyle = "#e5e7eb";
+    ctx.strokeStyle = layout.palette.minor;
     ctx.lineWidth = 1;
 
     for (const x of xMinorTicks.values) {
@@ -2231,13 +2650,13 @@ function drawGridAndAxes(ctx, layout, chart) {
     }
   }
 
-  ctx.fillStyle = "#4b5563";
+  ctx.fillStyle = layout.palette.numbers;
 
   for (const x of xTicks.values) {
     const px = sx(x);
 
     if (showGrid) {
-      ctx.strokeStyle = "#b8c2cf";
+      ctx.strokeStyle = layout.palette.grid;
       ctx.beginPath();
       ctx.moveTo(px, margin.top);
       ctx.lineTo(px, margin.top + plotH);
@@ -2255,7 +2674,7 @@ function drawGridAndAxes(ctx, layout, chart) {
     const py = sy(y);
 
     if (showGrid) {
-      ctx.strokeStyle = "#b8c2cf";
+      ctx.strokeStyle = layout.palette.grid;
       ctx.beginPath();
       ctx.moveTo(margin.left, py);
       ctx.lineTo(margin.left + plotW, py);
@@ -2271,7 +2690,7 @@ function drawGridAndAxes(ctx, layout, chart) {
   }
 
   // Preserve the connected corner in the default layout; moved axes are separate lines.
-  ctx.strokeStyle = "#111827";
+  ctx.strokeStyle = layout.palette.axes;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(yAxisX, margin.top);
@@ -2303,6 +2722,11 @@ function drawGridAndAxes(ctx, layout, chart) {
 function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = []) {
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
   if (fitFn) {
+    if (layout.palette?.glow) {
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = layout.palette.glow;
+    }
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -2334,6 +2758,7 @@ function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = [
       }
     }
     ctx.stroke();
+    if (layout.palette?.glow) ctx.restore();
   }
 
 }
@@ -2355,8 +2780,8 @@ function drawTrace(ctx, layout, fitFn, trace) {
       const py = sy(y);
 
       ctx.save();
-      ctx.strokeStyle = "#dc2626";
-      ctx.fillStyle = "#dc2626";
+      ctx.strokeStyle = layout.palette.trace;
+      ctx.fillStyle = layout.palette.trace;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 5]);
 
@@ -2380,24 +2805,32 @@ function drawTrace(ctx, layout, fitFn, trace) {
 
 function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
+  // A numeral's visible height is smaller than its font size. Keep the marker
+  // diameter at 70% of that font size, including the user's text-size setting.
+  const radius = layout.responsiveAxisFontSize * 0.35;
   const visible = allData.filter(p => p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax);
   const visibleIncluded = visible.filter(p => !p.ignored);
   const visibleIgnored = visible.filter(p => p.ignored);
+  if (layout.palette.glow) {
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = layout.palette.glow * 0.5;
+  }
 
   // Mittauspisteet
   ctx.fillStyle = color;
   visibleIncluded.forEach(p => {
     ctx.beginPath();
-    ctx.arc(sx(p.x), sy(p.y), 5, 0, Math.PI * 2);
+    ctx.arc(sx(p.x), sy(p.y), radius, 0, Math.PI * 2);
     ctx.fill();
   });
 
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = radius * 0.35;
   visibleIgnored.forEach(p => {
     const px = sx(p.x);
     const py = sy(p.y);
-    const r = 5.5;
+    const r = radius * 0.9;
 
     ctx.beginPath();
     ctx.moveTo(px - r, py - r);
@@ -2406,7 +2839,7 @@ function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
     ctx.lineTo(px - r, py + r);
     ctx.stroke();
   });
-
+  if (layout.palette.glow) ctx.restore();
 }
 
 function drawFitEquation(ctx, layout, fit, showEquation) {
@@ -2423,13 +2856,13 @@ function drawFitEquation(ctx, layout, fit, showEquation) {
       const textY = layout.annotationTop + inset + padding;
 
       ctx.save();
-      ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
+      ctx.font = `600 ${fontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       const textWidth = Math.min(ctx.measureText(equation).width, availableWidth - 2 * padding);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.fillStyle = layout.palette.overlay;
       ctx.fillRect(textX - padding, textY - padding, textWidth + 2 * padding, fontSize * 1.3 + 2 * padding);
-      ctx.fillStyle = "#111827";
+      ctx.fillStyle = layout.palette.text;
       ctx.fillText(equation, textX, textY, availableWidth - 2 * padding);
       ctx.restore();
     }
@@ -2440,8 +2873,8 @@ function drawFitEquation(ctx, layout, fit, showEquation) {
 function drawAxisTitles(ctx, layout, chart) {
   const { cssHeight, margin, plotW, plotH, responsiveTitleFontSize } = layout;
   // axis titles
-  ctx.fillStyle = "#111827";
-  ctx.font = `600 ${responsiveTitleFontSize}px system-ui, sans-serif`;
+  ctx.fillStyle = layout.palette.text;
+  ctx.font = `600 ${responsiveTitleFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
 
   const xTitle = chart.xTitle.trim();
   const yTitle = chart.yTitle.trim();
@@ -2598,16 +3031,26 @@ async function writeClipboardPayload({ plainText, htmlTable, image }) {
   return "text";
 }
 
-async function createChartImage() {
-  draw(); // Canvas drawing is synchronous; the PNG includes the current trace.
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+async function createChartImage(theme = activeTheme) {
+  if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error("Tuntematon teema");
+  const viewport = chartViewport();
+  const output = document.createElement("canvas");
+  output.width = Math.round(viewport.cssWidth * viewport.dpr);
+  output.height = Math.round(viewport.cssHeight * viewport.dpr);
+  const outputContext = output.getContext("2d");
+  outputContext.setTransform(viewport.dpr, 0, 0, viewport.dpr, 0, 0);
+  // The export is opaque, including light mode, and never redraws the visible canvas.
+  const palette = { ...CHART_PALETTES[theme], background: CHART_PALETTES[theme].background || "#ffffff" };
+  renderChart(outputContext, viewport, appState.chart, appState.series.map(prepareSeries),
+    appState.activeSeriesId, appState.trace, palette);
+  const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Kuvan luonti epäonnistui");
   return blob;
 }
 
-async function copyChartToClipboard() {
+async function copyChartToClipboard(theme = activeTheme) {
   try {
-    await writeClipboardPayload({ image: await createChartImage() });
+    await writeClipboardPayload({ image: await createChartImage(theme) });
     setCopyStatus("chartCopyStatus", "Kopioitu!", { timeout: 1500 });
   } catch {
     setCopyStatus("chartCopyStatus", "Kopiointi epäonnistui", { error: true });
@@ -2741,7 +3184,36 @@ canvas.addEventListener("click", (event) => {
   draw();
 });
 
-document.getElementById("copyChartBtn").addEventListener("click", copyChartToClipboard);
+function setChartCopyMenuOpen(open) {
+  document.getElementById("chartCopyMenu").hidden = !open;
+  document.getElementById("chartCopyOptionsBtn").setAttribute("aria-expanded", String(open));
+}
+document.getElementById("copyChartBtn").addEventListener("click", () => {
+  setChartCopyMenuOpen(false);
+  return copyChartToClipboard();
+});
+document.getElementById("chartCopyOptionsBtn").addEventListener("click", () => {
+  setChartCopyMenuOpen(document.getElementById("chartCopyMenu").hidden);
+});
+for (const id of ["copyChartThemedBtn", "copyChartLightBtn"]) {
+  document.getElementById(id).addEventListener("click", () => {
+    setChartCopyMenuOpen(false);
+    document.getElementById("chartCopyOptionsBtn").focus();
+    return copyChartToClipboard(id === "copyChartLightBtn" ? "light" : activeTheme);
+  });
+}
+window.addEventListener("pointerdown", event => {
+  if (!document.getElementById("chartCopyActions").contains(event.target)) setChartCopyMenuOpen(false);
+});
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !document.getElementById("chartCopyMenu").hidden) {
+    setChartCopyMenuOpen(false);
+    document.getElementById("chartCopyOptionsBtn").focus();
+  }
+});
+document.getElementById("chartCopyActions").addEventListener("focusout", event => {
+  if (!document.getElementById("chartCopyActions").contains(event.relatedTarget)) setChartCopyMenuOpen(false);
+});
 document.getElementById("copyTableBtn").addEventListener("click", copyTableToClipboard);
 document.getElementById("addSeriesBtn").addEventListener("click", addSeries);
 document.getElementById("removeSeriesBtn").addEventListener("click", removeSeries);
@@ -3046,6 +3518,8 @@ let appInitializationVersion = 0;
 async function initializeApp() {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
+  const requestedTheme = hash.slice(1);
+  applyTheme(Object.hasOwn(CHART_PALETTES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;
   if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || hash.startsWith("#math=")) {
@@ -3177,6 +3651,10 @@ document.getElementById("collapseAxisControls").addEventListener("click", () => 
 document.getElementById("toggleAxisControls").addEventListener("click", () => setAxisControlsCollapsed(false));
 
 window.addEventListener("resize", draw);
+document.getElementById("themeSelect").addEventListener("change", event => {
+  applyTheme(event.target.value);
+  draw();
+});
 window.addEventListener("hashchange", initializeApp);
 const startupReady = initializeApp();
 
