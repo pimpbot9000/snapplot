@@ -6,11 +6,17 @@
 <title>FuzzPlot – Zero Fuss, Just Plot!</title>
 <style>
   :root {
-    --bg: #f5f7fb;
+    color-scheme: light;
+    --bg: #f0f3f7;
     --panel: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --line: #d1d5db;
+    --surface: #f8fafc;
+    --button: #edf1f6;
+    --button-hover: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --line: #d7dfe9;
+    --line-soft: #e4eaf1;
+    --accent-soft: #eaf1ff;
     --grid: #e5e7eb;
     --accent: #2563eb;
     --danger: #b91c1c;
@@ -29,15 +35,21 @@
     font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  button, input, select, textarea { font-family: inherit; }
+  input[type="checkbox"] { accent-color: var(--accent); cursor: pointer; }
+  :where(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .wrap {
     width: 100%;
     height: 100vh;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: clamp(22px, 5vw, 90px);
-    padding-right: clamp(22px, 5vw, 90px);
+    padding: 18px clamp(16px, 2.5vw, 48px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -47,7 +59,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 0 0 12px;
+    margin: 0 0 18px;
     flex: 0 0 auto;
   }
 
@@ -68,10 +80,10 @@
 
   .tagline {
     margin-top: 4px;
-    font-size: 16px;
-    line-height: 1.1;
+    font-size: 13px;
+    line-height: 1.35;
     color: var(--muted);
-    font-weight: 600;
+    font-weight: 400;
     letter-spacing: .01em;
   }
 
@@ -79,6 +91,8 @@
     margin: 0;
     font-size: 30px;
     line-height: 1.1;
+    font-weight: 650;
+    letter-spacing: -0.04em;
   }
 
   .layout {
@@ -86,17 +100,16 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr) 320px;
-    gap: 10px;
+    gap: 14px;
     overflow: hidden;
     align-items: stretch;
   }
 
   .panel {
     background: var(--panel);
-    border: 1px solid #e5e7eb;
-    border-radius: 11px;
-    padding: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 16px;
     min-width: 0;
     min-height: 0;
   }
@@ -112,6 +125,12 @@
     overflow-y: auto;
   }
 
+  .controls, .data-panel { background: var(--surface); }
+  .controls, .table-scroll, .series-tabs {
+    scrollbar-width: thin;
+    scrollbar-color: #c4cedb transparent;
+  }
+
   .axis-panel-shell[hidden] { display: none; }
   button.axis-collapse-handle {
     position: absolute;
@@ -124,7 +143,7 @@
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: #e5e7eb;
+    background: var(--button);
     color: #111827;
     font-size: 18px;
     font-weight: 400;
@@ -139,18 +158,19 @@
 
   .axis-group {
     min-width: 0;
-    margin: 0 0 10px;
-    padding: 8px 0 0;
+    margin: 0 0 20px;
+    padding: 0;
     border: 0;
-    border-top: 1px solid var(--line);
   }
+
+  .axis-group legend { margin-bottom: 12px; }
 
   .axis-group legend,
   #fitHeading {
     padding: 0 6px 0 0;
     color: var(--accent);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   #fitHeading {
@@ -158,17 +178,17 @@
   }
 
   .field {
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
 
   .title-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
   .title-label-row label { margin: 0; }
-  .title-label-row .symbol-toggle { padding: 2px 7px; min-height: 24px; font-size: 14px; font-weight: 400; color: #111827; background: #e5e7eb; }
+  .title-label-row .symbol-toggle { padding: 2px 7px; min-height: 24px; font-size: 14px; font-weight: 400; color: #111827; background: var(--button); }
   .symbol-toggle[aria-expanded="true"] { background: #dbeafe; }
   .symbol-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
   .symbol-picker[hidden] { display: none; }
   .symbol-picker button { min-height: 32px; padding: 4px; font-size: 16px; font-weight: 400; }
-  .symbol-dialog { width: 300px; max-width: calc(100vw - 32px); padding: 16px; border: 1px solid var(--line); border-radius: 11px; color: var(--text); background: #fff; }
+  .symbol-dialog { width: 340px; max-width: calc(100vw - 32px); padding: 20px; border: 1px solid var(--line); border-radius: 16px; color: var(--text); background: #fff; }
   .symbol-dialog::backdrop { background: rgba(31, 41, 55, 0.25); }
   .symbol-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .symbol-dialog-header h2 { margin: 0; font-size: 16px; }
@@ -179,9 +199,10 @@
 
   label {
     display: block;
-    font-weight: 700;
-    margin-bottom: 3px;
+    font-weight: 500;
+    margin-bottom: 5px;
     font-size: 12px;
+    color: #475569;
   }
 
   input[type="range"] {
@@ -195,13 +216,21 @@
   input[type="number"],
   select {
     width: 100%;
-    padding: 5px 7px;
+    padding: 7px 10px;
     border: 1px solid var(--line);
-    border-radius: 7px;
+    border-radius: 6px;
     font-size: 13px;
     background: #fff;
-    height: 30px;
+    height: 36px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 120ms ease, background-color 120ms ease;
   }
+
+  input[type="text"]:hover:not(:disabled), input[type="number"]:hover:not(:disabled), select:hover:not(:disabled) {
+    border-color: #94a3b8;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--accent); }
 
   .axis-grid {
     display: grid;
@@ -218,32 +247,37 @@
 
   input:disabled,
   select:disabled {
-    background: #f3f4f6;
-    color: #9ca3af;
+    background: #f0f3f7;
+    color: #8491a3;
     cursor: not-allowed;
   }
 
   .option-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 10px 14px;
     align-items: center;
     margin-top: 5px;
   }
 
   .option-row label {
     margin: 0;
-    font-weight: 600;
+    font-weight: 400;
     font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text);
   }
 
   #axisPositionControls > .option-row {
+    margin-top: 14px;
     margin-bottom: 12px;
   }
 
   #fitEquation {
     min-height: 18px;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 13px;
     margin-top: 2px;
   }
@@ -258,7 +292,7 @@
   .chart-panel {
     display: flex;
     flex-direction: column;
-    padding: 8px;
+    padding: 12px;
     overflow: hidden;
   }
 
@@ -268,7 +302,7 @@
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
   }
 
   .chart-toolbar-left {
@@ -311,6 +345,8 @@
     min-height: 14px;
   }
 
+  .copy-status:empty { display: none; }
+
   .grid-warning:not(:empty) {
     margin: 8px 0;
     padding: 10px;
@@ -352,13 +388,15 @@
   .data-header {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     flex: 0 0 auto;
-    margin-bottom: 6px;
+    margin-bottom: 14px;
   }
 
   .data-header strong {
-    font-size: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .series-tabs {
@@ -376,13 +414,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    border: 0;
+    border: 1px solid transparent;
     box-shadow: none;
   }
 
   .series-tabs button[aria-pressed="true"] {
-    background: var(--accent);
-    color: #fff;
+    background: var(--accent-soft);
+    color: #1d4ed8;
+    border-color: #bfd2fb;
   }
 
   .series-properties {
@@ -391,7 +430,7 @@
     gap: 8px;
   }
 
-  #seriesColor { width: 100%; height: 30px; padding: 2px; }
+  #seriesColor { width: 100%; height: 36px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
   #activeSeriesLabel { color: var(--accent); overflow-wrap: anywhere; }
 
   .series-fit-controls {
@@ -420,21 +459,25 @@
   }
 
   #fitEquation { overflow-wrap: anywhere; }
+  #fitEquation:empty { display: none; }
 
   .buttons {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
     margin: 0;
   }
 
   button {
-    border: 0;
-    border-radius: 7px;
-    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 7px 10px;
+    min-height: 32px;
     font-size: 12px;
     cursor: pointer;
-    font-weight: 650;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
   }
 
   .primary {
@@ -443,9 +486,19 @@
   }
 
   .secondary {
-    background: #e5e7eb;
-    color: #111827;
+    background: var(--button);
+    color: var(--text);
   }
+
+  .secondary:hover:not(:disabled), .symbol-toggle:hover:not(:disabled) { background: var(--button-hover); }
+  .secondary:active:not(:disabled) { background: #d5deeb; }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  #copyChartBtn { display: inline-flex; align-items: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
+  #copyChartBtn:hover:not(:disabled) { background: #dce8ff; }
+  #copyChartBtn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .series-tabs button[aria-pressed="true"]:hover { background: #dce8ff; }
+  #clearBtn { background: transparent; color: var(--muted); }
+  #clearBtn:hover { background: #fee2e2; color: var(--danger); }
 
   .trace-button,
   .axis-toggle-button,
@@ -454,7 +507,7 @@
     align-items: center;
     justify-content: center;
     width: 32px;
-    height: 30px;
+    height: 32px;
     padding: 0;
   }
 
@@ -525,7 +578,7 @@
 
   td input {
     text-align: center;
-    height: 28px !important;
+    height: 34px !important;
     padding: 3px 5px !important;
   }
 
@@ -536,11 +589,14 @@
 
   .data-panel thead th {
     padding: 7px 4px;
-    background: #f3f4f6;
+    background: #edf2f8;
+    font-weight: 600;
+    color: #475569;
   }
 
   .data-panel tbody td {
     padding: 0;
+    background: #fff;
   }
 
   .data-panel thead .ignore-col {
@@ -555,20 +611,20 @@
   /* Frame the two data columns separately from the row controls. */
   .data-panel thead th:first-child,
   .data-panel tbody td:first-child {
-    border-left: 1px solid #6b7280;
+    border-left: 1px solid #94a3b8;
   }
 
   .data-panel thead th:nth-child(2),
   .data-panel tbody td:nth-child(2) {
-    border-right: 1px solid #6b7280;
+    border-right: 1px solid #94a3b8;
   }
 
   .data-panel thead th:nth-child(-n+2) {
-    border-top: 1px solid #6b7280;
+    border-top: 1px solid #94a3b8;
   }
 
   .data-panel tbody tr:last-child td:nth-child(-n+2) {
-    border-bottom: 1px solid #6b7280;
+    border-bottom: 1px solid #94a3b8;
   }
 
   .data-panel input.data-input {
@@ -627,25 +683,26 @@
   @media (max-height: 700px) {
     .wrap { padding-top:7px; padding-bottom:7px; padding-left:clamp(12px, 2.5vw, 28px); padding-right:clamp(12px, 2.5vw, 28px); }
     .brand { margin-bottom:8px; gap:10px; } .brand-logo { width:40px; height:40px; } h1 { font-size:26px; }
-    .layout { grid-template-columns: 250px minmax(450px, 0.82fr) 290px; gap: 7px; }
+    .layout { grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 10px; }
     .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 290px; }
-    .panel { padding: 7px; }
-    .field { margin-bottom: 5px; }
-    label { font-size: 11px; margin-bottom: 2px; }
+    .panel { padding: 10px; }
+    .axis-group { margin-bottom: 14px; }
+    .field { margin-bottom: 8px; }
+    label { font-size: 12px; margin-bottom: 4px; }
     input[type="text"], input[type="number"], select {
-      height: 27px;
+      height: 32px;
       font-size: 12px;
       padding: 3px 5px;
     }
     .hint { display: none; }
-    td input { height: 25px !important; }
+    td input { height: 30px !important; }
   }
 
   @media (max-width: 1100px) {
     .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 260px; }
     .layout {
-      grid-template-columns: 230px minmax(420px, 0.82fr) 260px;
-      gap: 7px;
+      grid-template-columns: 230px minmax(0, 1fr) 260px;
+      gap: 10px;
     }
   }
 
@@ -690,7 +747,7 @@
     }
 
     .panel {
-      padding: 8px;
+      padding: 16px;
     }
 
     .brand-logo {
@@ -898,6 +955,10 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    button, input, select { transition: none; }
+  }
+
 </style>
 </head>
 
@@ -1062,7 +1123,13 @@
 
         <div class="chart-toolbar-right">
           <span id="chartCopyStatus" class="copy-status" role="status"></span>
-          <button class="secondary" id="copyChartBtn">Kopioi kuvaaja</button>
+          <button class="secondary" id="copyChartBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="8" width="12" height="12" rx="2"/>
+              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+            </svg>
+            Kopioi kuvaaja
+          </button>
         </div>
       </div>
       <div class="chart-wrap">
