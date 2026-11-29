@@ -695,7 +695,17 @@
     .layout { grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 10px; }
     .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 290px; }
     .panel { padding: 10px; }
-    .chart-panel { padding: 8px; }
+    .chart-panel { position: relative; padding: 8px; }
+    .chart-footer {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 1;
+      max-width: calc(100% - 16px);
+      margin-top: 0;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.96);
+    }
     .axis-group { margin-bottom: 16px; }
     .axis-group legend { margin-bottom: 8px; }
     .axis-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2151,11 +2161,12 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
   const responsiveAxisFontSize = Math.max(10, Math.min(22, chartReference * 0.026)) * axisScale;
   const responsiveTitleFontSize = responsiveAxisFontSize * 1.2;
 
+  const compact = cssHeight < 540;
   const margin = {
     left: Math.max(70, responsiveAxisFontSize * 5.2),
     right: Math.max(22, responsiveAxisFontSize * 1.8),
-    top: Math.max(20, responsiveAxisFontSize * 1.7),
-    bottom: Math.max(66, responsiveTitleFontSize * 4.1)
+    top: Math.max(compact ? 12 : 20, responsiveAxisFontSize * (compact ? 1.2 : 1.7)),
+    bottom: Math.max(compact ? 48 : 66, responsiveTitleFontSize * (compact ? 3.2 : 4.1))
   };
   const plotW = cssWidth - margin.left - margin.right;
   const plotH = cssHeight - margin.top - margin.bottom;
@@ -2449,7 +2460,7 @@ function drawAxisTitles(ctx, layout, chart) {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
-  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - 20);
+  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - (cssHeight < 540 ? 12 : 20));
 
   ctx.save();
   ctx.translate(30, margin.top + plotH/2);
