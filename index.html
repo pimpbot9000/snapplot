@@ -493,9 +493,14 @@
   .secondary:hover:not(:disabled), .symbol-toggle:hover:not(:disabled) { background: var(--button-hover); }
   .secondary:active:not(:disabled) { background: #d5deeb; }
   button:disabled { opacity: 0.55; cursor: wait; }
-  #copyChartBtn { display: inline-flex; align-items: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
-  #copyChartBtn:hover:not(:disabled) { background: #dce8ff; }
-  #copyChartBtn svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .copy-button { display: inline-flex; align-items: center; gap: 7px; color: #1d4ed8; background: var(--accent-soft); }
+  .copy-button:hover:not(:disabled) { background: #dce8ff; }
+  .copy-button svg { width: 15px; height: 15px; flex-shrink: 0; }
+  .copy-action { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+  .copy-action .copy-button { flex-shrink: 0; }
+  .copy-action .copy-status:not(.grid-warning) { white-space: nowrap; }
+  .copy-action:has(.grid-warning) { flex-wrap: wrap; }
+  .copy-action .grid-warning { flex-basis: 100%; }
   .series-tabs button[aria-pressed="true"]:hover { background: #dce8ff; }
   #clearBtn { background: transparent; color: var(--muted); }
   #clearBtn:hover { background: #fee2e2; color: var(--danger); }
@@ -944,7 +949,7 @@
       gap: 5px;
     }
 
-    #copyChartBtn {
+    .copy-button {
       padding-left: 8px;
       padding-right: 8px;
       font-size: 13px;
@@ -1123,7 +1128,7 @@
 
         <div class="chart-toolbar-right">
           <span id="chartCopyStatus" class="copy-status" role="status"></span>
-          <button class="secondary" id="copyChartBtn">
+          <button class="secondary copy-button" id="copyChartBtn">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="8" y="8" width="12" height="12" rx="2"/>
               <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
@@ -1164,9 +1169,17 @@
         </div>
         <div class="buttons">
           <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
-          <button class="secondary" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">Kopioi taulukko</button>
+          <div class="copy-action">
+            <button class="secondary copy-button" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+              </svg>
+              Kopioi taulukko
+            </button>
+            <span id="tableCopyStatus" class="copy-status" role="status"></span>
+          </div>
         </div>
-        <span id="tableCopyStatus" class="copy-status" role="status"></span>
       </div>
 
       <div class="table-scroll">
@@ -2644,8 +2657,8 @@ function buildTableClipboard(series, chart) {
 
 async function copyTableToClipboard() {
   try {
-    const format = await writeClipboardPayload(buildTableClipboard(activeSeries(), appState.chart));
-    setCopyStatus("tableCopyStatus", format === "html" ? "Taulukko kopioitu!" : "Data kopioitu!", { timeout: 1800 });
+    await writeClipboardPayload(buildTableClipboard(activeSeries(), appState.chart));
+    setCopyStatus("tableCopyStatus", "Kopioitu!", { timeout: 1800 });
   } catch {
     setCopyStatus("tableCopyStatus", "Kopiointi epäonnistui", { error: true, timeout: 1800 });
   }
