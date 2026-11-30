@@ -1766,6 +1766,18 @@
     [data-theme="msdos"] .data-header-row button { font-size: 14px; }
   }
 
+  .barbie-logo { display: none; }
+  [data-theme="barbie"] .brand-logo,
+  [data-theme="barbie"] .brand-text { display: none; }
+  [data-theme="barbie"] .barbie-logo {
+    display: block;
+    height: 64px;
+    width: auto;
+    max-width: 45vw;
+    object-fit: contain;
+    object-position: left center;
+  }
+  [data-theme="barbie"] .brand { margin-bottom: 4px; }
 </style>
 </head>
 
@@ -1781,6 +1793,7 @@
 </section>
 <div class="wrap" id="appShell">
   <div class="brand">
+  <img class="barbie-logo" src="assets/Barbie%20logo.png" alt="Barbie">
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo">
     <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
     <path d="M11 36V12M11 36H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -2908,7 +2921,7 @@ const CHART_PALETTES = {
     series: { "#2563eb": "#71ff45", "#ff0000": "#b0ffb0", "#059669": "#55ff55",
       "#9333ea": "#70b870", "#dc2626": "#8cdb8c", "#0891b2": "#449944" } },
   barbie: { background: "#fff9fd", minor: "#f8e8f2", grid: "#e6bfd6", numbers: "#79516a", axes: "#622044",
-    fit: "#bb126b", text: "#622044", overlay: "rgba(255, 249, 253, 0.94)", trace: "#bb126b" },
+    fit: "#bb126b", text: "#622044", overlay: "rgba(255, 249, 253, 0.94)", trace: "#bb126b", markerShape: "heart", markerColor: "#ff8ac5" },
   geoplot99: { background: "#ffffff", minor: "#e6e6e6", grid: "#c0c0c0", numbers: "#000000", axes: "#000000",
     fit: "#000080", text: "#000000", overlay: "rgba(255, 255, 255, 0.94)", trace: "#b00000",
     fontFamily: 'Tahoma, Verdana, Arial, sans-serif' },
@@ -3495,7 +3508,16 @@ function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   ctx.fillStyle = color;
   visibleIncluded.forEach(p => {
     ctx.beginPath();
-    ctx.arc(sx(p.x), sy(p.y), radius, 0, Math.PI * 2);
+    if (layout.palette.markerShape === "heart") {
+      const x = sx(p.x), y = sy(p.y), r = radius * 2.6;
+      ctx.fillStyle = layout.palette.markerColor;
+      ctx.moveTo(x, y - 0.45 * r);
+      ctx.bezierCurveTo(x - 1.15 * r, y - 1.65 * r, x - 1.65 * r, y - 0.05 * r, x, y + r);
+      ctx.bezierCurveTo(x + 1.65 * r, y - 0.05 * r, x + 1.15 * r, y - 1.65 * r, x, y - 0.45 * r);
+      ctx.closePath();
+    } else {
+      ctx.arc(sx(p.x), sy(p.y), radius, 0, Math.PI * 2);
+    }
     ctx.fill();
   });
 
