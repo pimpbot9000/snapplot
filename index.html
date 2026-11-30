@@ -2894,7 +2894,7 @@ function refreshAfterEdit() {
 const CHART_PALETTES = {
   c64: { background: "#3535a4", minor: "#5050b5", grid: "#7878de", numbers: "#b6b1ff", axes: "#c2bfff",
     fit: "#c2bfff", text: "#c2bfff", overlay: "rgba(53, 53, 164, 0.94)", trace: "#ffffff",
-    fontFamily: '"C64 Pro Mono", monospace',
+    fontFamily: '"C64 Pro Mono", monospace', pixelated: true,
     series: { "#2563eb": "#b6b1ff", "#ff0000": "#ffffff", "#059669": "#a0e0b0",
       "#9333ea": "#e6a6ee", "#dc2626": "#ffb7b7", "#0891b2": "#8ce0ef" } },
   matrix: { background: "#031009", minor: "#0c2415", grid: "#205336", numbers: "#9cdbaf", axes: "#52f58a",
@@ -3197,15 +3197,45 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   const gridMessage = drawGridAndAxes(ctx, layout, chart);
   const active = seriesResults.find(series => series.id === activeId);
   const multiple = seriesResults.length > 1;
-  for (const series of seriesResults) {
-    drawFitCurve(ctx, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
-  }
-  drawTrace(ctx, layout, active?.fit.evaluate, trace);
-  for (const series of seriesResults) drawDataPoints(ctx, layout, series.points, series.color);
+  const drawMarks = target => {
+    for (const series of seriesResults) {
+      drawFitCurve(target, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
+    }
+    drawTrace(target, layout, active?.fit.evaluate, trace);
+    for (const series of seriesResults) drawDataPoints(target, layout, series.points, series.color);
+  };
+  if (palette.pixelated) drawPixelatedMarks(ctx, viewport, drawMarks);
+  else drawMarks(ctx);
   if (multiple) drawSeriesLegend(ctx, layout, seriesResults);
   else if (active) drawFitEquation(ctx, layout, active.fit, active.showEquation);
   drawAxisTitles(ctx, layout, chart);
   return { traceGeometry: { ...layout, fitFn: active?.fit.evaluate }, gridMessage };
+}
+
+// Reuse one transparent low-resolution layer per output canvas.
+const pixelLayers = new WeakMap();
+function drawPixelatedMarks(ctx, {cssWidth, cssHeight}, drawMarks) {
+  let layer = pixelLayers.get(ctx);
+  if (!layer) {
+    layer = document.createElement("canvas");
+    pixelLayers.set(ctx, layer);
+  }
+  const scale = Math.min(1, 320 / Math.max(cssWidth, cssHeight));
+  const width = Math.max(1, Math.round(cssWidth * scale));
+  const height = Math.max(1, Math.round(cssHeight * scale));
+  if (layer.width !== width || layer.height !== height) {
+    layer.width = width;
+    layer.height = height;
+  }
+  const target = layer.getContext("2d");
+  target.setTransform(1, 0, 0, 1, 0, 0);
+  target.clearRect(0, 0, width, height);
+  target.setTransform(width / cssWidth, 0, 0, height / cssHeight, 0, 0);
+  drawMarks(target);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(layer, 0, 0, cssWidth, cssHeight);
+  ctx.restore();
 }
 
 function drawSeriesLegend(ctx, layout, seriesResults) {
