@@ -1674,6 +1674,114 @@
   [data-theme="kpop"] .table-scroll,
   [data-theme="kpop"] .series-tabs { scrollbar-color: #7950aa transparent; }
 
+  :root[data-theme="plotmaxxing"] {
+    --bg: #101214;
+    --surface: #171b1e;
+    --panel: #101417;
+    --text: #f2f4f6;
+    --muted: #b7c0c7;
+    --button: #303940;
+    --button-hover: #164e73;
+    --line: #8b959c;
+    --line-soft: #454e55;
+    --accent: #21baff;
+    --accent-soft: #073b60;
+    --danger: #ff7777;
+    --steel: repeating-linear-gradient(0deg, #ffffff0c 0 1px, #0000000c 1px 3px), linear-gradient(115deg, #5e676d, #e3e7e9 26%, #889298 48%, #d8dde0 72%, #5d686f);
+  }
+  [data-theme="plotmaxxing"] body {
+    background: radial-gradient(ellipse at 50% 0, #16435b66, transparent 55%), repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 5px), #0c1013;
+    background-attachment: fixed;
+  }
+  [data-theme="plotmaxxing"] h1 {
+    font-family: Impact, "Arial Black", sans-serif;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: .045em;
+    /* Give italic glyphs room beyond their advance width inside the gradient. */
+    padding: .08em .22em .08em .06em;
+    margin-left: -.06em;
+    line-height: 1.2;
+    color: #e5eaed;
+    background: linear-gradient(#fff 15%, #8e989f 49%, #f5f7f9 52%, #727e86 92%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(2px 3px 0 #000) drop-shadow(0 3px 8px #009eff55);
+  }
+  [data-theme="plotmaxxing"] .tagline { color: #c4cdd3; font-style: italic; }
+  [data-theme="plotmaxxing"] .panel {
+    border: 5px ridge #a6afb5;
+    border-radius: 8px;
+    background: repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 4px), #15191c;
+    box-shadow: inset 0 0 0 2px #050708, 0 3px 0 #030607, 0 8px 18px #0008, 0 5px 12px #00aaff20;
+  }
+  [data-theme="plotmaxxing"] .chart-panel {
+    background: #101417 url("assets/alphamale.png") left bottom / 50% auto no-repeat;
+  }
+  [data-theme="plotmaxxing"] canvas { background: transparent; }
+  [data-theme="plotmaxxing"] .chart-toolbar {
+    background: var(--steel);
+    border: 1px solid #adb7be;
+    border-radius: 3px;
+    padding: 6px;
+  }
+  [data-theme="plotmaxxing"] .chart-footer { background: transparent; }
+  [data-theme="plotmaxxing"] .axis-group legend,
+  [data-theme="plotmaxxing"] .data-header-row > strong {
+    color: #f3f5f7;
+    font-style: italic;
+    text-shadow: 1px 2px 1px #000;
+  }
+  [data-theme="plotmaxxing"] #fitHeading { color: #30bfff; font-style: italic; }
+  [data-theme="plotmaxxing"] input[type="text"],
+  [data-theme="plotmaxxing"] input[type="number"],
+  [data-theme="plotmaxxing"] select {
+    background: linear-gradient(#fafbfc, #d4d9dd);
+    color: #11171b;
+    border: 1px solid #bfc7cc;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 #fff;
+    color-scheme: light;
+  }
+  [data-theme="plotmaxxing"] input:disabled,
+  [data-theme="plotmaxxing"] select:disabled { background: #687177; color: #cdd3d7; }
+  [data-theme="plotmaxxing"] button { border-radius: 4px; }
+  [data-theme="plotmaxxing"] .copy-button,
+  [data-theme="plotmaxxing"] .symbol-toggle {
+    color: #fff;
+    background: linear-gradient(#087ed1, #004a8b 48%, #002a52);
+    border: 1px solid #20c4ff;
+    box-shadow: inset 0 1px 0 #ffffff66, 0 2px 4px #0009;
+  }
+  [data-theme="plotmaxxing"] .copy-button:hover:not(:disabled),
+  [data-theme="plotmaxxing"] .symbol-toggle:hover:not(:disabled) { background: linear-gradient(#139eec, #004a8b); }
+  [data-theme="plotmaxxing"] #addRow,
+  [data-theme="plotmaxxing"] .axis-collapse-handle,
+  [data-theme="plotmaxxing"] .trace-button,
+  [data-theme="plotmaxxing"] .share-button {
+    background: var(--steel);
+    color: #090d10;
+    border: 1px solid #c8d0d5;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 3px #0009;
+  }
+  [data-theme="plotmaxxing"] .trace-button.active { background: #007ac4; color: #fff; }
+  [data-theme="plotmaxxing"] .data-panel thead th { background: var(--steel); color: #101417; }
+  [data-theme="plotmaxxing"] .data-panel input.data-input { background: transparent; color: #f2f4f6; box-shadow: none; }
+  [data-theme="plotmaxxing"] .data-panel tbody .delete { color: #18baff; }
+  [data-theme="plotmaxxing"] .controls,
+  [data-theme="plotmaxxing"] .table-scroll,
+  [data-theme="plotmaxxing"] .series-tabs { scrollbar-color: #73838e transparent; }
+  /* Decorations occupy their own space after the controls, never cover them. */
+  [data-theme="plotmaxxing"] .controls::after {
+    content: "";
+    display: block;
+    height: clamp(130px, 23vh, 250px);
+    margin-top: 18px;
+    pointer-events: none;
+    background: url("assets/dumbell.png") center / cover no-repeat;
+    mask-image: linear-gradient(transparent, #000 18%);
+  }
+
   :root[data-theme="middle-earth"] {
     --bg: #08180f;
     --panel: #0e2117;
@@ -1803,7 +1911,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
-  <div class="brand-text"><h1>FuzzPlot <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
   <label class="theme-control" for="themeSelect">
     <select id="themeSelect" aria-label="Teema">
       <option value="light">Vaalea</option>
@@ -1816,6 +1924,7 @@
       <option value="kpop">K-pop ♡</option>
       <option value="barbie">Barbie</option>
       <option value="middle-earth">Middle-Earth</option>
+      <option value="plotmaxxing">Plotmaxxing</option>
     </select>
   </label>
 </div>
@@ -2905,6 +3014,10 @@ function refreshAfterEdit() {
 }
 
 const CHART_PALETTES = {
+  plotmaxxing: { background: "#101417", minor: "#272f35", grid: "#657078", numbers: "#e5eaed", axes: "#f4f6f8",
+    fit: "#00aeff", text: "#f4f6f8", overlay: "rgba(16, 20, 23, 0.94)", trace: "#ffffff", markerShape: "bicep",
+    series: { "#2563eb": "#00aeff", "#ff0000": "#ff6262", "#059669": "#64dbb2",
+      "#9333ea": "#c39bff", "#dc2626": "#ffac6b", "#0891b2": "#81e9f5" } },
   c64: { background: "#3535a4", minor: "#5050b5", grid: "#7878de", numbers: "#b6b1ff", axes: "#c2bfff",
     fit: "#c2bfff", text: "#c2bfff", overlay: "rgba(53, 53, 164, 0.94)", trace: "#ffffff",
     fontFamily: '"C64 Pro Mono", monospace', pixelated: true,
@@ -3103,6 +3216,16 @@ const matrixRain = (() => {
 })();
 let dosFontReady;
 let c64FontReady;
+let bicepImage, bicepReady;
+function ensureThemeMarker(theme) {
+  if (theme !== "plotmaxxing" || typeof Image === "undefined") return Promise.resolve();
+  return bicepReady ||= new Promise(resolve => {
+    bicepImage = new Image();
+    bicepImage.onload = () => resolve();
+    bicepImage.onerror = () => { bicepImage = null; resolve(); };
+    bicepImage.src = "assets/bicep.png";
+  });
+}
 function ensureThemeFont(theme) {
   if (theme === "c64" && document.fonts) return c64FontReady ||= document.fonts.load('16px "C64 Pro Mono"').catch(() => []);
   if (!["msdos"].includes(theme) || !document.fonts) return Promise.resolve();
@@ -3123,7 +3246,9 @@ function refreshThemeText() {
     if (node.parentElement.closest("script, style, textarea")) continue;
     const saved = themeTextSources.get(node);
     const source = saved && node.nodeValue === saved.display ? saved.source : node.nodeValue;
-    const display = activeTheme === "c64" ? c64DisplayText(source) : source;
+    const isAxisMaximumLabel = node.parentElement.matches('label[for="xMax"], label[for="yMax"]');
+    const display = activeTheme === "plotmaxxing" && isAxisMaximumLabel ? source.replace("Maksimi", "Maxximi")
+      : activeTheme === "c64" ? c64DisplayText(source) : source;
     if (display !== node.nodeValue) node.nodeValue = display;
     themeTextSources.set(node, {source, display});
   }
@@ -3132,7 +3257,23 @@ function refreshThemeText() {
 function applyTheme(theme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) return;
   activeTheme = theme;
+  const exponentialTypes = ["none", "exponentialE", "exponentialQ"];
+  const fitSelect = document.getElementById("fitType");
+  for (const option of fitSelect.options || []) {
+    option.hidden = option.disabled = theme === "plotmaxxing" && !exponentialTypes.includes(option.value);
+  }
+  if (theme === "plotmaxxing") {
+    for (const series of appState.series) {
+      if (!exponentialTypes.includes(series.fit.type)) series.fit.type = "exponentialE";
+    }
+    fitSelect.value = activeSeries().fit.type;
+    updateOriginConstraintVisibility();
+  }
+  document.getElementById("brandName").textContent = theme === "plotmaxxing" ? "Plotmaxxing" : "FuzzPlot";
   matrixRain.sync();
+  if (theme === "plotmaxxing") ensureThemeMarker(theme).then(() => {
+    if (activeTheme === theme) draw();
+  });
   if (["msdos", "c64"].includes(theme)) ensureThemeFont(theme).then(() => {
     if (activeTheme === theme) draw();
   });
@@ -3141,6 +3282,7 @@ function applyTheme(theme) {
   document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked within plots interlinked."
     : theme === "kpop" ? "No Bias. Just Plot. ♡"
     : theme === "matrix" ? "Follow the white rabbit."
+    : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
     : theme === "msdos" ? "C:\\> PLOT.EXE "
     : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
     : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
@@ -3183,8 +3325,13 @@ function draw() {
 
   const seriesResults = appState.series.map(prepareSeries);
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
+  // Let the Plotmaxxing panel illustration show through the on-screen chart.
+  // Export keeps its opaque palette background.
+  const palette = activeTheme === "plotmaxxing"
+    ? { ...CHART_PALETTES.plotmaxxing, background: null }
+    : CHART_PALETTES[activeTheme];
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
-    seriesResults, appState.activeSeriesId, appState.trace, CHART_PALETTES[activeTheme]);
+    seriesResults, appState.activeSeriesId, appState.trace, palette);
   currentTraceGeometry = result.traceGeometry;
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   document.getElementById("gridStatus").textContent =
@@ -3507,6 +3654,15 @@ function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   // Mittauspisteet
   ctx.fillStyle = color;
   visibleIncluded.forEach(p => {
+    if (layout.palette.markerShape === "bicep" && bicepImage?.naturalWidth) {
+      const height = layout.responsiveAxisFontSize * 2.24;
+      const width = height * bicepImage.naturalWidth / bicepImage.naturalHeight;
+      ctx.save();
+      ctx.filter = "brightness(1.4)";
+      ctx.drawImage(bicepImage, sx(p.x) - width / 2, sy(p.y) - height / 2, width, height);
+      ctx.restore();
+      return;
+    }
     ctx.beginPath();
     if (layout.palette.markerShape === "heart") {
       const x = sx(p.x), y = sy(p.y), r = radius * 2.6;
@@ -3730,6 +3886,7 @@ async function writeClipboardPayload({ plainText, htmlTable, image }) {
 
 async function createChartImage(theme = activeTheme) {
   await ensureThemeFont(theme);
+  await ensureThemeMarker(theme);
   if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error("Tuntematon teema");
   const viewport = chartViewport();
   const output = document.createElement("canvas");
