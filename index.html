@@ -1693,20 +1693,19 @@
     background: radial-gradient(ellipse at 50% 0, #16435b66, transparent 55%), repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 5px), #0c1013;
     background-attachment: fixed;
   }
-  [data-theme="plotmaxxing"] h1 {
-    font-family: Impact, "Arial Black", sans-serif;
-    font-style: italic;
-    text-transform: uppercase;
-    letter-spacing: .045em;
-    /* Give italic glyphs room beyond their advance width inside the gradient. */
-    padding: .08em .22em .08em .06em;
-    margin-left: -.06em;
-    line-height: 1.2;
-    color: #e5eaed;
-    background: linear-gradient(#fff 15%, #8e989f 49%, #f5f7f9 52%, #727e86 92%);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(2px 3px 0 #000) drop-shadow(0 3px 8px #009eff55);
+  .plotmaxxing-logo { display: none; }
+  [data-theme="plotmaxxing"] #brandName { display: none; }
+  [data-theme="plotmaxxing"] .plotmaxxing-logo {
+    display: block;
+    width: 10em;
+    max-width: 45vw;
+    aspect-ratio: 5 / 1;
+    object-fit: cover;
+    object-position: center;
+  }
+  [data-theme="plotmaxxing"] h1 { line-height: 0; }
+  @media (min-width: 1051px) {
+    [data-theme="plotmaxxing"] .brand-text { align-items: center; }
   }
   [data-theme="plotmaxxing"] .tagline { color: #c4cdd3; font-style: italic; }
   [data-theme="plotmaxxing"] .panel {
@@ -1911,7 +1910,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
-  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
   <label class="theme-control" for="themeSelect">
     <select id="themeSelect" aria-label="Teema">
       <option value="light">Vaalea</option>
