@@ -6,6 +6,76 @@
 <title>FuzzPlot – Zero Fuss, Just Plot!</title>
 <style>
   @font-face {
+    font-family: "C64 Pro Mono";
+    src: url("assets/fonts/C64_Pro_Mono-STYLE.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  #c64Boot {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    background: #7878de;
+    color: #7878de;
+  }
+  #c64Boot[hidden] { display: none; }
+  .c64-screen {
+    font: min(2vw, 3vh, 24px)/1 "C64 Pro Mono", monospace;
+    width: 40ch;
+    height: 25em;
+    padding: 0;
+    background: #3535a4;
+    overflow: hidden;
+  }
+  #c64History {
+    margin: 0;
+    font: inherit;
+    height: calc(var(--c64-history-rows, 6) * 1em);
+    overflow: hidden;
+    color: inherit;
+    white-space: pre;
+  }
+  .c64-prompt {
+    position: relative;
+    height: 1em;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    white-space: normal;
+  }
+  #c64Draft {
+    display: block;
+    height: 1em;
+    line-height: 1;
+    white-space: pre;
+  }
+  #c64Command {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font: inherit;
+  }
+  #c64Draft::after {
+    content: "";
+    display: inline-block;
+    width: 1ch;
+    height: 1em;
+    vertical-align: top;
+    background: #7878de;
+    animation: c64-cursor 1s steps(1) infinite;
+  }
+  @keyframes c64-cursor { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #c64Draft::after { animation: none; }
+  }
+  @font-face {
     font-family: "Modern DOS";
     src: url("assets/fonts/ModernDOS8x16.ttf") format("truetype");
     font-style: normal;
@@ -1350,7 +1420,7 @@
     box-shadow: inset 0 0 15px #26d96908, 0 0 10px #26d96918;
   }
   [data-theme="matrix"] .controls,
-  [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.30); }
+  [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.70); }
   [data-theme="matrix"] .chart-panel { background: #031009; }
   [data-theme="matrix"] .chart-footer { background: #031009; }
   [data-theme="matrix"] .axis-group legend,
@@ -1368,6 +1438,63 @@
   [data-theme="matrix"] .controls,
   [data-theme="matrix"] .table-scroll,
   [data-theme="matrix"] .series-tabs { scrollbar-color: #287744 transparent; }
+
+  :root[data-theme="c64"] {
+    --bg: #3535a4; --panel: #3535a4; --surface: #3535a4;
+    --button: #a6a1ff; --button-hover: #c2bfff;
+    --text: #b6b1ff; --muted: #a6a1ef;
+    --line: #a6a1ff; --line-soft: #7878de;
+    --accent: #c2bfff; --accent-soft: #5050bc; --danger: #e0dcff;
+  }
+  [data-theme="c64"] body { font-family: "C64 Pro Mono", monospace; background: #3535a4; }
+  [data-theme="c64"] .brand { color: #c2bfff; }
+  [data-theme="c64"] .brand-logo { display: none; }
+  [data-theme="c64"] h1 { font-size: clamp(20px, 2.4vw, 36px); font-weight: 400; text-transform: uppercase; }
+  [data-theme="c64"] .tagline { color: #a6a1ff; font-size: 11px; }
+  [data-theme="c64"] .panel { border: 4px solid #a6a1ff; border-radius: 0; box-shadow: none; }
+  [data-theme="c64"] .chart-panel { border-color: #a6a1ff; }
+  [data-theme="c64"] .chart-footer { background: #3535a4; }
+  [data-theme="c64"] .axis-group legend,
+  [data-theme="c64"] .data-header-row > strong,
+  [data-theme="c64"] #fitHeading {
+    background: #a6a1ff; color: #3535a4; padding: 5px;
+    font-size: 12px; font-weight: 400; text-transform: uppercase;
+  }
+  [data-theme="c64"] button,
+  [data-theme="c64"] .title-label-row .symbol-toggle,
+  [data-theme="c64"] #chartCopyOptionsBtn {
+    border-radius: 0; border: 2px solid #a6a1ff; box-shadow: none;
+    background: #a6a1ff; color: #3535a4; font-weight: 400; text-transform: uppercase;
+  }
+  [data-theme="c64"] button:hover:not(:disabled) { background: #c2bfff; color: #3535a4; }
+  [data-theme="c64"] input[type="text"],
+  [data-theme="c64"] input[type="number"],
+  [data-theme="c64"] select {
+    background: #a6a1ff; color: #3535a4; border: 2px solid #a6a1ff;
+    border-radius: 0; font-weight: 400;
+  }
+  [data-theme="c64"] .data-panel input.data-input { background: transparent; color: #c2bfff; border: 0; }
+  [data-theme="c64"] .data-panel thead th { background: #a6a1ff; color: #3535a4; }
+  [data-theme="c64"] input:disabled,
+  [data-theme="c64"] select:disabled,
+  [data-theme="c64"] tr.ignored-row td,
+  [data-theme="c64"] tr.ignored-row td input[type="text"] { background: #4545ae; color: #8e8ee6; }
+  [data-theme="c64"] .controls,
+  [data-theme="c64"] .table-scroll,
+  [data-theme="c64"] .series-tabs { scrollbar-color: #a6a1ff #3535a4; }
+  .delete-c64 { display: none; }
+  [data-theme="c64"] .delete-default { display: none; }
+  [data-theme="c64"] .delete-c64 { display: inline; }
+  [data-theme="c64"] .ignore-col,
+  [data-theme="c64"] .ignore-cell { display: none; }
+  [data-theme="c64"] .data-panel tbody .delete,
+  [data-theme="c64"] .data-panel tbody .delete:hover {
+    border: 0;
+    background: transparent;
+    color: #c2bfff;
+    font-family: "C64 Pro Mono", monospace;
+    box-shadow: none;
+  }
 
   :root[data-theme="msdos"] {
     --bg: #000000;
@@ -1643,6 +1770,15 @@
 </head>
 
 <body>
+<section id="c64Boot" hidden aria-label="Commodore 64 BASIC">
+  <div class="c64-screen" id="c64Screen">
+    <pre id="c64History" aria-live="polite"></pre>
+    <form id="c64Form" class="c64-prompt" autocomplete="off">
+      <span id="c64Draft" aria-hidden="true"></span>
+      <input id="c64Command" aria-label="BASIC-komento" type="text" maxlength="39" spellcheck="false" autocapitalize="characters" autocomplete="off">
+    </form>
+  </div>
+</section>
 <div class="wrap" id="appShell">
   <div class="brand">
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo">
@@ -1661,6 +1797,7 @@
       <option value="dark">Tumma</option>
       <option value="geoplot99">World Wide Web</option>
       <option value="msdos">MS-DOS</option>
+      <option value="c64">Commodore 64</option>
       <option value="matrix">Matrix</option>
       <option value="cyberpunk">Cyberpunk</option>
       <option value="kpop">K-pop ♡</option>
@@ -1871,7 +2008,7 @@
                   <rect x="8" y="8" width="12" height="12" rx="2"/>
                   <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
                 </svg>
-                Kopioi taulukko
+                Kopioi
               </button>
             </div>
           </div>
@@ -2022,7 +2159,7 @@ const slogans = [
     "I find your lack of Plots disturbing",
     "Houston, we have a Plot.",
     "I say we Plot it from orbit. It's the only way to be sure.",
-    "Is this gonna be a stand-up fight, sir, or another Plot hunt?",
+    "Is this gonna be a stand-up Plot, sir, or another bug hunt?",
     "In space, no one can hear you Plot.",
     "They mostly Plot at night. Mostly.",
     "If it bleeds, we can Plot it.",
@@ -2038,8 +2175,7 @@ const slogans = [
     "Dillon! You son of a Plot!",
     "What's the difference? Fantasy, reality, dreams, memories. It's all the same, just Plot.",
     "Plot first. Ask questions later.",
-    "All those moments will be lost in time, like tears in rain. Time to Plot.",
-    "Harry Plotter - the Boy Who Lived"
+    "All those moments will be lost in time, like tears in rain. Time to Plot."
 ];
 
 const slogan = slogans[
@@ -2258,7 +2394,7 @@ function renderDataRow(row, series) {
     <td><input class="data-input x-input" type="text" inputmode="decimal" value=""></td>
     <td><input class="data-input y-input" type="text" inputmode="decimal" value=""></td>
     <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" title="Ohita sovituksessa" ></td>
-    <td><button class="delete" title="Poista rivi">×</button></td>
+    <td><button class="delete" title="Poista rivi" aria-label="Poista rivi"><span class="delete-default" aria-hidden="true">×</span><span class="delete-c64" aria-hidden="true">X</span></button></td>
   `;
 
   const xInput = tr.querySelector(".x-input");
@@ -2756,6 +2892,11 @@ function refreshAfterEdit() {
 }
 
 const CHART_PALETTES = {
+  c64: { background: "#3535a4", minor: "#5050b5", grid: "#7878de", numbers: "#b6b1ff", axes: "#c2bfff",
+    fit: "#c2bfff", text: "#c2bfff", overlay: "rgba(53, 53, 164, 0.94)", trace: "#ffffff",
+    fontFamily: '"C64 Pro Mono", monospace',
+    series: { "#2563eb": "#b6b1ff", "#ff0000": "#ffffff", "#059669": "#a0e0b0",
+      "#9333ea": "#e6a6ee", "#dc2626": "#ffb7b7", "#0891b2": "#8ce0ef" } },
   matrix: { background: "#031009", minor: "#0c2415", grid: "#205336", numbers: "#9cdbaf", axes: "#52f58a",
     fit: "#52f58a", text: "#bcf5cd", overlay: "rgba(3, 16, 9, 0.94)", trace: "#e5ffab", glow: 4,
     fontFamily: 'system-ui, "Segoe UI", Arial, sans-serif',
@@ -2948,30 +3089,54 @@ const matrixRain = (() => {
   return {sync};
 })();
 let dosFontReady;
+let c64FontReady;
 function ensureThemeFont(theme) {
+  if (theme === "c64" && document.fonts) return c64FontReady ||= document.fonts.load('16px "C64 Pro Mono"').catch(() => []);
   if (!["msdos"].includes(theme) || !document.fonts) return Promise.resolve();
   return dosFontReady ||= document.fonts.load('16px "Modern DOS"').catch(() => []);
+}
+
+function c64DisplayText(text) {
+  return String(text).replace(/[äöÄÖ]/g, character => ({ä:"a", ö:"o", Ä:"A", Ö:"O"})[character]);
+}
+
+// Keep source text on each node so changing themes never loses Finnish spelling.
+const themeTextSources = new WeakMap();
+function refreshThemeText() {
+  if (!document.createTreeWalker) return;
+  const walker = document.createTreeWalker(document.body, 4);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.closest("script, style, textarea")) continue;
+    const saved = themeTextSources.get(node);
+    const source = saved && node.nodeValue === saved.display ? saved.source : node.nodeValue;
+    const display = activeTheme === "c64" ? c64DisplayText(source) : source;
+    if (display !== node.nodeValue) node.nodeValue = display;
+    themeTextSources.set(node, {source, display});
+  }
 }
 
 function applyTheme(theme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) return;
   activeTheme = theme;
   matrixRain.sync();
-  if (["msdos"].includes(theme)) ensureThemeFont(theme).then(() => {
+  if (["msdos", "c64"].includes(theme)) ensureThemeFont(theme).then(() => {
     if (activeTheme === theme) draw();
   });
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "Plots. Interlinked"
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked within plots interlinked."
     : theme === "kpop" ? "No Bias. Just Plot. ♡"
     : theme === "matrix" ? "Follow the white rabbit."
     : theme === "msdos" ? "C:\\> PLOT.EXE "
+    : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
     : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
     : theme === "middle-earth" ? "One Plot to Rule Them All."
     : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
   document.getElementById("themeSelect").value = theme;
   document.getElementById("chartCopyOptionsBtn").hidden = theme === "light";
   setChartCopyMenuOpen(false);
+  refreshThemeText();
 }
 
 function chartViewport() {
@@ -3012,10 +3177,15 @@ function draw() {
   document.getElementById("gridStatus").textContent =
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).join(" ") || result.gridMessage;
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
+  refreshThemeText();
 }
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
 function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palette = CHART_PALETTES.light) {
+  if (palette.fontFamily === CHART_PALETTES.c64.fontFamily) {
+    chart = {...chart, xTitle: c64DisplayText(chart.xTitle), yTitle: c64DisplayText(chart.yTitle)};
+    seriesResults = seriesResults.map(series => ({...series, name: c64DisplayText(series.name)}));
+  }
   const layout = calculateChartLayout(viewport, chart);
   layout.palette = palette;
   if (palette.background) {
@@ -3479,6 +3649,7 @@ function setCopyStatus(id, message, { error = false, timeout = 0 } = {}) {
   const element = document.getElementById(id);
   element.textContent = message;
   element.classList.toggle("grid-warning", error);
+  refreshThemeText();
   if (timeout) statusTimers.set(id, setTimeout(() => {
     element.textContent = "";
     element.classList.remove("grid-warning");
@@ -3990,6 +4161,68 @@ async function copyShareLink(scope = "chart") {
 }
 
 let appInitializationVersion = 0;
+const c64Terminal = (() => {
+  const boot = document.getElementById("c64Boot");
+  const input = document.getElementById("c64Command");
+  const history = document.getElementById("c64History");
+  const draft = document.getElementById("c64Draft");
+  let lines = [];
+  let previousTheme = "light";
+  let loaded = false;
+  function render() {
+    lines = lines.slice(-24);
+    history.textContent = lines.join("\n");
+    history.style.setProperty("--c64-history-rows", lines.length);
+    draft.textContent = input.value.toUpperCase();
+  }
+  function show(visible) {
+    boot.hidden = !visible;
+    document.getElementById("appShell").inert = visible;
+    if (!visible) return;
+    previousTheme = activeTheme === "c64" ? "light" : activeTheme;
+    loaded = false;
+    applyTheme("light");
+    document.getElementById("themeSelect").value = "c64";
+    lines = ["", "    **** COMMODORE 64 BASIC V2 ****", "",
+      " 64K RAM SYSTEM  38911 BASIC BYTES FREE", "", "READY."];
+    input.value = "";
+    render();
+    input.focus();
+  }
+  document.getElementById("c64Form").addEventListener("submit", event => {
+    event.preventDefault();
+    if (input.value.trim().toUpperCase() === "EXIT") {
+      show(false);
+      applyTheme(previousTheme);
+      if (window.location.hash === "#c64") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      draw();
+      document.getElementById("themeSelect").focus();
+      return;
+    }
+    const command = input.value.toUpperCase();
+    const compact = command.replace(/\s/g, "");
+    if (compact === 'LOAD"FUZZPLOT",8,1') {
+      loaded = true;
+      lines.push(command, "SEARCHING FOR FUZZPLOT", "LOADING", "READY.");
+    } else if (compact === "RUN" && loaded) {
+      show(false);
+      applyTheme("c64");
+      draw();
+      document.getElementById("themeSelect").focus();
+      return;
+    } else {
+      lines.push(command, "?SYNTAX ERROR", "READY.");
+    }
+    input.value = "";
+    render();
+    input.focus();
+  });
+  input.addEventListener("input", render);
+  document.getElementById("c64Screen").addEventListener("click", () => input.focus());
+  return {show};
+})();
 async function initializeApp() {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
@@ -3997,6 +4230,8 @@ async function initializeApp() {
   applyTheme(Object.hasOwn(CHART_PALETTES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;
+  c64Terminal.show(hash === "#c64");
+  if (hash === "#c64") return;
   if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || hash.startsWith("#math=")) {
     shell.inert = true;
     try {
@@ -4139,6 +4374,10 @@ function watchPixelDensity() {
 }
 watchPixelDensity();
 document.getElementById("themeSelect").addEventListener("change", event => {
+  if (event.target.value === "c64") {
+    c64Terminal.show(true);
+    return;
+  }
   applyTheme(event.target.value);
   draw();
 });
