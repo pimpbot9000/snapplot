@@ -1770,15 +1770,13 @@
   [data-theme="plotmaxxing"] .controls,
   [data-theme="plotmaxxing"] .table-scroll,
   [data-theme="plotmaxxing"] .series-tabs { scrollbar-color: #73838e transparent; }
-  /* Decorations occupy their own space after the controls, never cover them. */
-  [data-theme="plotmaxxing"] .controls::after {
-    content: "";
-    display: block;
-    height: clamp(130px, 23vh, 250px);
-    margin-top: 18px;
-    pointer-events: none;
-    background: url("assets/dumbell.png") center / cover no-repeat;
-    mask-image: linear-gradient(transparent, #000 18%);
+  [data-theme="plotmaxxing"] .controls {
+    background:
+      linear-gradient(#15191c, transparent 35%) bottom / 100% auto no-repeat,
+      url("assets/dumbell.png") center bottom / 100% auto no-repeat,
+      repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 4px),
+      #15191c;
+    background-attachment: scroll;
   }
 
   :root[data-theme="middle-earth"] {
