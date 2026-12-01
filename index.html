@@ -1496,7 +1496,7 @@
     box-shadow: none;
   }
 
-  :root[data-theme="msdos"] {
+  :root:is([data-theme="msdos"], [data-theme="msdos-amber"]) {
     --bg: #000000;
     --panel: #000000;
     --surface: #000000;
@@ -1509,78 +1509,123 @@
     --accent: #71ff45;
     --accent-soft: #173812;
     --danger: #aaffaa;
+    --dos-border: #71c771;
+    --dos-disabled: #0d200d;
+    --dos-muted: #608860;
   }
-  [data-theme="msdos"] body {
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) body {
     font-family: "Modern DOS", "Courier New", monospace;
     font-size: 16px;
-    background: #000000;
+    background: var(--bg);
   }
-  [data-theme="msdos"] button,
-  [data-theme="msdos"] input,
-  [data-theme="msdos"] select,
-  [data-theme="msdos"] textarea { font-size: 16px; }
-  [data-theme="msdos"] h1 { font-weight: 400; letter-spacing: 0; }
-  [data-theme="msdos"] h1::after {
+  @keyframes dos-crt-flicker {
+    0%, 100% { opacity: 0.04; }
+    50% { opacity: 0.08; }
+  }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: #000;
+    animation: dos-crt-flicker 0.09s steps(1, end) infinite;
+  }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(0, 0, 0, 0.30) 2px,
+      rgba(0, 0, 0, 0.30) 4px
+    );
+  }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) button,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) input,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) select,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) textarea { font-size: 16px; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1 { font-weight: 400; letter-spacing: 0; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1::after {
     content: " MS-DOS Edition";
     display: inline-block;
     margin-left: 12px;
     padding: 3px 6px;
-    border: 1px dashed #aaffaa;
-    color: #aaffaa;
+    border: 1px dashed var(--danger);
+    color: var(--danger);
     font-size: 16px;
     vertical-align: middle;
   }
-  [data-theme="msdos"] .tagline { color: var(--accent); }
-  [data-theme="msdos"] .panel,
-  [data-theme="msdos"] .symbol-dialog,
-  [data-theme="msdos"] .chart-copy-menu {
-    border: 3px double #71c771;
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .tagline { color: var(--accent); }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .panel,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .symbol-dialog,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-copy-menu {
+    border: 3px double var(--dos-border);
     border-radius: 0;
     box-shadow: none;
   }
-  [data-theme="msdos"] .axis-group legend,
-  [data-theme="msdos"] .data-header-row > strong,
-  [data-theme="msdos"] #fitHeading {
-    background: #173812;
-    color: #aaffaa;
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .axis-group legend,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-header-row > strong,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) #fitHeading {
+    background: var(--accent-soft);
+    color: var(--danger);
     padding: 2px 6px;
     font-weight: 400;
     font-size: 18px;
   }
-  [data-theme="msdos"] button,
-  [data-theme="msdos"] .title-label-row .symbol-toggle,
-  [data-theme="msdos"] #chartCopyOptionsBtn {
-    border: 2px outset #71c771;
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) button,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .title-label-row .symbol-toggle,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) #chartCopyOptionsBtn {
+    border: 2px outset var(--dos-border);
     border-radius: 0;
     color: var(--text);
     box-shadow: none;
   }
-  [data-theme="msdos"] button:active:not(:disabled) { border-style: inset; }
-  [data-theme="msdos"] input[type="text"],
-  [data-theme="msdos"] input[type="number"],
-  [data-theme="msdos"] select,
-  [data-theme="msdos"] textarea {
-    border: 1px solid #71ff45;
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) button:active:not(:disabled) { border-style: inset; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) input[type="text"],
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) input[type="number"],
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) select,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) textarea {
+    border: 1px solid var(--text);
     border-radius: 0;
   }
-  [data-theme="msdos"] .data-panel input.data-input { border: 0; }
-  [data-theme="msdos"] input:disabled,
-  [data-theme="msdos"] select:disabled,
-  [data-theme="msdos"] tr.ignored-row td,
-  [data-theme="msdos"] tr.ignored-row td input[type="text"] { background: #0d200d; color: #608860; }
-  [data-theme="msdos"] .chart-footer { background: #000000; }
-  [data-theme="msdos"] .chart-panel { border-color: #71c771; }
-  [data-theme="msdos"] .grid-warning:not(:empty),
-  [data-theme="msdos"] .delete,
-  [data-theme="msdos"] .data-panel tbody .delete:hover,
-  [data-theme="msdos"] #clearBtn:hover {
-    background: #173812;
-    color: #aaffaa;
-    border-color: #71c771;
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-panel input.data-input { border: 0; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) input:disabled,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) select:disabled,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) tr.ignored-row td,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) tr.ignored-row td input[type="text"] { background: var(--dos-disabled); color: var(--dos-muted); }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-footer { background: var(--bg); }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-panel { border-color: var(--dos-border); }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .grid-warning:not(:empty),
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .delete,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-panel tbody .delete:hover,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) #clearBtn:hover {
+    background: var(--accent-soft);
+    color: var(--danger);
+    border-color: var(--dos-border);
   }
-  [data-theme="msdos"] .controls,
-  [data-theme="msdos"] .table-scroll,
-  [data-theme="msdos"] .series-tabs { scrollbar-color: #608860 #071407; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .controls,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .table-scroll,
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .series-tabs { scrollbar-color: var(--dos-muted) var(--button); }
+
+  :root[data-theme="msdos-amber"] {
+    --button: #1c1205;
+    --button-hover: #352309;
+    --text: #ffb641;
+    --muted: #bc985d;
+    --line: #966b28;
+    --line-soft: #573d17;
+    --accent: #ffb641;
+    --accent-soft: #382608;
+    --danger: #ffdda0;
+    --dos-border: #c79748;
+    --dos-disabled: #241a09;
+    --dos-muted: #94733d;
+  }
 
   :root[data-theme="dark"] {
     --bg: #07151e;
@@ -1856,7 +1901,7 @@
     white-space: normal;
     font-size: 12px;
   }
-  .data-header-row #copyTableBtn { gap: 4px; flex-shrink: 1; min-width: 0; }
+  .data-header-row #copyTableBtn { padding-inline: 12px; gap: 4px; flex-shrink: 1; min-width: 0; }
   .data-header-row #copyTableBtn svg { width: 13px; height: 13px; }
   /* On particularly narrow panels allow the longer captions to wrap inside
      their buttons, rather than moving either button to another row. */
@@ -1864,11 +1909,12 @@
     .data-header-row { gap: 4px; }
     .data-header-row button { padding-inline: 3px; font-size: 11px; white-space: normal; }
     .data-header-row .copy-action .copy-button { flex-shrink: 1; }
+    .data-header-row #copyTableBtn { padding-inline: 7px; }
     .data-header-row #copyTableBtn svg { width: 12px; height: 12px; }
   }
-  [data-theme="msdos"] .data-header-row button { font-size: 14px; }
+  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-header-row button { font-size: 14px; }
   @media (min-width: 1051px) and (max-width: 1100px), (max-width: 360px) {
-    [data-theme="msdos"] .data-header-row button { font-size: 14px; }
+    :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-header-row button { font-size: 14px; }
   }
 
   .barbie-logo { display: none; }
@@ -1915,6 +1961,7 @@
       <option value="dark">Tumma</option>
       <option value="geoplot99">World Wide Web</option>
       <option value="msdos">MS-DOS</option>
+      <option value="msdos-amber">MS-DOS Amber</option>
       <option value="c64">Commodore 64</option>
       <option value="matrix">Matrix</option>
       <option value="cyberpunk">Cyberpunk</option>
@@ -2262,7 +2309,6 @@ const axisDrafts = {};
 const slogans = [
     "Zero Fuss. Just Plot!",
     "Step 1. Plot. Step 2: ??? Step 3. Profit!",
-    "Life Is Short. Just Plot.",
     "May the Plot Be with You",
     "Plot Happens",
     "Keep Calm and Plot On",
@@ -2278,13 +2324,12 @@ const slogans = [
     "I find your lack of Plots disturbing",
     "Houston, we have a Plot.",
     "I say we Plot it from orbit. It's the only way to be sure.",
-    "Is this gonna be a stand-up Plot, sir, or another bug hunt?",
+    "Is this gonna be a stand-up fight, sir, or another Plot hunt?",
     "In space, no one can hear you Plot.",
     "They mostly Plot at night. Mostly.",
     "If it bleeds, we can Plot it.",
-    "Plot finds a away.",
-    "Plot. The final frontier.",
-    "That's no moon. It's a Plot.",
+    "Plot finds a way.",
+    "Plots. The final frontier.",
     "Go ahead. Make my Plot.",
     "This is my Plot. There are many like it, but this Plot is mine.",
     "Remember when I promised to Plot you last? I lied.",
@@ -2294,12 +2339,18 @@ const slogans = [
     "Dillon! You son of a Plot!",
     "What's the difference? Fantasy, reality, dreams, memories. It's all the same, just Plot.",
     "Plot first. Ask questions later.",
-    "All those moments will be lost in time, like tears in rain. Time to Plot."
+    "All those moments will be lost in time, like tears in rain. Time to Plot.",
+    "Harry Plotter - The Boy Who Lived",
+    "We got a full tank of gas, half a pack of cigarettes, it's dark... and we're wearing sunglasses. Plot it.",
+    "Live. Laugh. Plot.",
+    "Not all those who Plot are lost",
+    "Yippee-ki-yay, motherplotter!",
+    "Plot me like one of your French girls."
 ];
 
-const slogan = slogans[
-    Math.floor(Math.random() * slogans.length)
-];
+const slogan = Math.random() < 0.05
+    ? slogans[1 + Math.floor(Math.random() * (slogans.length - 1))]
+    : slogans[0];
 
 document.getElementById("slogan").textContent = slogan;
 
@@ -3053,6 +3104,14 @@ const CHART_PALETTES = {
     fit: "#394d29", text: "#342a1c", overlay: "rgba(246, 231, 190, 0.94)", trace: "#a54c25",
     fontFamily: 'Georgia, "Times New Roman", serif' }
 };
+// Amber shares DOS rendering behavior and changes only its palette.
+CHART_PALETTES["msdos-amber"] = {
+  ...CHART_PALETTES.msdos,
+  minor: "#382608", grid: "#78551e", numbers: "#ffb641", axes: "#ffb641",
+  fit: "#ffb641", text: "#ffb641", trace: "#ffe2ac",
+  series: { "#2563eb": "#ffb641", "#ff0000": "#ffdda0", "#059669": "#ffc65c",
+    "#9333ea": "#b88a43", "#dc2626": "#dbab61", "#0891b2": "#996f2c" }
+};
 let activeTheme = "light";
 // Matrix (1999) reference: carlnewton.github.io/digital-rain-analysis/
 // Simulation owns integer grid positions; rendering never advances the simulation.
@@ -3225,7 +3284,7 @@ function ensureThemeMarker(theme) {
 }
 function ensureThemeFont(theme) {
   if (theme === "c64" && document.fonts) return c64FontReady ||= document.fonts.load('16px "C64 Pro Mono"').catch(() => []);
-  if (!["msdos"].includes(theme) || !document.fonts) return Promise.resolve();
+  if (!["msdos", "msdos-amber"].includes(theme) || !document.fonts) return Promise.resolve();
   return dosFontReady ||= document.fonts.load('16px "Modern DOS"').catch(() => []);
 }
 
@@ -3271,16 +3330,16 @@ function applyTheme(theme) {
   if (theme === "plotmaxxing") ensureThemeMarker(theme).then(() => {
     if (activeTheme === theme) draw();
   });
-  if (["msdos", "c64"].includes(theme)) ensureThemeFont(theme).then(() => {
+  if (["msdos", "msdos-amber", "c64"].includes(theme)) ensureThemeFont(theme).then(() => {
     if (activeTheme === theme) draw();
   });
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked within plots interlinked."
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked."
     : theme === "kpop" ? "No Bias. Just Plot. ♡"
     : theme === "matrix" ? "Follow the white rabbit."
     : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
-    : theme === "msdos" ? "C:\\> PLOT.EXE "
+    : ["msdos", "msdos-amber"].includes(theme) ? "C:\\> PLOT.EXE "
     : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
     : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
     : theme === "middle-earth" ? "One Plot to Rule Them All."
