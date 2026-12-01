@@ -3302,8 +3302,9 @@ function refreshThemeText() {
     if (node.parentElement.closest("script, style, textarea")) continue;
     const saved = themeTextSources.get(node);
     const source = saved && node.nodeValue === saved.display ? saved.source : node.nodeValue;
-    const isAxisMaximumLabel = node.parentElement.matches('label[for="xMax"], label[for="yMax"]');
-    const display = activeTheme === "plotmaxxing" && isAxisMaximumLabel ? source.replace("Maksimi", "Maxx")
+    const isLabel = node.parentElement.matches('label');
+    const display = activeTheme === "plotmaxxing" && isLabel
+      ? source.replace(/\b(Maksimi|Askel|Apuruudut)\b/g, text => ({Maksimi: "Maxx", Askel: "Sets", Apuruudut: "Reps"})[text])
       : activeTheme === "c64" ? c64DisplayText(source) : source;
     if (display !== node.nodeValue) node.nodeValue = display;
     themeTextSources.set(node, {source, display});
