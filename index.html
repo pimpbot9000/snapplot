@@ -1929,6 +1929,131 @@
     object-position: left center;
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
+  .gta6-logo, .gta6-couple { display: none; }
+  :root[data-theme="gta6"] {
+    --bg: #160f26;
+    --panel: #21172e;
+    --surface: #281b35;
+    --button: #39243f;
+    --button-hover: #50304e;
+    --text: #fff1e5;
+    --muted: #c9a9c2;
+    --line: #875174;
+    --line-soft: #67415e;
+    --accent: #ff80cf;
+    --accent-soft: #662350;
+    --danger: #ffc18e;
+  }
+  [data-theme="gta6"] body {
+    background: linear-gradient(180deg, #f34c9433, #160f26cc 38%, #160f26ee),
+      url("assets/gta6-sunset.png") center 80% / cover fixed;
+  }
+  [data-theme="gta6"] .brand-logo,
+  [data-theme="gta6"] #brandName { display: none; }
+  [data-theme="gta6"] .gta6-logo { display: block; width: 126px; height: 84px; object-fit: contain; }
+  [data-theme="gta6"] .brand-text { flex-direction: row; align-items: center; gap: 18px; }
+  [data-theme="gta6"] .tagline { color: #ffcca7; font-style: italic; }
+  [data-theme="gta6"] .brand { margin-bottom: 10px; }
+  [data-theme="gta6"] .panel {
+    border: 2px solid #ff99dc;
+    background: linear-gradient(150deg, #362044f5, #1d1630fa);
+    box-shadow: 0 0 4px #fff0fb, 0 0 12px #ff20aa99, inset 0 0 14px #ff20aa22;
+  }
+  [data-theme="gta6"] .chart-panel {
+    background: linear-gradient(#1b123540, #1b123530),
+      url("assets/gta6-sunset.png") center bottom / cover;
+  }
+  [data-theme="gta6"] canvas { background: transparent; }
+  [data-theme="gta6"] .copy-button,
+  [data-theme="gta6"] .symbol-toggle,
+  [data-theme="gta6"] #addRow {
+    color: #fff5fc;
+    border: 1px solid #ffbce8;
+    background: linear-gradient(#d91794, #80135e);
+    box-shadow: 0 0 8px #ff20aa66, inset 0 1px 0 #ffffff44;
+  }
+  [data-theme="gta6"] .copy-button:hover:not(:disabled),
+  [data-theme="gta6"] .symbol-toggle:hover:not(:disabled),
+  [data-theme="gta6"] #addRow:hover {
+    background: linear-gradient(#f02cae, #a21c7a);
+    box-shadow: 0 0 14px #ff20aaa0;
+  }
+  [data-theme="gta6"] .data-header-row > strong,
+  [data-theme="gta6"] .axis-group legend,
+  [data-theme="gta6"] #fitHeading { font-style: italic; text-shadow: 0 0 12px #fa4aa777; }
+  [data-theme="gta6"] .gta6-logo { filter: drop-shadow(0 3px 8px #ff2db577); }
+  @keyframes gta-neon-breathe {
+    0%, 100% { box-shadow: 0 0 4px #fff0fb, 0 0 12px #ff20aa88, inset 0 0 14px #ff20aa22; }
+    50% { box-shadow: 0 0 5px #fff0fb, 0 0 20px #ff20aabb, inset 0 0 18px #ff20aa33; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme="gta6"] .panel { animation: gta-neon-breathe 6s ease-in-out infinite; }
+  }
+  [data-theme="gta6"] .axis-panel-shell {
+    --gta-page-inset: clamp(16px, 2.5vw, 48px);
+    --gta-bottom-inset: 18px;
+    --gta-art-height: clamp(180px, 40vh, 340px);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--gta-art-height) + 12px);
+    z-index: 3;
+  }
+  [data-theme="gta6"] .layout { position: relative; }
+  /* Keep the decorative art visible without reserving a settings column. */
+  [data-theme="gta6"] .axis-panel-shell[hidden] {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    height: var(--gta-art-height);
+    padding: 0;
+    pointer-events: none;
+  }
+  [data-theme="gta6"] .axis-panel-shell[hidden] .controls,
+  [data-theme="gta6"] .axis-panel-shell[hidden] .axis-collapse-handle { display: none; }
+  [data-theme="gta6"] .gta6-couple {
+    display: block;
+    position: absolute;
+    left: calc(-1 * var(--gta-page-inset));
+    bottom: calc(-1 * var(--gta-bottom-inset));
+    width: calc(100% + 100px + var(--gta-page-inset));
+    height: var(--gta-art-height);
+    object-fit: contain;
+    object-position: left bottom;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 5px 8px #09051055);
+  }
+  [data-theme="gta6"] .controls { height: auto; flex: 1 1 0; border-top: 2px solid #ff9aaf; }
+  [data-theme="gta6"] .wrap,
+  [data-theme="gta6"] .layout { overflow: visible; }
+  [data-theme="gta6"] .axis-collapse-handle { bottom: calc(var(--gta-art-height) + 12px); }
+  [data-theme="gta6"] .axis-group legend,
+  [data-theme="gta6"] #fitHeading { color: #73ded0; }
+  [data-theme="gta6"] .chart-footer { background: #21172ef5; }
+  [data-theme="gta6"] input:disabled,
+  [data-theme="gta6"] select:disabled,
+  [data-theme="gta6"] tr.ignored-row td,
+  [data-theme="gta6"] tr.ignored-row td input[type="text"] { background: #35273d; color: var(--muted); }
+  [data-theme="gta6"] .controls,
+  [data-theme="gta6"] .table-scroll,
+  [data-theme="gta6"] .series-tabs { scrollbar-color: #875174 transparent; }
+  @media screen and (min-width: 1051px) and (max-height: 800px) {
+    [data-theme="gta6"] .axis-panel-shell { --gta-page-inset: clamp(12px, 2vw, 28px); --gta-bottom-inset: 8px; }
+    [data-theme="gta6"] .axis-panel-shell[hidden] { width: 250px; }
+  }
+  @media (max-width: 1100px) {
+    [data-theme="gta6"] .axis-panel-shell[hidden] { width: 230px; }
+  }
+  @media (max-width: 1050px) {
+    [data-theme="gta6"] .axis-panel-shell { --gta-page-inset: 10px; --gta-bottom-inset: 10px; --gta-art-height: 230px; margin-right: 14px; }
+    [data-theme="gta6"] .gta6-couple { width: min(300px, calc(100% + 14px)); }
+    [data-theme="gta6"] .controls { flex: auto; }
+    [data-theme="gta6"] .gta6-logo { width: 96px; height: 64px; }
+    [data-theme="gta6"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
+    [data-theme="gta6"] .tagline { font-size: 11px; }
+  }
 </style>
 </head>
 
@@ -1954,7 +2079,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
   </svg>
-  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.png" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
   <label class="theme-control" for="themeSelect">
     <select id="themeSelect" aria-label="Teema">
       <option value="light">Vaalea</option>
@@ -1969,12 +2094,14 @@
       <option value="barbie">Barbie</option>
       <option value="middle-earth">Middle-Earth</option>
       <option value="plotmaxxing">Plotmaxxing</option>
+      <option value="gta6">GTA VI</option>
     </select>
   </label>
 </div>
 
   <div class="layout" id="appLayout">
     <div class="axis-panel-shell" id="axisControls">
+    <img class="gta6-couple" src="assets/gta6%20couple.png" alt="" aria-hidden="true">
     <section class="panel controls">
       <fieldset class="axis-group">
         <legend>Vaaka-akseli (x)</legend>
@@ -3062,6 +3189,10 @@ function refreshAfterEdit() {
 }
 
 const CHART_PALETTES = {
+  gta6: { background: "#21172e", minor: "#32223f", grid: "#67415e", numbers: "#e5c4d6", axes: "#ffd0ae",
+    fit: "#ff91ae", text: "#fff1e5", overlay: "rgba(33, 23, 46, 0.96)", trace: "#73ded0",
+    series: { "#2563eb": "#73ded0", "#ff0000": "#ff91ae", "#059669": "#abd991",
+      "#9333ea": "#c6a0fa", "#dc2626": "#ffbd86", "#0891b2": "#8acaff" } },
   plotmaxxing: { background: "#101417", minor: "#272f35", grid: "#657078", numbers: "#e5eaed", axes: "#f4f6f8",
     fit: "#00aeff", text: "#f4f6f8", overlay: "rgba(16, 20, 23, 0.94)", trace: "#ffffff", markerShape: "bicep",
     series: { "#2563eb": "#00aeff", "#ff0000": "#ff6262", "#059669": "#64dbb2",
@@ -3340,6 +3471,7 @@ function applyTheme(theme) {
     : theme === "kpop" ? "No Bias. Just Plot. ♡"
     : theme === "matrix" ? "Follow the white rabbit."
     : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
+    : theme === "gta6" ? "Grand Theft Data."
     : ["msdos", "msdos-amber"].includes(theme) ? "C:\\> PLOT.EXE "
     : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
     : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
@@ -3382,10 +3514,10 @@ function draw() {
 
   const seriesResults = appState.series.map(prepareSeries);
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
-  // Let the Plotmaxxing panel illustration show through the on-screen chart.
+  // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
-  const palette = activeTheme === "plotmaxxing"
-    ? { ...CHART_PALETTES.plotmaxxing, background: null }
+  const palette = ["plotmaxxing", "gta6"].includes(activeTheme)
+    ? { ...CHART_PALETTES[activeTheme], background: null }
     : CHART_PALETTES[activeTheme];
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
     seriesResults, appState.activeSeriesId, appState.trace, palette);
