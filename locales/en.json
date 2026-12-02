@@ -221,7 +221,8 @@
     "theme.gta6": "GTA VI",
     "brand.logo": "FuzzPlot logo",
     "theme.msdosEdition": "MS-DOS Edition",
-    "about.link": "About"
+    "about.link": "About",
+    "clear.confirm": "Clear the data in series “{name}”? This cannot be undone."
   },
   "themes": {
     "plotmaxxing": {

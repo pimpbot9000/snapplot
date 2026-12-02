@@ -221,7 +221,8 @@
     "theme.gta6": "GTA VI",
     "brand.logo": "FuzzPlot-logo",
     "theme.msdosEdition": "MS-DOS-versio",
-    "about.link": "Tietoja"
+    "about.link": "Tietoja",
+    "clear.confirm": "Tyhjennetäänkö datasarjan ”{name}” tiedot? Tyhjennystä ei voi perua."
   },
   "themes": {
     "plotmaxxing": {

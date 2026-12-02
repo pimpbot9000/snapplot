@@ -7,6 +7,31 @@ const { createHash } = require('node:crypto');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 
+
+test('clearing data confirms in the selected language and cancellation preserves all work', () => {
+  const a = boot();
+  a.input(0, 'x', '1,');
+  a.run('globalThis.prompts = []; window.confirm = text => { prompts.push(text); return false; }');
+  const before = a.run('JSON.stringify(appState)');
+  const row = a.cell(0, 'x');
+  a.elements.clearBtn.emit('click');
+  assert.equal(a.run('JSON.stringify(appState)'), before);
+  assert.equal(a.cell(0, 'x'), row);
+  assert.match(a.run('prompts[0]'), /Tyhjennetäänkö.*Datasarja 1/);
+  a.run('I18n.setLanguage("en")');
+  a.elements.clearBtn.emit('click');
+  assert.match(a.run('prompts[1]'), /Clear the data/);
+  a.elements.addSeriesBtn.emit('click');
+  a.run('window.confirm = () => { throw new Error("Empty active series should not prompt"); }');
+  a.elements.clearBtn.emit('click');
+  a.input(0, 'y', 'unfinished');
+  a.run('window.confirm = () => true');
+  a.elements.clearBtn.emit('click');
+  assert.equal(a.run('activeSeries().rows.length'), 5);
+  assert.equal(a.run('seriesHasData(activeSeries())'), false);
+  assert.equal(a.run('appState.series[0].rows[0].xText'), '1,');
+});
+
 test('About links preserve normal navigation for modified clicks and unsupported dialogs', async () => {
   const a = boot();
   await a.run('startupReady');
@@ -1323,6 +1348,7 @@ test('raw row text survives rerender; deletion, ignore, clear and arrow navigati
   assert.equal(a.run('activeSeries().rows[1].ignored'), true);
   a.elements.dataBody.children[1].querySelector('.delete').emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 5);
+  a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 5);
   assert.equal(a.run('hasEnteredData()'), false);
@@ -1470,6 +1496,7 @@ test('both series draw with distinct colors; trace, clear and table copy use the
   assert(a.commands.some(c => c[0] === 'fillText' && c[1].startsWith('Datasarja 2: y =')));
   assert.equal(a.run('currentTraceGeometry.fitFn(2)'), 6);
   assert((await a.payload()).text.endsWith('1\t3'));
+  a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
   assert.equal(a.run('activeSeries().rows.every(row => row.xText === "")'), true);
   assert.equal(a.run('hasEnteredData()'), true);
