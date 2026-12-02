@@ -4055,10 +4055,8 @@ document.getElementById("addRow").addEventListener("click", () => {
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {
-  const series = activeSeries();
-  if (seriesHasData(series) && !window.confirm(t("clear.confirm", { name: seriesName(series) }))) return;
-  series.rows = Array.from({ length: 5 }, () => createDataRow());
-  renderDataTable(series);
+  activeSeries().rows = Array.from({ length: 5 }, () => createDataRow());
+  renderDataTable(activeSeries());
   syncMinorGridControls();
   refreshAfterEdit();
 });
