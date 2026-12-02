@@ -148,8 +148,18 @@
   }
 
 
-  .theme-control { margin: 0 0 0 auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .header-controls { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+  .theme-control { margin: 0; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .theme-control select { width: 132px; }
+  .language-control { display: flex; align-items: center; gap: 2px; }
+  .brand { flex-wrap: wrap; }
+  .axis-group legend, label, .share-options button { overflow-wrap: anywhere; }
+  .option-row input[type="checkbox"] { flex-shrink: 0; }
+  .brand > .theme-control, .brand > .language-control { margin-bottom: 0; }
+  @media (max-width: 420px) {
+    .theme-control { margin-left: 0; }
+    .theme-control select { width: 122px; }
+  }
   .kpop-wordmark { display: none; }
 
   .brand-text {
@@ -282,7 +292,7 @@
   .symbol-dialog .symbol-picker button { min-height: 40px; font-size: 20px; }
   .share-options { display: grid; gap: 10px; }
   .share-options button { padding: 12px; text-align: left; }
-  .share-options span { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
+  .share-options .share-description { display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
 
   label {
     display: block;
@@ -1551,7 +1561,7 @@
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) textarea { font-size: 16px; }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1 { font-weight: 400; letter-spacing: 0; }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1::after {
-    content: " MS-DOS Edition";
+    content: var(--dos-edition-label, " MS-DOS Edition");
     display: inline-block;
     margin-left: 12px;
     padding: 3px 6px;
@@ -1889,7 +1899,7 @@
   .data-header-row > strong { flex: 0 0 auto; }
   .data-header-row .buttons {
     flex: 0 1 auto;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
     gap: 4px;
@@ -2054,6 +2064,73 @@
     [data-theme="gta6"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
     [data-theme="gta6"] .tagline { font-size: 11px; }
   }
+  .brand .header-controls .language-control button {
+    min-height: 24px;
+    padding: 2px 5px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font: 500 11px/1.2 system-ui, sans-serif;
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .brand .header-controls .language-control button[aria-pressed="true"] {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .brand .header-controls .language-control button:hover { color: var(--accent); }
+  .header-links { display: flex; align-items: center; gap: 6px; }
+  .brand .header-controls #aboutLink {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    min-height: 24px;
+    padding: 2px 0 2px 8px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font: 500 11px/1.2 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .brand .header-controls #aboutLink:hover { color: var(--accent); text-decoration: underline; }
+  .about-dialog {
+    width: min(680px, calc(100vw - 28px));
+    max-height: calc(100dvh - 40px);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 24px 80px #0006;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .about-frame { display: block; width: 100%; height: min(72dvh, 760px); border: 0; background: var(--panel); }
+  .about-dialog::backdrop { background: #080b16b3; }
+  .about-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .about-header h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+  .about-header #aboutClose { flex: 0 0 auto; min-width: 36px; min-height: 36px; font-size: 24px; padding: 0; }
+  @media (max-width: 480px) {
+    .about-header { padding: 14px 18px; }
+  }
 </style>
 </head>
 
@@ -2063,40 +2140,46 @@
     <pre id="c64History" aria-live="polite"></pre>
     <form id="c64Form" class="c64-prompt" autocomplete="off">
       <span id="c64Draft" aria-hidden="true"></span>
-      <input id="c64Command" aria-label="BASIC-komento" type="text" maxlength="39" spellcheck="false" autocapitalize="characters" autocomplete="off">
+      <input id="c64Command" aria-label="BASIC-komento" type="text" maxlength="39" spellcheck="false" autocapitalize="characters" autocomplete="off" data-i18n-aria-label="c64.command">
     </form>
   </div>
 </section>
 <div class="wrap" id="appShell">
   <div class="brand">
   <img class="barbie-logo" src="assets/Barbie%20logo.png" alt="Barbie">
-  <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo">
-    <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
-    <path d="M11 36V12M11 36H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M14 32L38 12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
-    <circle cx="15" cy="27" r="2.4" fill="currentColor"/>
-    <circle cx="23" cy="28" r="2.4" fill="currentColor"/>
-    <circle cx="26" cy="18" r="2.4" fill="currentColor"/>
-    <circle cx="38" cy="15" r="2.4" fill="currentColor"/>
+  <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo" data-i18n-aria-label="brand.logo">
+    <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/></rect>
+    <path d="M11 36V12M11 36H38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></path>
+    <path d="M14 32L38 12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></path>
+    <circle cx="15" cy="27" r="2.4" fill="currentColor"/></circle>
+    <circle cx="23" cy="28" r="2.4" fill="currentColor"/></circle>
+    <circle cx="26" cy="18" r="2.4" fill="currentColor"/></circle>
+    <circle cx="38" cy="15" r="2.4" fill="currentColor"/></circle>
   </svg>
   <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.png" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="header-controls">
+  <div class="header-links">
+    <div class="language-control" id="languageSelect" role="group" aria-label="Language" data-i18n-aria-label="language"></div>
+    <a href="about.html" id="aboutLink" aria-haspopup="dialog" aria-controls="aboutDialog" data-i18n="about.link">About</a>
+  </div>
   <label class="theme-control" for="themeSelect">
-    <select id="themeSelect" aria-label="Teema">
-      <option value="light">Vaalea</option>
-      <option value="dark">Tumma</option>
-      <option value="geoplot99">World Wide Web</option>
-      <option value="msdos">MS-DOS</option>
-      <option value="msdos-amber">MS-DOS Amber</option>
-      <option value="c64">Commodore 64</option>
-      <option value="matrix">Matrix</option>
-      <option value="cyberpunk">Cyberpunk</option>
-      <option value="kpop">K-pop ♡</option>
-      <option value="barbie">Barbie</option>
-      <option value="middle-earth">Middle-Earth</option>
-      <option value="plotmaxxing">Plotmaxxing</option>
-      <option value="gta6">GTA VI</option>
+    <select id="themeSelect" aria-label="Teema" data-i18n-aria-label="theme">
+      <option value="light" data-i18n="theme.light">Vaalea</option>
+      <option value="dark" data-i18n="theme.dark">Tumma</option>
+      <option value="geoplot99" data-i18n="theme.geoplot99">World Wide Web</option>
+      <option value="msdos" data-i18n="theme.msdos">MS-DOS</option>
+      <option value="msdos-amber" data-i18n="theme.msdos-amber">MS-DOS Amber</option>
+      <option value="c64" data-i18n="theme.c64">Commodore 64</option>
+      <option value="matrix" data-i18n="theme.matrix">Matrix</option>
+      <option value="cyberpunk" data-i18n="theme.cyberpunk">Cyberpunk</option>
+      <option value="kpop" data-i18n="theme.kpop">K-pop ♡</option>
+      <option value="barbie" data-i18n="theme.barbie">Barbie</option>
+      <option value="middle-earth" data-i18n="theme.middle-earth">Middle-Earth</option>
+      <option value="plotmaxxing" data-i18n="theme.plotmaxxing">Plotmaxxing</option>
+      <option value="gta6" data-i18n="theme.gta6">GTA VI</option>
     </select>
   </label>
+  </div>
 </div>
 
   <div class="layout" id="appLayout">
@@ -2104,76 +2187,76 @@
     <img class="gta6-couple" src="assets/gta6%20couple.png" alt="" aria-hidden="true">
     <section class="panel controls">
       <fieldset class="axis-group">
-        <legend>Vaaka-akseli (x)</legend>
+        <legend><span data-i18n="axis.horizontal">Vaaka-akseli (x)</span></legend>
         <div class="field">
           <div class="title-label-row">
-            <label for="xTitle">Otsikko</label>
-            <button type="button" id="xTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki vaaka-akselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="xTitleSymbols">Ω</button>
+            <label for="xTitle"><span data-i18n="axis.title">Otsikko</span></label>
+            <button type="button" id="xTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki vaaka-akselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="xTitleSymbols" data-i18n-title="symbols.insert" data-i18n-aria-label="symbols.xInsert">Ω</button>
           </div>
           <input id="xTitle" type="text" value="aika (s)">
           <dialog id="xTitleSymbolsDialog" class="symbol-dialog" aria-labelledby="xTitleSymbolsHeading">
             <div class="symbol-dialog-header">
-              <h2 id="xTitleSymbolsHeading">Lisää erikoismerkki</h2>
-              <button type="button" class="secondary" id="xTitleSymbolsClose" aria-label="Sulje">×</button>
+              <h2 id="xTitleSymbolsHeading"><span data-i18n="symbols.insert">Lisää erikoismerkki</span></h2>
+              <button type="button" class="secondary" id="xTitleSymbolsClose" aria-label="Sulje" data-i18n-aria-label="close">×</button>
             </div>
-            <div id="xTitleSymbols" class="symbol-picker" role="group" aria-label="Vaaka-akselin erikoismerkit" hidden></div>
+            <div id="xTitleSymbols" class="symbol-picker" role="group" aria-label="Vaaka-akselin erikoismerkit" hidden data-i18n-aria-label="symbols.x"></div>
           </dialog>
         </div>
         <div class="axis-values">
         <div class="field">
-          <label for="xMax">Maksimi</label>
-          <input id="xMax" type="number" step="any" value="10">
+          <label for="xMax"><span data-i18n="axis.maximum">Maksimi</span></label>
+          <input id="xMax" type="text" inputmode="decimal" step="any" value="10">
         </div>
         <div class="field" id="xMinField" hidden>
-          <label for="xMin">Minimi</label>
-          <input id="xMin" type="number" step="any" value="0">
+          <label for="xMin"><span data-i18n="axis.minimum">Minimi</span></label>
+          <input id="xMin" type="text" inputmode="decimal" step="any" value="0">
         </div>
         <div class="axis-step-row">
           <div class="field">
-            <label for="xStep">Askel</label>
-            <input id="xStep" type="number" min="0" step="any" value="1">
+            <label for="xStep"><span data-i18n="axis.step">Askel</span></label>
+            <input id="xStep" type="text" inputmode="decimal" min="0" step="any" value="1">
           </div>
           <div class="field">
-            <label for="xMinorDivisions">Apuruudut</label>
-            <input id="xMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
+            <label for="xMinorDivisions"><span data-i18n="axis.minor">Apuruudut</span></label>
+            <input id="xMinorDivisions" type="text" inputmode="decimal" min="1" max="10" step="1" value="2" disabled>
           </div>
         </div>
         </div>
       </fieldset>
 
       <fieldset class="axis-group">
-        <legend>Pystyakseli (y)</legend>
+        <legend><span data-i18n="axis.vertical">Pystyakseli (y)</span></legend>
         <div class="field">
           <div class="title-label-row">
-            <label for="yTitle">Otsikko</label>
-            <button type="button" id="yTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki pystyakselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="yTitleSymbols">Ω</button>
+            <label for="yTitle"><span data-i18n="axis.title">Otsikko</span></label>
+            <button type="button" id="yTitleSymbolsBtn" class="symbol-toggle" aria-label="Lisää erikoismerkki pystyakselin otsikkoon" title="Lisää erikoismerkki" aria-expanded="false" aria-controls="yTitleSymbols" data-i18n-title="symbols.insert" data-i18n-aria-label="symbols.yInsert">Ω</button>
           </div>
           <input id="yTitle" type="text" value="matka (m)">
           <dialog id="yTitleSymbolsDialog" class="symbol-dialog" aria-labelledby="yTitleSymbolsHeading">
             <div class="symbol-dialog-header">
-              <h2 id="yTitleSymbolsHeading">Lisää erikoismerkki</h2>
-              <button type="button" class="secondary" id="yTitleSymbolsClose" aria-label="Sulje">×</button>
+              <h2 id="yTitleSymbolsHeading"><span data-i18n="symbols.insert">Lisää erikoismerkki</span></h2>
+              <button type="button" class="secondary" id="yTitleSymbolsClose" aria-label="Sulje" data-i18n-aria-label="close">×</button>
             </div>
-            <div id="yTitleSymbols" class="symbol-picker" role="group" aria-label="Pystyakselin erikoismerkit" hidden></div>
+            <div id="yTitleSymbols" class="symbol-picker" role="group" aria-label="Pystyakselin erikoismerkit" hidden data-i18n-aria-label="symbols.y"></div>
           </dialog>
         </div>        
         <div class="axis-values">
         <div class="field">
-          <label for="yMax">Maksimi</label>
-          <input id="yMax" type="number" step="any" value="20">
+          <label for="yMax"><span data-i18n="axis.maximum">Maksimi</span></label>
+          <input id="yMax" type="text" inputmode="decimal" step="any" value="20">
         </div>
         <div class="field" id="yMinField" hidden>
-          <label for="yMin">Minimi</label>
-          <input id="yMin" type="number" step="any" value="0">
+          <label for="yMin"><span data-i18n="axis.minimum">Minimi</span></label>
+          <input id="yMin" type="text" inputmode="decimal" step="any" value="0">
         </div>
         <div class="axis-step-row">
           <div class="field">
-            <label for="yStep">Askel</label>
-            <input id="yStep" type="number" min="0" step="any" value="2">
+            <label for="yStep"><span data-i18n="axis.step">Askel</span></label>
+            <input id="yStep" type="text" inputmode="decimal" min="0" step="any" value="2">
           </div>
           <div class="field">
-            <label for="yMinorDivisions">Apuruudut</label>
-            <input id="yMinorDivisions" type="number" min="1" max="10" step="1" value="2" disabled>
+            <label for="yMinorDivisions"><span data-i18n="axis.minor">Apuruudut</span></label>
+            <input id="yMinorDivisions" type="text" inputmode="decimal" min="1" max="10" step="1" value="2" disabled>
           </div>
         </div>
         </div>
@@ -2182,31 +2265,31 @@
       <div id="gridStatus" class="grid-warning" role="status"></div>
 
       <div class="option-row">
-        <label><input type="checkbox" id="showGrid" checked> Ruudukko</label>
-        <label><input type="checkbox" id="showMinorGrid"> Apuruudut</label>
-        <label><input type="checkbox" id="showAdvancedSettings" aria-controls="xMinField yMinField axisPositionControls"> Lisäasetukset</label>
+        <label><input type="checkbox" id="showGrid" checked> <span data-i18n="axis.grid">Ruudukko</span></label>
+        <label><input type="checkbox" id="showMinorGrid"> <span data-i18n="axis.minor">Apuruudut</span></label>
+        <label><input type="checkbox" id="showAdvancedSettings" aria-controls="xMinField yMinField axisPositionControls"> <span data-i18n="axis.advanced">Lisäasetukset</span></label>
       </div>
 
       <div id="axisPositionControls" hidden>
         <div class="option-row">
-          <label><input type="checkbox" id="axisTitlesNearAxes"> Akselien nimet akselien vieressä</label>
+          <label><input type="checkbox" id="axisTitlesNearAxes"> <span data-i18n="axis.near">Akselien nimet akselien vieressä</span></label>
         </div>
         <div class="field">
-          <label for="xAxisPosition">Vaaka-akselin sijainti</label>
+          <label for="xAxisPosition"><span data-i18n="axis.xPosition">Vaaka-akselin sijainti</span></label>
           <select id="xAxisPosition">
-            <option value="edge">Alareunassa</option>
-            <option value="zero">Kohdassa y = 0</option>
+            <option value="edge" data-i18n="axis.bottom">Alareunassa</option>
+            <option value="zero" data-i18n="axis.yZero">Kohdassa y = 0</option>
           </select>
         </div>
         <div class="field">
-          <label for="yAxisPosition">Pystyakselin sijainti</label>
+          <label for="yAxisPosition"><span data-i18n="axis.yPosition">Pystyakselin sijainti</span></label>
           <select id="yAxisPosition">
-            <option value="edge">Vasemmassa reunassa</option>
-            <option value="zero">Kohdassa x = 0</option>
+            <option value="edge" data-i18n="axis.left">Vasemmassa reunassa</option>
+            <option value="zero" data-i18n="axis.xZero">Kohdassa x = 0</option>
           </select>
         </div>
         <div class="field">
-          <label for="axisFontSize">Tekstin koko: <span id="axisFontSizeValue">100</span> %</label>
+          <label for="axisFontSize"><span data-i18n="axis.fontSize">Tekstin koko:</span> <span id="axisFontSizeValue">100</span> %</label>
           <input id="axisFontSize" type="range" min="70" max="160" step="5" value="100">
         </div>
         <!--<p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>-->
@@ -2215,10 +2298,10 @@
     </section>
 
     <button type="button" class="secondary axis-collapse-handle" id="collapseAxisControls"
-            title="Piilota akseliasetukset" aria-label="Piilota akseliasetukset" aria-controls="axisControls">
+            title="Piilota akseliasetukset" aria-label="Piilota akseliasetukset" aria-controls="axisControls" data-i18n-title="axis.hide" data-i18n-aria-label="axis.hide">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="16" rx="2"/>
-        <path d="M9 4v16"/>
+        <rect x="3" y="4" width="18" height="16" rx="2"/></rect>
+        <path d="M9 4v16"/></path>
       </svg>
     </button>
     </div>
@@ -2228,11 +2311,11 @@
         <div class="chart-toolbar-left">
           <button type="button" class="secondary axis-toggle-button" id="toggleAxisControls"
                   title="Näytä akseliasetukset" aria-label="Näytä akseliasetukset"
-                  aria-controls="axisControls" aria-expanded="true" hidden>
+                  aria-controls="axisControls" aria-expanded="true" hidden data-i18n-title="axis.show" data-i18n-aria-label="axis.show">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2"/>
-              <path d="M9 4v16"/>
-              <path class="axis-toggle-arrow" d="M16.5 9l-3 3 3 3"/>
+              <rect x="3" y="4" width="18" height="16" rx="2"/></rect>
+              <path d="M9 4v16"/></path>
+              <path class="axis-toggle-arrow" d="M16.5 9l-3 3 3 3"/></path>
             </svg>
           </button>
           <button
@@ -2242,11 +2325,11 @@
             title="Trace: klikkaa sovituskäyrää"
             aria-label="Trace"
             aria-pressed="false"
-          >
+           data-i18n-aria-label="trace">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></circle>
               <path d="M12 2v5M12 17v5M2 12h5M17 12h5"
-                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></path>
             </svg>
           </button>
         </div>
@@ -2258,17 +2341,17 @@
           <div class="chart-copy-actions" id="chartCopyActions">
           <button class="secondary copy-button" id="copyChartBtn">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="8" y="8" width="12" height="12" rx="2"/>
-              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+              <rect x="8" y="8" width="12" height="12" rx="2"/></rect>
+              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></path>
             </svg>
-            Kopioi kuvaaja
+            <span data-i18n="copy.chart">Kopioi kuvaaja</span>
           </button>
-          <button type="button" class="secondary copy-button" id="chartCopyOptionsBtn" aria-label="Kuvan kopiointivaihtoehdot" aria-expanded="false" aria-controls="chartCopyMenu" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+          <button type="button" class="secondary copy-button" id="chartCopyOptionsBtn" aria-label="Kuvan kopiointivaihtoehdot" aria-expanded="false" aria-controls="chartCopyMenu" hidden data-i18n-aria-label="copy.options">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></path></svg>
           </button>
-          <div class="chart-copy-menu" id="chartCopyMenu" role="group" aria-label="Kuvan kopiointivaihtoehdot" hidden>
-            <button type="button" class="secondary" id="copyChartThemedBtn">Kopioi nykyisellä teemalla</button>
-            <button type="button" class="secondary" id="copyChartLightBtn">Kopioi vaaleana</button>
+          <div class="chart-copy-menu" id="chartCopyMenu" role="group" aria-label="Kuvan kopiointivaihtoehdot" hidden data-i18n-aria-label="copy.options">
+            <button type="button" class="secondary" id="copyChartThemedBtn"><span data-i18n="copy.themed">Kopioi nykyisellä teemalla</span></button>
+            <button type="button" class="secondary" id="copyChartLightBtn"><span data-i18n="copy.light">Kopioi vaaleana</span></button>
           </div>
           </div>
         </div>
@@ -2278,12 +2361,12 @@
       </div>
       <div class="chart-footer">
           <div id="shareStatus" class="copy-status" role="status"></div>
-          <button type="button" class="secondary share-button" id="shareChartBtn" title="Jaa kuvaaja" aria-label="Jaa kuvaaja" aria-haspopup="dialog" aria-controls="shareOptionsDialog">
+          <button type="button" class="secondary share-button" id="shareChartBtn" title="Jaa kuvaaja" aria-label="Jaa kuvaaja" aria-haspopup="dialog" aria-controls="shareOptionsDialog" data-i18n-title="share" data-i18n-aria-label="share">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
+              <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></path>
+              <circle cx="6" cy="12" r="3"/></circle>
+              <circle cx="18" cy="5" r="3"/></circle>
+              <circle cx="18" cy="19" r="3"/></circle>
             </svg>
           </button>
       </div>
@@ -2292,28 +2375,28 @@
     <section class="panel data-panel">
       <div class="data-header">
         <div class="data-header-row">
-          <strong>Data</strong>
+          <strong><span data-i18n="data">Data</span></strong>
           <div class="buttons">
-            <button class="secondary" id="clearBtn" title="Tyhjennä taulukko">Tyhjennä</button>
+            <button class="secondary" id="clearBtn" title="Tyhjennä taulukko"><span data-i18n="clear">Tyhjennä</span></button>
             <div class="copy-action">
               <button class="secondary copy-button" id="copyTableBtn" title="Kopioi valitun datasarjan taulukko">
                 <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="8" y="8" width="12" height="12" rx="2"/>
-                  <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                  <rect x="8" y="8" width="12" height="12" rx="2"/></rect>
+                  <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></path>
                 </svg>
-                Kopioi
+                <span data-i18n="copy">Kopioi</span>
               </button>
             </div>
           </div>
         </div>
-        <div id="seriesTabs" class="series-tabs" role="group" aria-label="Muokattava datasarja" hidden></div>
+        <div id="seriesTabs" class="series-tabs" role="group" aria-label="Muokattava datasarja" hidden data-i18n-aria-label="series.edit"></div>
         <div id="seriesProperties" class="series-properties" hidden>
           <div>
-            <label for="seriesName">Sarjan nimi</label>
+            <label for="seriesName"><span data-i18n="series.name">Sarjan nimi</span></label>
             <input id="seriesName" type="text" maxlength="40" value="Datasarja 1">
           </div>
           <div>
-            <label for="seriesColor">Väri</label>
+            <label for="seriesColor"><span data-i18n="series.color">Väri</span></label>
             <input id="seriesColor" type="color" value="#2563eb">
           </div>
         </div>
@@ -2326,7 +2409,7 @@
             <tr>
               <th id="tableXHeader">x</th>
               <th id="tableYHeader">y</th>
-              <th class="ignore-col">Ohita</th>
+              <th class="ignore-col"><span data-i18n="row.ignore">Ohita</span></th>
               <th class="row-actions"></th>
             </tr>
           </thead>
@@ -2334,49 +2417,49 @@
           <tfoot>
             <tr>
               <td colspan="4" class="add-row-cell">
-                <button class="secondary" id="addRow">+ Lisää rivi</button>
+                <button class="secondary" id="addRow"><span data-i18n="row.add">+ Lisää rivi</span></button>
               </td>
             </tr>
           </tfoot>
         </table>
         <div class="series-fit-controls">
       <div class="field">
-        <label for="fitType">Sovitus<span id="seriesFitContext" hidden> · <span id="activeSeriesLabel">Datasarja 1</span></span></label>
+        <label for="fitType"><span data-i18n="fit">Sovitus</span><span id="seriesFitContext" hidden> · <span id="activeSeriesLabel">Datasarja 1</span></span></label>
         <select id="fitType">
-          <option value="none">Ei sovitusta</option>
-          <option value="linear">Lineaarinen: y = kx + b</option>
-          <option value="proportional">Suoraan verrannollisuus: y = kx</option>
-          <option value="quadratic">Kvadraattinen: y = ax²</option>
-          <option value="quadraticGeneral">2. asteen polynomi: y = ax² + bx + c</option>
-          <option value="cubic">3. asteen polynomi: y = ax³ + bx² + cx + d</option>
-          <option value="exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
-          <option value="exponentialQ">Eksponentiaalinen: y = aq^x</option>
-          <option value="sqrt">Neliöjuuri: y = k√x</option>
-          <option value="inverse">Kääntäen verrannollisuus: y = k/x</option>       
+          <option value="none" data-i18n="fit.none">Ei sovitusta</option>
+          <option value="linear" data-i18n="fit.linear">Lineaarinen: y = kx + b</option>
+          <option value="proportional" data-i18n="fit.proportional">Suoraan verrannollisuus: y = kx</option>
+          <option value="quadratic" data-i18n="fit.quadratic">Kvadraattinen: y = ax²</option>
+          <option value="quadraticGeneral" data-i18n="fit.quadraticGeneral">2. asteen polynomi: y = ax² + bx + c</option>
+          <option value="cubic" data-i18n="fit.cubic">3. asteen polynomi: y = ax³ + bx² + cx + d</option>
+          <option value="exponentialE" data-i18n="fit.exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
+          <option value="exponentialQ" data-i18n="fit.exponentialQ">Eksponentiaalinen: y = aq^x</option>
+          <option value="sqrt" data-i18n="fit.sqrt">Neliöjuuri: y = k√x</option>
+          <option value="inverse" data-i18n="fit.inverse">Kääntäen verrannollisuus: y = k/x</option>       
         </select>
       </div>
 
       <div class="field" id="originConstraintField" style="display:none;">
         <label style="display:flex;align-items:center;gap:7px;font-weight:600;">
           <input type="checkbox" id="throughOrigin">
-          Käyrä kulkee origon kautta
+          <span data-i18n="fit.origin">Käyrä kulkee origon kautta</span>
         </label>
       </div>
 
       <div class="field" id="exponentialConstraintField" style="display:none;">
-        <label><input type="checkbox" id="fixInitialValue"> Kiinnitä alkuarvo (x = 0)</label>
-        <label for="initialValue">Alkuarvo</label>
+        <label><input type="checkbox" id="fixInitialValue"> <span data-i18n="fit.fixInitial">Kiinnitä alkuarvo (x = 0)</span></label>
+        <label for="initialValue"><span data-i18n="fit.initial">Alkuarvo</span></label>
         <input id="initialValue" type="text" inputmode="decimal" value="1" disabled>
       </div>
-      <div id="fitHeading" role="heading" aria-level="2" hidden>Sovitettu käyrä</div>
+      <div id="fitHeading" role="heading" aria-level="2" hidden><span data-i18n="fit.fitted">Sovitettu käyrä</span></div>
       <div id="fitEquation"></div>
       <div class="option-row" id="showFitEquationField" style="display:none;">
-        <label><input type="checkbox" id="showFitEquation"> Näytä yhtälö kuvaajassa</label>
+        <label><input type="checkbox" id="showFitEquation"> <span data-i18n="fit.showEquation">Näytä yhtälö kuvaajassa</span></label>
       </div>
         </div>
         <hr class="series-divider">
-        <button class="add-series-extra" id="addSeriesBtn">+ Lisää datasarja</button>
-        <button class="add-series-extra" id="removeSeriesBtn" hidden>− Poista datasarja</button>
+        <button class="add-series-extra" id="addSeriesBtn"><span data-i18n="series.add">+ Lisää datasarja</span></button>
+        <button class="add-series-extra" id="removeSeriesBtn" hidden><span data-i18n="series.remove">− Poista datasarja</span></button>
       </div>
     </section>
   </div>
@@ -2384,39 +2467,53 @@
 
 <dialog id="shareOptionsDialog" class="symbol-dialog" aria-labelledby="shareOptionsHeading">
   <div class="symbol-dialog-header">
-    <h2 id="shareOptionsHeading">Kopioi jakolinkki</h2>
-    <button type="button" class="secondary" id="shareOptionsClose" aria-label="Sulje">×</button>
+    <h2 id="shareOptionsHeading"><span data-i18n="share.copy">Kopioi jakolinkki</span></h2>
+    <button type="button" class="secondary" id="shareOptionsClose" aria-label="Sulje" data-i18n-aria-label="close">×</button>
   </div>
   <div class="share-options">
-    <button type="button" class="secondary" id="shareFullBtn">Koko kuvaaja
-      <span>Akseliasetukset, data ja sovitukset.</span>
+    <button type="button" class="secondary" id="shareFullBtn"><span data-i18n="share.full">Koko kuvaaja</span>
+      <span class="share-description" data-i18n="share.fullHint">Akseliasetukset, data ja sovitukset.</span>
     </button>
-    <button type="button" class="secondary" id="shareAxesBtn">Vain koordinaatisto
-      <span>Lyhyt linkki ilman dataa. Akselien työkalupaneeli on aluksi piilotettu.</span>
+    <button type="button" class="secondary" id="shareAxesBtn"><span data-i18n="share.axes">Vain koordinaatisto</span>
+      <span class="share-description" data-i18n="share.axesHint">Lyhyt linkki ilman dataa. Akselien työkalupaneeli on aluksi piilotettu.</span>
     </button>
   </div>
 </dialog>
 
 <dialog id="shareLinkDialog" class="symbol-dialog" aria-labelledby="shareLinkHeading">
   <div class="symbol-dialog-header">
-    <h2 id="shareLinkHeading">Kopioi jakolinkki</h2>
-    <button type="button" class="secondary" id="shareLinkClose" aria-label="Sulje">×</button>
+    <h2 id="shareLinkHeading"><span data-i18n="share.copy">Kopioi jakolinkki</span></h2>
+    <button type="button" class="secondary" id="shareLinkClose" aria-label="Sulje" data-i18n-aria-label="close">×</button>
   </div>
-  <p>Kopioi alla oleva linkki.</p>
-  <textarea id="shareLinkText" readonly rows="5" aria-label="Jakolinkki" style="width:100%;box-sizing:border-box;"></textarea>
+  <p><span data-i18n="share.manual">Kopioi alla oleva linkki.</span></p>
+  <textarea id="shareLinkText" readonly rows="5" aria-label="Jakolinkki" style="width:100%;box-sizing:border-box;" data-i18n-aria-label="share.link"></textarea>
 </dialog>
+<dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutHeading">
+  <div class="about-header">
+    <h2 id="aboutHeading" lang="en">About FuzzPlot</h2>
+    <button type="button" id="aboutClose" class="secondary" aria-label="Close" data-i18n-aria-label="close" autofocus>×</button>
+  </div>
+  <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
+</dialog>
+<script src="locales/catalog.js"></script>
+<script src="i18n.js"></script>
 <script>
+const t = (key, params) => I18n.t(key, params);
+
 const body = document.getElementById("dataBody");
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 const AXIS_POLICY = Object.freeze({ maxIntervals: 20, targetIntervals: 10, inputDelay: 300, maxMinorDivisions: 10, maxMinorIntervals: 1000 });
 const AXIS_FIELDS = ["xMin", "xMax", "yMin", "yMax", "xStep", "yStep"];
 const DEFAULT_CHART = Object.freeze({
-  xTitle: "aika (s)", yTitle: "matka (m)", xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
+  xTitle: t("defaults.xTitle"), yTitle: t("defaults.yTitle"), xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
   xMinorDivisions: 2, yMinorDivisions: 2,
   axisFontSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false,
   xAxisPosition: "edge", yAxisPosition: "edge", axisTitlesNearAxes: false
 });
+
+document.getElementById("xTitle").value = DEFAULT_CHART.xTitle;
+document.getElementById("yTitle").value = DEFAULT_CHART.yTitle;
 
 // Application model. Raw cell text is retained even while an edit is incomplete.
 let nextRowId = 1;
@@ -2434,51 +2531,52 @@ const axisCommitters = new Map();
 const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
 const axisDrafts = {};
 const slogans = [
-    "Zero Fuss. Just Plot!",
-    "Step 1. Plot. Step 2: ??? Step 3. Profit!",
-    "May the Plot Be with You",
-    "Plot Happens",
-    "Keep Calm and Plot On",
-    "The Plot Thickens",
-    "Veni, Vidi, Ploti",
-    "I have come here to chew bubblegum and Plot data. And I'm all out of bubblegum.",
-    "Plot me up, Scotty.",
-    "To Plot or not to Plot",
-    "I Plot, therefore I am",
-    "Make Plots, not War",
-    "All your Plots are belong to us",
-    "I'll be Plot",
-    "I find your lack of Plots disturbing",
-    "Houston, we have a Plot.",
-    "I say we Plot it from orbit. It's the only way to be sure.",
-    "Is this gonna be a stand-up fight, sir, or another Plot hunt?",
-    "In space, no one can hear you Plot.",
-    "They mostly Plot at night. Mostly.",
-    "If it bleeds, we can Plot it.",
-    "Plot finds a way.",
-    "Plots. The final frontier.",
-    "Go ahead. Make my Plot.",
-    "This is my Plot. There are many like it, but this Plot is mine.",
-    "Remember when I promised to Plot you last? I lied.",
-    "These aren't the Plots you're looking for.",
-    "Say hello to my little Plot!",
-    "We're gonna need a bigger Plot.",
-    "Dillon! You son of a Plot!",
-    "What's the difference? Fantasy, reality, dreams, memories. It's all the same, just Plot.",
-    "Plot first. Ask questions later.",
-    "All those moments will be lost in time, like tears in rain. Time to Plot.",
-    "Harry Plotter - The Boy Who Lived",
-    "We got a full tank of gas, half a pack of cigarettes, it's dark... and we're wearing sunglasses. Plot it.",
-    "Live. Laugh. Plot.",
-    "Not all those who Plot are lost",
-    "Yippee-ki-yay, motherplotter!",
-    "Plot me like one of your French girls."
+    "slogan.random.0",
+    "slogan.random.1",
+    "slogan.random.2",
+    "slogan.random.3",
+    "slogan.random.4",
+    "slogan.random.5",
+    "slogan.random.6",
+    "slogan.random.7",
+    "slogan.random.8",
+    "slogan.random.9",
+    "slogan.random.10",
+    "slogan.random.11",
+    "slogan.random.12",
+    "slogan.random.13",
+    "slogan.random.14",
+    "slogan.random.15",
+    "slogan.random.16",
+    "slogan.random.17",
+    "slogan.random.18",
+    "slogan.random.19",
+    "slogan.random.20",
+    "slogan.random.21",
+    "slogan.random.22",
+    "slogan.random.23",
+    "slogan.random.24",
+    "slogan.random.25",
+    "slogan.random.26",
+    "slogan.random.27",
+    "slogan.random.28",
+    "slogan.random.29",
+    "slogan.random.30",
+    "slogan.random.31",
+    "slogan.random.32",
+    "slogan.random.33",
+    "slogan.random.34",
+    "slogan.random.35",
+    "slogan.random.36",
+    "slogan.random.37",
+    "slogan.random.38"
 ];
 
-const slogan = Math.random() < 0.05
+const sloganKey = Math.random() < 0.05
     ? slogans[1 + Math.floor(Math.random() * (slogans.length - 1))]
     : slogans[0];
 
+const slogan = t(sloganKey);
 document.getElementById("slogan").textContent = slogan;
 
 function activeSeries() {
@@ -2491,20 +2589,20 @@ function createDataRow(x = "", y = "", ignored = false) {
 
 function createSeries(number, id, rowCount = 5) {
   return {
-    id, number, name: `Datasarja ${number}`, color: seriesColors[(number - 1) % seriesColors.length],
+    id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length],
     rows: Array.from({ length: rowCount }, () => createDataRow()),
     fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1", initialValueEdited: false }
   };
 }
 
 function seriesName(series) {
-  return series.name.trim() || "Nimetön sarja";
+  return series.name.trim() || t("series.unnamed");
 }
 
 function addSeries() {
   // Reuse free display numbers, while internal IDs remain unique.
   let number = 1;
-  while (appState.series.some(series => series.number === number || series.name.trim() === `Datasarja ${number}`)) number++;
+  while (appState.series.some(series => series.number === number || series.name.trim() === t("series.default", { number }))) number++;
   const series = createSeries(number, `series-${nextSeriesId++}`);
   appState.series.push(series);
   selectSeries(series.id);
@@ -2516,7 +2614,7 @@ function removeSeries() {
   if (index < 0) return;
   const series = appState.series[index];
   if (seriesHasData(series) && !window.confirm(
-    `Poistetaanko datasarja ”${seriesName(series)}” ja sen tiedot? Poistoa ei voi perua.`
+    t("series.deleteConfirm", { name: seriesName(series) })
   )) return;
   appState.series.splice(index, 1);
   selectSeries(appState.series[Math.min(index, appState.series.length - 1)].id);
@@ -2548,14 +2646,14 @@ function syncActiveSeriesControls() {
 function updateSeriesLabels() {
   const multiple = appState.series.length > 1;
   document.getElementById("removeSeriesBtn").hidden = !multiple;
-  document.getElementById("removeSeriesBtn").title = `Poista sarja: ${seriesName(activeSeries())}`;
+  document.getElementById("removeSeriesBtn").title = t("series.deleteTitle", { name: seriesName(activeSeries()) });
   const tabs = document.getElementById("seriesTabs");
   tabs.hidden = !multiple;
   document.getElementById("seriesProperties").hidden = !multiple;
   document.getElementById("seriesFitContext").hidden = !multiple;
-  document.getElementById("clearBtn").textContent = multiple ? "Tyhjennä sarja" : "Tyhjennä";
-  document.getElementById("clearBtn").title = multiple ? "Tyhjennä valittu datasarja" : "Tyhjennä taulukko";
-  document.getElementById("copyTableBtn").title = multiple ? "Kopioi valitun datasarjan taulukko" : "Kopioi taulukko";
+  document.getElementById("clearBtn").textContent = multiple ? t("clear.series") : t("clear");
+  document.getElementById("clearBtn").title = multiple ? t("clear.selected") : t("clear.table");
+  document.getElementById("copyTableBtn").title = multiple ? t("copy.selected") : t("copy.table");
   tabs.replaceChildren();
   for (const series of appState.series) {
     const button = document.createElement("button");
@@ -2569,7 +2667,7 @@ function updateSeriesLabels() {
   }
   document.getElementById("activeSeriesLabel").textContent = seriesName(activeSeries());
   document.getElementById("traceBtn").title = multiple
-    ? `Trace: ${seriesName(activeSeries())}` : "Trace: klikkaa sovituskäyrää";
+    ? t("trace.series", { name: seriesName(activeSeries()) }) : t("trace.tip");
 }
 
 const preparedSeriesCache = new WeakMap();
@@ -2577,7 +2675,7 @@ const preparedSeriesCache = new WeakMap();
 function prepareSeries(series) {
   // Keys include raw input, so incomplete edits and direct snapshot restores cannot leave stale fits.
   const rowsKey = JSON.stringify(series.rows.map(({ xText, yText, ignored }) => [xText, yText, ignored]));
-  const fitKey = JSON.stringify([series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue]);
+  const fitKey = JSON.stringify([I18n.language, series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue]);
   let cached = preparedSeriesCache.get(series);
   if (!cached || cached.rowsKey !== rowsKey) {
     cached = { rowsKey, points: parseSeriesRows(series.rows) };
@@ -2661,7 +2759,7 @@ function parseTablePaste(text) {
 
 function applyTablePaste(series, rowIndex, column, cells) {
   if (cells.length > SHARE_LIMITS.rows || cells.some(row => row.length > 2 - column)) {
-    throw new Error("Liitä enintään 2000 riviä ja vain taulukkoon mahtuvat x- ja y-sarakkeet.");
+    throw new Error(t("error.paste"));
   }
   while (series.rows.length < rowIndex + cells.length) series.rows.push(createDataRow());
   cells.forEach((values, offset) => values.forEach((value, c) => {
@@ -2679,7 +2777,7 @@ function pasteDataCells(event, row, column, series) {
     renderDataTable(series);
     refreshAfterEdit();
     focusDataCell(rowIndex + cells.length - 1, column + cells[cells.length - 1].length - 1);
-    setCopyStatus("tableCopyStatus", "Data liitetty!", { timeout: 1800 });
+    setCopyStatus("tableCopyStatus", t("status.pasted"), { timeout: 1800 });
   } catch (error) {
     setCopyStatus("tableCopyStatus", error.message, { error: true });
   }
@@ -2690,8 +2788,8 @@ function renderDataRow(row, series) {
   tr.innerHTML = `
     <td><input class="data-input x-input" type="text" inputmode="decimal" value=""></td>
     <td><input class="data-input y-input" type="text" inputmode="decimal" value=""></td>
-    <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" title="Ohita sovituksessa" ></td>
-    <td><button class="delete" title="Poista rivi" aria-label="Poista rivi"><span class="delete-default" aria-hidden="true">×</span><span class="delete-c64" aria-hidden="true">X</span></button></td>
+    <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" data-i18n-title="row.ignoreFit" data-i18n-aria-label="row.ignoreFit" ></td>
+    <td><button class="delete" data-i18n-title="row.delete" data-i18n-aria-label="row.delete"><span class="delete-default" aria-hidden="true">×</span><span class="delete-c64" aria-hidden="true">X</span></button></td>
   `;
 
   const xInput = tr.querySelector(".x-input");
@@ -2715,7 +2813,7 @@ function renderDataRow(row, series) {
   });
 
   dataInputs.forEach((inp, column) => {
-    inp.setAttribute("aria-label", column === 0 ? "x-arvo" : "y-arvo");
+    I18n.bind(inp, column === 0 ? "row.x" : "row.y", {}, "aria-label");
     inp.addEventListener("input", () => {
       row.xText = xInput.value;
       row.yText = yInput.value;
@@ -2733,6 +2831,7 @@ function renderDataRow(row, series) {
   });
 
   syncIgnoredState();
+  I18n.apply(tr);
   body.appendChild(tr);
 }
 
@@ -2782,9 +2881,9 @@ function fmt(n, significantDigits = 3) {
   const magnitude = Math.abs(rounded);
   if (magnitude >= 1e8 || (magnitude > 0 && magnitude < 0.0001)) {
     const [mantissa, exponent] = rounded.toExponential(significantDigits - 1).split("e");
-    return `${Number(mantissa)}e${exponent}`.replace(".", ",");
+    return `${Number(mantissa)}e${exponent}`.replace(".", I18n.decimal);
   }
-  return String(rounded).replace(".", ",");
+  return String(rounded).replace(".", I18n.decimal);
 }
 
 
@@ -2822,7 +2921,7 @@ function solveLinearSystem(A, b) {
 
 function setFitMessage(element, text) {
   element.textContent = text;
-  element.style.color = text.startsWith("Virhe:") ? "#dc2626" : "";
+  element.style.color = text.startsWith(t("error.prefix")) ? "#dc2626" : "";
 }
 
 function fitPolynomialPowers(data, powers) {
@@ -2895,9 +2994,9 @@ function calculatePolynomialFit(data, powers, errorMessage) {
 function calculateFixedExponential(points, type, initialValue) {
   const fail = fitFailure;
   const a = parseNum(initialValue);
-  if (!Number.isFinite(a) || a <= 0) return fail("Virhe: alkuarvon y(0) on oltava positiivinen luku.");
+  if (!Number.isFinite(a) || a <= 0) return fail(t("error.initial"));
   const data = points.filter(p => p.y > 0 && p.x !== 0);
-  if (!data.length) return fail("Virhe: sovitus tarvitsee vähintään yhden pisteen, jossa x ≠ 0 ja y > 0.");
+  if (!data.length) return fail(t("error.expPoint"));
   // Same log-space least squares as the free exponential fit, with ln(a) fixed.
   const scale = data.reduce((max, p) => Math.max(max, Math.abs(p.x)), 0);
   const logA = Math.log(a);
@@ -2911,7 +3010,7 @@ function calculateFixedExponential(points, type, initialValue) {
   const b = slope / scale;
   const q = Math.exp(b);
   if (!Number.isFinite(b) || (type === "exponentialQ" && (!Number.isFinite(q) || q <= 0))) {
-    return fail("Virhe: sovitusta ei voitu laskea näillä arvoilla.");
+    return fail(t("error.fitValues"));
   }
   return {
     evaluate: x => x === 0 ? a : Math.exp(logA + slope * (x / scale)),
@@ -2922,7 +3021,7 @@ function calculateFixedExponential(points, type, initialValue) {
 
 function calculateExponentialFit(points, type) {
   const data = points.filter(p => p.y > 0);
-  const failure = "Virhe: eksponentiaalinen sovitus tarvitsee vähintään 2 toisistaan poikkeavaa x-arvoa, joilla y > 0.";
+  const failure = t("error.expDistinct");
   if (data.length < 2) return fitFailure(failure);
   const n = data.length;
   const sx = data.reduce((s, p) => s + p.x, 0);
@@ -2936,7 +3035,7 @@ function calculateExponentialFit(points, type) {
   const q = Math.exp(b);
   if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(b) ||
       (type === "exponentialQ" && (!Number.isFinite(q) || q <= 0))) {
-    return fitFailure("Virhe: eksponentiaalista sovitusta ei voitu laskea näillä arvoilla.");
+    return fitFailure(t("error.expValues"));
   }
   return type === "exponentialE"
     ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e^(${fmt(b)}x)`, error: null }
@@ -2956,7 +3055,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     return calculatePolynomialFit(
       fitData,
       [1, 0],
-      "Virhe: lineaarinen sovitus tarvitsee vähintään 2 toisistaan poikkeavaa x-arvoa."
+      t("error.linearDistinct")
     );
   }
 
@@ -2964,7 +3063,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     return calculatePolynomialFit(
       fitData,
       [1],
-      "Virhe: suoraan verrannollista sovitusta ei voitu laskea."
+      t("error.proportional")
     );
   }
 
@@ -2972,7 +3071,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     return calculatePolynomialFit(
       fitData,
       [2],
-      "Virhe: sovitusta y = ax² ei voitu laskea."
+      t("error.quadratic")
     );
   }
 
@@ -2983,8 +3082,8 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       fitData,
       powers,
       throughOrigin
-        ? "Virhe: origon kautta kulkeva toisen asteen sovitus tarvitsee vähintään 2 sopivaa pistettä."
-        : "Virhe: toisen asteen sovitus tarvitsee vähintään 3 sopivaa pistettä."
+        ? t("error.quadraticOrigin")
+        : t("error.quadraticPoints")
     );
   }
 
@@ -2995,8 +3094,8 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       fitData,
       powers,
       throughOrigin
-        ? "Virhe: origon kautta kulkeva kuutiollinen sovitus tarvitsee vähintään 3 sopivaa pistettä."
-        : "Virhe: kuutiollinen sovitus tarvitsee vähintään 4 sopivaa pistettä."
+        ? t("error.cubicOrigin")
+        : t("error.cubicPoints")
     );
   }
 
@@ -3014,7 +3113,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
 
       if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
         const k = num / den;
-        if (!Number.isFinite(k)) return fitFailure("Virhe: neliöjuurisovitusta ei voitu laskea näillä arvoilla.");
+        if (!Number.isFinite(k)) return fitFailure(t("error.sqrtValues"));
         fitFn = x => k * Math.sqrt(x);
         equation = `y = ${fmt(k)}√x`;
       }
@@ -3028,14 +3127,14 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
 
     if (hasZeroX) {
       fitFn = null;
-      error = "Virhe: kääntäen verrannollista sovitusta ei voi tehdä, kun x = 0.";
+      error = t("error.inverseZero");
     } else if (fitData.length >= 1) {
       const num = fitData.reduce((s,p) => s + (1 / p.x) * p.y, 0);
       const den = fitData.reduce((s,p) => s + 1 / (p.x * p.x), 0);
 
       if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
         const k = num / den;
-        if (!Number.isFinite(k)) return fitFailure("Virhe: kääntäen verrannollista sovitusta ei voitu laskea näillä arvoilla.");
+        if (!Number.isFinite(k)) return fitFailure(t("error.inverseValues"));
         fitFn = x => {
           if (Math.abs(x) < 1e-12) return NaN;
           return k / x;
@@ -3043,15 +3142,15 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
         equation = `y = ${fmt(k)}/x`;
       } else {
         fitFn = null;
-        error = "Virhe: sovitusta ei voitu laskea.";
+        error = t("error.fit");
       }
     }
   }
 
   if (!fitFn && fitType !== "none") {
     return fitFailure(error || (fitType === "sqrt"
-      ? "Virhe: neliöjuurisovitus tarvitsee vähintään yhden sopivan pisteen, jossa x > 0."
-      : "Virhe: sovitusta ei voitu laskea näillä arvoilla."));
+      ? t("error.sqrtPoint")
+      : t("error.fitValues")));
   }
   return { evaluate: fitFn, equation, error, discontinuities: fitType === "inverse" ? [0] : [] };
 }
@@ -3127,7 +3226,7 @@ function evaluateAxisEdit(current, field, draft, axisName, finalize = false) {
   if (field === "min" || field === "max") {
     const candidate = { ...axis, [field]: value };
     if (!validAxisRange(candidate)) {
-      result.rangeError = `Virhe: ${axisName}-akselin minimin on oltava maksimia pienempi luku. Kuvaaja käyttää viimeisiä kelvollisia rajoja.`;
+      result.rangeError = t("error.axisRange", { axis: axisName });
       return result;
     }
     const span = candidate.max - candidate.min;
@@ -3141,15 +3240,15 @@ function evaluateAxisEdit(current, field, draft, axisName, finalize = false) {
   }
   if (Number.isFinite(value) && value > 0) {
     if (value > axis.max - axis.min) {
-      result.stepError = `Virhe: ${axisName}-akselin askel ei voi olla suurempi kuin ${axis.min === 0 ? "maksimi" : "akseliväli"}.`;
+      result.stepError = t(axis.min === 0 ? "error.axisStepMaximum" : "error.axisStepRange", { axis: axisName });
     } else if (denseAxisStep({ ...axis, step: value })) {
-      result.stepError = `Virhe: ${axisName}-akselin askel on liian pieni.`;
+      result.stepError = t("error.axisStepSmall", { axis: axisName });
     } else {
       axis.step = value;
       result.stepError = "";
     }
   } else if (finalize) {
-    result.stepError = `Virhe: ${axisName}-akselin askeleen on oltava positiivinen luku. Kuvaaja käyttää viimeistä kelvollista askelta ${fmt(axis.step, 8)}.`;
+    result.stepError = t("error.axisStepPositive", { axis: axisName, step: fmt(axis.step, 8) });
   }
   return result;
 }
@@ -3426,25 +3525,38 @@ function c64DisplayText(text) {
 // Keep source text on each node so changing themes never loses Finnish spelling.
 const themeTextSources = new WeakMap();
 function refreshThemeText() {
+  document.documentElement.style.setProperty("--dos-edition-label", JSON.stringify(" " + t("theme.msdosEdition")));
+  I18n.apply();
   if (!document.createTreeWalker) return;
   const walker = document.createTreeWalker(document.body, 4);
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (node.parentElement.closest("script, style, textarea")) continue;
+    if (node.parentElement.closest("script, style, textarea, #tableXHeader, #tableYHeader, #seriesTabs, #activeSeriesLabel")) continue;
     const saved = themeTextSources.get(node);
     const source = saved && node.nodeValue === saved.display ? saved.source : node.nodeValue;
-    const isLabel = node.parentElement.matches('label');
-    const display = activeTheme === "plotmaxxing" && isLabel
-      ? source.replace(/\b(Maksimi|Askel|Apuruudut)\b/g, text => ({Maksimi: "Maxx", Askel: "Sets", Apuruudut: "Reps"})[text])
-      : activeTheme === "c64" ? c64DisplayText(source) : source;
+    const display = activeTheme === "c64" ? c64DisplayText(source) : source;
     if (display !== node.nodeValue) node.nodeValue = display;
     themeTextSources.set(node, {source, display});
   }
 }
 
+function refreshSlogan(theme = activeTheme) {
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? t("slogan.theme.0")
+    : theme === "kpop" ? t("slogan.theme.1")
+    : theme === "matrix" ? t("slogan.theme.2")
+    : theme === "plotmaxxing" ? t("slogan.theme.3")
+    : theme === "gta6" ? t("slogan.theme.4")
+    : ["msdos", "msdos-amber"].includes(theme) ? t("slogan.theme.5")
+    : theme === "c64" ? t("slogan.theme.6")
+    : theme === "barbie" ? t("slogan.theme.7")
+    : theme === "middle-earth" ? t("slogan.theme.8")
+    : theme === "geoplot99" ? t("slogan.theme.9") : t(sloganKey);
+}
+
 function applyTheme(theme) {
   if (!Object.hasOwn(CHART_PALETTES, theme)) return;
   activeTheme = theme;
+  I18n.setTheme(theme);
   const exponentialTypes = ["none", "exponentialE", "exponentialQ"];
   const fitSelect = document.getElementById("fitType");
   for (const option of fitSelect.options || []) {
@@ -3467,16 +3579,7 @@ function applyTheme(theme) {
   });
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked."
-    : theme === "kpop" ? "No Bias. Just Plot. ♡"
-    : theme === "matrix" ? "Follow the white rabbit."
-    : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
-    : theme === "gta6" ? "Grand Theft Data."
-    : ["msdos", "msdos-amber"].includes(theme) ? "C:\\> PLOT.EXE "
-    : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
-    : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
-    : theme === "middle-earth" ? "One Plot to Rule Them All."
-    : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
+  refreshSlogan(theme);
   document.getElementById("themeSelect").value = theme;
   document.getElementById("chartCopyOptionsBtn").hidden = theme === "light";
   setChartCopyMenuOpen(false);
@@ -3524,7 +3627,7 @@ function draw() {
   currentTraceGeometry = result.traceGeometry;
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   document.getElementById("gridStatus").textContent =
-    [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).join(" ") || result.gridMessage;
+    [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage;
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
   refreshThemeText();
 }
@@ -3688,7 +3791,7 @@ function drawGridAndAxes(ctx, layout, chart) {
   const gridMessage =
     xTicks.reduced || yTicks.reduced ||
     (showGrid && showMinorGrid && (xMinorTicks.reduced || yMinorTicks.reduced))
-      ? "Huomio: asteikko tai ruudukko on liian tiheä. Piirtoa on harvennettu automaattisesti."
+      ? t("warning.grid")
       : "";
 
   // Minor grid first, so the darker main grid stays visually dominant.
@@ -4039,15 +4142,18 @@ for (let i = 0; i < 5; i++) addRow();
 
 
 const statusTimers = new Map();
+const statusMessages = new Map();
 
 function setCopyStatus(id, message, { error = false, timeout = 0 } = {}) {
   clearTimeout(statusTimers.get(id));
   statusTimers.delete(id);
   const element = document.getElementById(id);
+  statusMessages.set(id, message);
   element.textContent = message;
   element.classList.toggle("grid-warning", error);
   refreshThemeText();
   if (timeout) statusTimers.set(id, setTimeout(() => {
+    statusMessages.delete(id);
     element.textContent = "";
     element.classList.remove("grid-warning");
     statusTimers.delete(id);
@@ -4056,7 +4162,7 @@ function setCopyStatus(id, message, { error = false, timeout = 0 } = {}) {
 
 async function writeClipboardPayload({ plainText, htmlTable, image }) {
   const clipboard = navigator.clipboard;
-  if (!clipboard) throw new Error("Leikepöytä ei ole käytettävissä.");
+  if (!clipboard) throw new Error(t("error.clipboard"));
   const richData = image ? { "image/png": image } : htmlTable ? {
     "text/html": new Blob([htmlTable], { type: "text/html" }),
     "text/plain": new Blob([plainText], { type: "text/plain" })
@@ -4076,7 +4182,7 @@ async function writeClipboardPayload({ plainText, htmlTable, image }) {
 async function createChartImage(theme = activeTheme) {
   await ensureThemeFont(theme);
   await ensureThemeMarker(theme);
-  if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error("Tuntematon teema");
+  if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error(t("error.theme"));
   const viewport = chartViewport();
   const output = document.createElement("canvas");
   output.width = viewport.pixelWidth;
@@ -4088,16 +4194,16 @@ async function createChartImage(theme = activeTheme) {
   renderChart(outputContext, viewport, appState.chart, appState.series.map(prepareSeries),
     appState.activeSeriesId, appState.trace, palette);
   const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Kuvan luonti epäonnistui");
+  if (!blob) throw new Error(t("error.image"));
   return blob;
 }
 
 async function copyChartToClipboard(theme = activeTheme) {
   try {
     await writeClipboardPayload({ image: await createChartImage(theme) });
-    setCopyStatus("chartCopyStatus", "Kopioitu!", { timeout: 1500 });
+    setCopyStatus("chartCopyStatus", t("status.copied"), { timeout: 1500 });
   } catch {
-    setCopyStatus("chartCopyStatus", "Kopiointi epäonnistui", { error: true });
+    setCopyStatus("chartCopyStatus", t("status.copyFailed"), { error: true });
   }
 }
 
@@ -4176,9 +4282,9 @@ function buildTableClipboard(series, chart) {
 async function copyTableToClipboard() {
   try {
     await writeClipboardPayload(buildTableClipboard(activeSeries(), appState.chart));
-    setCopyStatus("tableCopyStatus", "Kopioitu!", { timeout: 1800 });
+    setCopyStatus("tableCopyStatus", t("status.copied"), { timeout: 1800 });
   } catch {
-    setCopyStatus("tableCopyStatus", "Kopiointi epäonnistui", { error: true, timeout: 1800 });
+    setCopyStatus("tableCopyStatus", t("status.copyFailed"), { error: true, timeout: 1800 });
   }
 }
 
@@ -4295,7 +4401,7 @@ function createSnapshot(state = appState) {
 }
 
 function validateSnapshot(value) {
-  const invalid = () => { throw new Error("Jakolinkin tiedot ovat virheelliset tai liian suuret."); };
+  const invalid = () => { throw new Error(t("error.shareInvalid")); };
   const object = v => { if (!v || typeof v !== "object" || Array.isArray(v)) invalid(); return v; };
   const text = (v, max) => { if (typeof v !== "string" || v.length > max) invalid(); return v; };
   const bool = v => { if (typeof v !== "boolean") invalid(); return v; };
@@ -4304,7 +4410,7 @@ function validateSnapshot(value) {
     return v;
   };
   object(value);
-  if (value.version !== 1) throw new Error("Tätä jakolinkin versiota ei tueta.");
+  if (value.version !== 1) throw new Error(t("error.shareVersion"));
   const c = object(value.chart), chart = {};
   for (const key of ["xTitle", "yTitle"]) chart[key] = text(c[key], 512);
   for (const key of ["xStep", "yStep"]) chart[key] = number(c[key], Number.MIN_VALUE);
@@ -4362,7 +4468,7 @@ async function readBoundedStream(stream, limit) {
       const { value, done } = await reader.read();
       if (done) break;
       length += value.length;
-      if (length > limit) throw new Error("Jakolinkin tiedot ovat liian suuret.");
+      if (length > limit) throw new Error(t("error.shareSize"));
       chunks.push(value);
     }
   } finally {
@@ -4376,9 +4482,9 @@ async function readBoundedStream(stream, limit) {
 }
 
 async function encodeSnapshot(snapshot) {
-  if (typeof CompressionStream === "undefined") throw new Error("Selain ei tue jakolinkin pakkaamista. Käytä uudempaa selainta.");
+  if (typeof CompressionStream === "undefined") throw new Error(t("error.compression"));
   const bytes = new TextEncoder().encode(JSON.stringify(validateSnapshot(snapshot)));
-  if (bytes.length > SHARE_LIMITS.bytes) throw new Error("Kuvaajassa on liikaa tietoja jakolinkkiä varten.");
+  if (bytes.length > SHARE_LIMITS.bytes) throw new Error(t("error.chartSize"));
   const compressed = await readBoundedStream(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate")), SHARE_LIMITS.bytes);
   let binary = "";
   for (const byte of compressed) binary += String.fromCharCode(byte);
@@ -4386,18 +4492,18 @@ async function encodeSnapshot(snapshot) {
 }
 
 async function decodeSnapshot(payload) {
-  if (payload.length > SHARE_LIMITS.url) throw new Error("Jakolinkki on liian pitkä.");
-  if (!payload.startsWith("v1.")) throw new Error("Tätä jakolinkin versiota ei tueta.");
-  if (typeof DecompressionStream === "undefined") throw new Error("Selain ei tue jakolinkin avaamista. Käytä uudempaa selainta.");
+  if (payload.length > SHARE_LIMITS.url) throw new Error(t("error.linkLength"));
+  if (!payload.startsWith("v1.")) throw new Error(t("error.shareVersion"));
+  if (typeof DecompressionStream === "undefined") throw new Error(t("error.decompression"));
   const encoded = payload.slice(3);
-  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) throw new Error("Jakolinkki on vioittunut.");
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) throw new Error(t("error.linkCorrupt"));
   try {
     const binary = atob(encoded.replaceAll("-", "+").replaceAll("_", "/"));
     const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
     const decoded = await readBoundedStream(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate")), SHARE_LIMITS.bytes);
     return validateSnapshot(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(decoded)));
   } catch (error) {
-    throw new Error(`Jakolinkin avaaminen epäonnistui. ${error.message}`);
+    throw new Error(t("error.openLink", { error: error.message }));
   }
 }
 
@@ -4441,14 +4547,15 @@ function finishAxisEdits() {
   draw();
   for (const id of AXIS_FIELDS) {
     if (parseNum(axisDrafts[id]) !== appState.chart[id]) {
-      throw new Error("Korjaa akselikentän virheellinen arvo ennen jakamista.");
+      throw new Error(t("error.axisBeforeShare"));
     }
   }
 }
 
 // The axes-only format is readable and stores only differences from its v1 defaults.
 // Keep these defaults stable; introduce a new version if the link defaults change.
-const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART });
+// Wire-format defaults are fixed for old links, independent of the launch language.
+const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART, xTitle: "aika (s)", yTitle: "matka (m)" });
 const MATH_CHART = Object.freeze({
   ...AXES_LINK_DEFAULTS,
   xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -10, yMax: 10, xStep: 1, yStep: 1,
@@ -4479,20 +4586,20 @@ function encodeAxesLink(chart) {
 }
 
 function decodeAxesLink(payload) {
-  if (payload.length > SHARE_LIMITS.url) throw new Error("Jakolinkki on liian pitkä.");
+  if (payload.length > SHARE_LIMITS.url) throw new Error(t("error.linkLength"));
   const params = new URLSearchParams(payload);
-  if (params.get("axes") !== "1") throw new Error("Tätä jakolinkin versiota ei tueta.");
+  if (params.get("axes") !== "1") throw new Error(t("error.shareVersion"));
   sharedAxesHidden(params, true);
   const chart = { ...AXES_LINK_DEFAULTS }, seen = new Set();
   for (const [key, value] of params) {
-    if (seen.has(key)) throw new Error("Koordinaatiston jakolinkki on virheellinen.");
+    if (seen.has(key)) throw new Error(t("error.axesInvalid"));
     seen.add(key);
     if (key === "axes" || key === "tools") continue;
-    if (!Object.hasOwn(AXES_LINK_FIELDS, key)) throw new Error("Koordinaatiston jakolinkki sisältää tuntemattoman asetuksen.");
+    if (!Object.hasOwn(AXES_LINK_FIELDS, key)) throw new Error(t("error.axesUnknown"));
     const field = AXES_LINK_FIELDS[key];
     const type = typeof AXES_LINK_DEFAULTS[field];
     if ((type === "boolean" && value !== "0" && value !== "1") || (type === "number" && !value.trim())) {
-      throw new Error("Koordinaatiston jakolinkki on virheellinen.");
+      throw new Error(t("error.axesInvalid"));
     }
     chart[field] = type === "boolean" ? value === "1" : type === "number" ? Number(value) : value;
   }
@@ -4503,7 +4610,7 @@ function decodeMathLink(payload) {
   const params = new URLSearchParams(payload);
   if (params.getAll("math").length !== 1 || params.get("math") !== "true" ||
       [...params.keys()].some(key => key !== "math" && key !== "tools")) {
-    throw new Error("Matematiikkakoordinaatiston jakolinkki on virheellinen.");
+    throw new Error(t("error.mathInvalid"));
   }
   sharedAxesHidden(params, true);
   return createAxesSnapshot(MATH_CHART);
@@ -4512,7 +4619,7 @@ function decodeMathLink(payload) {
 function sharedAxesHidden(params, defaultHidden) {
   const values = params.getAll("tools");
   if (values.length > 1 || (values.length === 1 && values[0] !== "0" && values[0] !== "1")) {
-    throw new Error("Jakolinkin akseliasetusten näkyvyys on virheellinen.");
+    throw new Error(t("error.axesVisibility"));
   }
   return values.length ? values[0] === "0" : defaultHidden;
 }
@@ -4531,25 +4638,25 @@ async function createShareURL(scope = "chart") {
   const hideAxes = scope === "axes" || document.getElementById("axisControls").hidden;
   if (!(params.has("math") && hideAxes)) params.set("tools", hideAxes ? "0" : "1");
   url.hash = params.toString();
-  if (url.href.length > SHARE_LIMITS.url) throw new Error("Jakolinkistä tuli liian pitkä. Vähennä jaettavan aineiston kokoa.");
+  if (url.href.length > SHARE_LIMITS.url) throw new Error(t("error.linkTooLong"));
   return url.href;
 }
 
 async function copyShareLink(scope = "chart") {
   const button = document.getElementById("shareChartBtn");
   button.disabled = true;
-  setCopyStatus("shareStatus", "Luodaan jakolinkkiä…");
+  setCopyStatus("shareStatus", t("status.creating"));
   try {
     const url = await createShareURL(scope);
     try {
       await writeClipboardPayload({ plainText: url });
-      setCopyStatus("shareStatus", "Jakolinkki kopioitu!");
+      setCopyStatus("shareStatus", t("status.linkCopied"));
     } catch {
       const field = document.getElementById("shareLinkText");
       field.value = url;
       document.getElementById("shareLinkDialog").showModal();
       field.focus(); field.select();
-      setCopyStatus("shareStatus", "Kopioi linkki avautuneesta ikkunasta.");
+      setCopyStatus("shareStatus", t("status.manual"));
     }
   } catch (error) {
     setCopyStatus("shareStatus", error.message, { error: true });
@@ -4638,7 +4745,7 @@ async function initializeApp() {
       const params = new URLSearchParams(hash.slice(1));
       const hideAxes = sharedAxesHidden(params, axesOnly);
       if (!axesOnly && (params.getAll("plot").length !== 1 || [...params.keys()].some(key => key !== "plot" && key !== "tools"))) {
-        throw new Error("Jakolinkki on virheellinen.");
+        throw new Error(t("error.linkInvalid"));
       }
       const snapshot = mathPreset ? decodeMathLink(hash.slice(1))
         : axesOnly ? decodeAxesLink(hash.slice(1)) : await decodeSnapshot(params.get("plot"));
@@ -4646,7 +4753,7 @@ async function initializeApp() {
       if (version !== appInitializationVersion) return;
       applySnapshot(snapshot);
       setAxisControlsCollapsed(hideAxes);
-      setCopyStatus("shareStatus", axesOnly ? "Jaettu koordinaatisto avattu." : "Jaettu kuvaaja avattu.");
+      setCopyStatus("shareStatus", axesOnly ? t("status.axesOpened") : t("status.chartOpened"));
       return;
     } catch (error) {
       if (version !== appInitializationVersion) return;
@@ -4670,12 +4777,27 @@ for (const [id, scope] of [["shareFullBtn", "chart"], ["shareAxesBtn", "axes"]])
 }
 document.getElementById("shareLinkClose").addEventListener("click", () => document.getElementById("shareLinkDialog").close());
 
+const aboutDialog = document.getElementById("aboutDialog");
+document.getElementById("aboutLink").addEventListener("click", event => {
+  // Keep modified clicks, new tabs and no-JavaScript navigation as real links.
+  if (event.defaultPrevented || (event.button != null && event.button !== 0)
+    || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+    || typeof aboutDialog.showModal !== "function") return;
+  event.preventDefault();
+  refreshThemeText();
+  aboutDialog.showModal();
+  aboutDialog.scrollTop = 0;
+  document.getElementById("aboutFrame").setAttribute("src", "about.html#embedded");
+});
+document.getElementById("aboutClose").addEventListener("click", () => aboutDialog.close());
+aboutDialog.addEventListener("close", () => document.getElementById("aboutLink").focus());
+
 const titleSymbols = [
-  ["Ω", "Ohmi"], ["°", "Aste"], ["°C", "Celsiusaste"],
-  ["²", "Yläindeksi 2"], ["³", "Yläindeksi 3"], ["⁻¹", "Yläindeksi −1"],
-  ["µ", "Mikro"], ["Δ", "Delta, muutos"], ["λ", "Lambda"],
-  ["ρ", "Rhoo"], ["θ", "Theeta"], ["₀", "Alaindeksi 0"],
-  ["₁", "Alaindeksi 1"], ["₂", "Alaindeksi 2"], ["·", "Kertopiste"]
+  ["Ω", "symbol.ohm"], ["°", "symbol.degree"], ["°C", "symbol.celsius"],
+  ["²", "symbol.sup2"], ["³", "symbol.sup3"], ["⁻¹", "symbol.supMinus1"],
+  ["µ", "symbol.micro"], ["Δ", "symbol.delta"], ["λ", "symbol.lambda"],
+  ["ρ", "symbol.rho"], ["θ", "symbol.theta"], ["₀", "symbol.sub0"],
+  ["₁", "symbol.sub1"], ["₂", "symbol.sub2"], ["·", "symbol.multiply"]
 ];
 
 function setupSymbolPicker(id) {
@@ -4706,13 +4828,13 @@ function setupSymbolPicker(id) {
     dialog.showModal();
     picker.children[0].focus();
   });
-  for (const [symbol, description] of titleSymbols) {
+  for (const [symbol, descriptionKey] of titleSymbols) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "secondary";
     button.textContent = symbol;
-    button.title = description;
-    button.setAttribute("aria-label", `${symbol}: ${description}`);
+    I18n.bind(button, descriptionKey, {}, "title");
+    I18n.bind(button, descriptionKey, {}, "aria-label");
     button.addEventListener("click", () => {
       input.setRangeText(symbol, start, end, "end");
       updateSetting(id, true);
@@ -4780,6 +4902,30 @@ document.getElementById("themeSelect").addEventListener("change", event => {
   draw();
 });
 window.addEventListener("hashchange", initializeApp);
+const languageSelect = document.getElementById("languageSelect");
+const languageButtons = new Map();
+for (const language of [...I18n.languages].sort((a, b) => a.code === 'fi' ? -1 : b.code === 'fi' ? 1 : a.code.localeCompare(b.code))) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = language.code.toUpperCase();
+  button.title = language.name;
+  button.setAttribute("aria-label", language.name);
+  button.setAttribute("lang", language.code);
+  button.setAttribute("aria-pressed", String(language.code === I18n.language));
+  button.addEventListener("click", () => I18n.setLanguage(language.code));
+  languageButtons.set(language.code, button);
+  languageSelect.appendChild(button);
+}
+I18n.subscribe(() => {
+    for (const [code, button] of languageButtons) button.setAttribute("aria-pressed", String(code === I18n.language));
+  // Only repaint UI. Never commit drafts, replace rows, restore a snapshot or reapply a theme.
+  updateSeriesLabels();
+  refreshSlogan();
+  for (const [id, message] of statusMessages) {
+    document.getElementById(id).textContent = I18n.retranslate(message);
+  }
+  draw();
+});
 const startupReady = initializeApp();
 
 function seriesHasData(series) {

@@ -1,0 +1,91 @@
+{
+  "empty": {
+    "drawing": "1cdeda758bea514eec2aa0277a6f82dfab16c171978b1f5d5776e224aabefd6a",
+    "equation": "",
+    "warning": ""
+  },
+  "none": {
+    "drawing": "403dae9194c1f7095941fcb129461dfe784be8448256a96a6a6827a4fd27ac64",
+    "equation": "",
+    "warning": ""
+  },
+  "linear": {
+    "drawing": "276b424af280b7994c0ab5d6a0b13ab0226542c67617f64300672180941751dd",
+    "equation": "y = 2x + 1",
+    "warning": ""
+  },
+  "proportional": {
+    "drawing": "857b383c5e4e44035211e329d123799fe72409996c9e52c78e72fbfa880eaee4",
+    "equation": "y = 2,27x",
+    "warning": ""
+  },
+  "quadratic": {
+    "drawing": "c61d69d7dcb2f46ef880dd7001e8044b3bd16a3c8cbb389ab1f54580265a506b",
+    "equation": "y = 0,516x²",
+    "warning": ""
+  },
+  "quadraticGeneral": {
+    "drawing": "94d1fdb19005c7d0e16763d5eb402df379c2200fc56bb2bca8453b982270b389",
+    "equation": "y = 2,07e-15x² + 2x + 1",
+    "warning": ""
+  },
+  "cubic": {
+    "drawing": "901faa246c0f236dd5fdabcd557577c0b90aa1b7051d0e37165e4b789dcfbcd1",
+    "equation": "y = −8,6e-15x³ + 8,09e-14x² + 2x + 1",
+    "warning": ""
+  },
+  "exponentialE": {
+    "drawing": "51ffec5d756c3fdbeae382f04b11056c0542bb10586cab0d361f92131ac68305",
+    "equation": "y = 2,44e^(0,319x)",
+    "warning": ""
+  },
+  "exponentialQ": {
+    "drawing": "54601c3b911378bd8460f9551fd0e1f759a9070938bedf4f95b8c410335e72c2",
+    "equation": "y = 2,44·1,38^x",
+    "warning": ""
+  },
+  "sqrt": {
+    "drawing": "cd90ba92587ab8b89c5af5ea2d9c68b221d1cc58c0d0959b3483303172e35797",
+    "equation": "y = 4,32√x",
+    "warning": ""
+  },
+  "inverse": {
+    "drawing": "42c3366cd3916008b02b627b99ee0421bbd0dcf34ebd3f56464716eb4db1baf5",
+    "equation": "y = 8,39/x",
+    "warning": ""
+  },
+  "quadratic-origin": {
+    "drawing": "fe6e5a882aa57a9e9c124f68f922c08706425b0b19cd51fab2d8d0ca2807dac2",
+    "equation": "y = −0,109x² + 2,72x",
+    "warning": ""
+  },
+  "cubic-origin": {
+    "drawing": "0e2b78827194de90597d7c6531deb5a16d1d96daaa36ac4228454be37bf9a644",
+    "equation": "y = 0,0482x³ − 0,455x² + 3,27x",
+    "warning": ""
+  },
+  "equation": {
+    "drawing": "dc4358c7c079791d3afedcfb6047688ca3cd37693d1dc4cbcaedb7c65db24d6f",
+    "equation": "y = 2x + 1",
+    "warning": ""
+  },
+  "ignored": {
+    "drawing": "327e0278bfd73fad91e34f22b55d67f03f95e317d17f1d7ff93760416bb9e120",
+    "equation": "y = 2x + 1",
+    "warning": ""
+  },
+  "trace": {
+    "drawing": "962780192ca352bf33ab5bb29876a45a319ce0d996e6b0f84c700cbca70ba85c",
+    "equation": "y = 2x + 1",
+    "warning": ""
+  },
+  "minor-grid": {
+    "drawing": "15eb879bba72450951aaa15d04e4e7df1dc2483d0af64194d11c32d1877c18fa",
+    "equation": "y = 2x + 1",
+    "warning": ""
+  },
+  "clipboard": {
+    "html": "\n    <html xmlns:o=\"urn:schemas-microsoft-com:office:office\"\n          xmlns:x=\"urn:schemas-microsoft-com:office:excel\"\n          xmlns=\"http://www.w3.org/TR/REC-html40\">\n    <head>\n      <meta charset=\"utf-8\">\n      <meta name=\"ProgId\" content=\"Excel.Sheet\">\n      <meta name=\"Generator\" content=\"Microsoft Excel\">\n      <style>\n        table {\n          border-collapse: collapse;\n          table-layout: auto;\n          width: auto;\n          font-family: Calibri, Arial, sans-serif;\n          font-size: 11pt;\n          mso-table-lspace: 0pt;\n          mso-table-rspace: 0pt;\n        }\n\n        th, td {\n          border: 1px solid #000;\n          padding: 0 14px;\n          margin: 0;\n          text-align: center;\n          vertical-align: middle;\n          white-space: nowrap;\n          height: 18px;\n          mso-number-format: General;\n        }\n\n        th {\n          font-weight: 700;\n        }\n\n        .xl65 {\n          mso-number-format: General;\n        }\n      </style>\n    </head>\n    <body>\n      <!--StartFragment-->\n      <table align=\"center\" cellspacing=\"0\" cellpadding=\"0\" style=\"margin-left:auto;margin-right:auto;\">\n        <tr>\n          <th>A &amp; B</th>\n          <th>matka (m)</th>\n        </tr>\n        \n    <tr>\n      <td class=\"xl65\">&lt;3&gt;</td>\n      <td class=\"xl65\">3</td>\n    </tr>\n  \n    <tr>\n      <td class=\"xl65\">2</td>\n      <td class=\"xl65\">5</td>\n    </tr>\n  \n    <tr>\n      <td class=\"xl65\">3</td>\n      <td class=\"xl65\">7</td>\n    </tr>\n  \n    <tr>\n      <td class=\"xl65\">4</td>\n      <td class=\"xl65\">9</td>\n    </tr>\n  \n    <tr>\n      <td class=\"xl65\">5</td>\n      <td class=\"xl65\">11</td>\n    </tr>\n  \n      </table>\n      <!--EndFragment-->\n    </body>\n    </html>\n  ",
+    "text": "A & B\tmatka (m)\r\n<3>\t3\r\n2\t5\r\n3\t7\r\n4\t9\r\n5\t11"
+  }
+}
