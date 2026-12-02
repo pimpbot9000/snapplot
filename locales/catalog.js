@@ -223,8 +223,7 @@ globalThis.FUZZPLOT_LOCALES = {
       "theme.gta6": "GTA VI",
       "brand.logo": "FuzzPlot logo",
       "theme.msdosEdition": "MS-DOS Edition",
-      "about.link": "About",
-      "clear.confirm": "Clear the data in series “{name}”? This cannot be undone."
+      "about.link": "About"
     },
     "themes": {
       "plotmaxxing": {
@@ -457,8 +456,7 @@ globalThis.FUZZPLOT_LOCALES = {
       "theme.gta6": "GTA VI",
       "brand.logo": "FuzzPlot-logo",
       "theme.msdosEdition": "MS-DOS-versio",
-      "about.link": "Tietoja",
-      "clear.confirm": "Tyhjennetäänkö datasarjan ”{name}” tiedot? Tyhjennystä ei voi perua."
+      "about.link": "Tietoja"
     },
     "themes": {
       "plotmaxxing": {
