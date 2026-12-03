@@ -6,6 +6,7 @@
 <title>FuzzPlot – Free Online Plotting & Curve Fitting</title>
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<script src="themes.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -1121,61 +1122,6 @@ function refreshAfterEdit() {
   draw();
 }
 
-const CHART_PALETTES = {
-  gta6: { background: "#21172e", minor: "#32223f", grid: "#67415e", numbers: "#e5c4d6", axes: "#ffd0ae",
-    fit: "#ff91ae", text: "#fff1e5", overlay: "rgba(33, 23, 46, 0.96)", trace: "#73ded0",
-    series: { "#2563eb": "#73ded0", "#ff0000": "#ff91ae", "#059669": "#abd991",
-      "#9333ea": "#c6a0fa", "#dc2626": "#ffbd86", "#0891b2": "#8acaff" } },
-  plotmaxxing: { background: "#101417", minor: "#272f35", grid: "#657078", numbers: "#e5eaed", axes: "#f4f6f8",
-    fit: "#00aeff", text: "#f4f6f8", overlay: "rgba(16, 20, 23, 0.94)", trace: "#ffffff", markerShape: "bicep",
-    series: { "#2563eb": "#00aeff", "#ff0000": "#ff6262", "#059669": "#64dbb2",
-      "#9333ea": "#c39bff", "#dc2626": "#ffac6b", "#0891b2": "#81e9f5" } },
-  c64: { background: "#3535a4", minor: "#5050b5", grid: "#7878de", numbers: "#b6b1ff", axes: "#c2bfff",
-    fit: "#c2bfff", text: "#c2bfff", overlay: "rgba(53, 53, 164, 0.94)", trace: "#ffffff",
-    fontFamily: '"C64 Pro Mono", monospace', pixelated: true,
-    series: { "#2563eb": "#b6b1ff", "#ff0000": "#ffffff", "#059669": "#a0e0b0",
-      "#9333ea": "#e6a6ee", "#dc2626": "#ffb7b7", "#0891b2": "#8ce0ef" } },
-  matrix: { background: "#031009", minor: "#0c2415", grid: "#205336", numbers: "#9cdbaf", axes: "#52f58a",
-    fit: "#52f58a", text: "#bcf5cd", overlay: "rgba(3, 16, 9, 0.94)", trace: "#e5ffab", glow: 4,
-    fontFamily: 'system-ui, "Segoe UI", Arial, sans-serif',
-    series: { "#2563eb": "#52f58a", "#ff0000": "#e5ffab", "#059669": "#48d6b1",
-      "#9333ea": "#bac8ff", "#dc2626": "#ffb6a1", "#0891b2": "#76dfff" } },
-  msdos: { background: "#000000", minor: "#173812", grid: "#34782a", numbers: "#71ff45", axes: "#71ff45",
-    fit: "#71ff45", text: "#71ff45", overlay: "rgba(0, 0, 0, 0.94)", trace: "#c0ffc0",
-    fontFamily: 'system-ui, "Segoe UI", Arial, sans-serif',
-    series: { "#2563eb": "#71ff45", "#ff0000": "#b0ffb0", "#059669": "#55ff55",
-      "#9333ea": "#70b870", "#dc2626": "#8cdb8c", "#0891b2": "#449944" } },
-  barbie: { background: "#fff9fd", minor: "#f8e8f2", grid: "#e6bfd6", numbers: "#79516a", axes: "#622044",
-    fit: "#bb126b", text: "#622044", overlay: "rgba(255, 249, 253, 0.94)", trace: "#bb126b", markerShape: "heart", markerColor: "#ff8ac5" },
-  geoplot99: { background: "#ffffff", minor: "#e6e6e6", grid: "#c0c0c0", numbers: "#000000", axes: "#000000",
-    fit: "#000080", text: "#000000", overlay: "rgba(255, 255, 255, 0.94)", trace: "#b00000",
-    fontFamily: 'Tahoma, Verdana, Arial, sans-serif' },
-  light: { minor: "#e5e7eb", grid: "#b8c2cf", numbers: "#4b5563", axes: "#111827",
-    fit: "#111827", text: "#111827", overlay: "rgba(255, 255, 255, 0.92)", trace: "#dc2626" },
-  dark: { background: "#0b202b", minor: "#1b333f", grid: "#304955", numbers: "#adbfcc", axes: "#b8cad7",
-    fit: "#d4e1ea", text: "#d4e1ea", overlay: "rgba(11, 32, 43, 0.94)", trace: "#ff8796",
-    series: { "#2563eb": "#4785f5", "#ff0000": "#ff465d", "#059669": "#42c99a",
-      "#9333ea": "#b984f2", "#dc2626": "#f77380", "#0891b2": "#48bfd8" } },
-  cyberpunk: { background: "#091e29", minor: "#102f3e", grid: "#1b4a5d", numbers: "#b4dce8", axes: "#83edff",
-    fit: "#61ddff", text: "#bcefff", overlay: "rgba(9, 30, 41, 0.94)", trace: "#ffb33c", glow: 12,
-    series: { "#2563eb": "#61ddff", "#ff0000": "#ff4b75", "#059669": "#59efb9",
-      "#9333ea": "#ce8cff", "#dc2626": "#ff8c9f", "#0891b2": "#69f4ed" } },
-  kpop: { background: "#fbf2ff", minor: "#eee2f6", grid: "#dec8ef", numbers: "#56366c", axes: "#382052",
-    fit: "#7733b7", text: "#56306f", overlay: "rgba(251, 242, 255, 0.94)", trace: "#c32a83",
-    series: { "#2563eb": "#3553df", "#ff0000": "#d51d71", "#059669": "#087b68",
-      "#9333ea": "#8b37b3", "#dc2626": "#bd3434", "#0891b2": "#087992" } },
-  "middle-earth": { background: "#f6e7be", minor: "#eaddb9", grid: "#d7bf87", numbers: "#514027", axes: "#342a1c",
-    fit: "#394d29", text: "#342a1c", overlay: "rgba(246, 231, 190, 0.94)", trace: "#a54c25",
-    fontFamily: 'Georgia, "Times New Roman", serif' }
-};
-// Amber shares DOS rendering behavior and changes only its palette.
-CHART_PALETTES["msdos-amber"] = {
-  ...CHART_PALETTES.msdos,
-  minor: "#382608", grid: "#78551e", numbers: "#ffb641", axes: "#ffb641",
-  fit: "#ffb641", text: "#ffb641", trace: "#ffe2ac",
-  series: { "#2563eb": "#ffb641", "#ff0000": "#ffdda0", "#059669": "#ffc65c",
-    "#9333ea": "#b88a43", "#dc2626": "#dbab61", "#0891b2": "#996f2c" }
-};
 let activeTheme = "light";
 // Matrix (1999) reference: carlnewton.github.io/digital-rain-analysis/
 // Simulation owns integer grid positions; rendering never advances the simulation.
@@ -1293,7 +1239,7 @@ const matrixRain = (() => {
   function render() { renderMatrixRain(context, simulation); }
   function tick(time) {
     frame = null;
-    if (activeTheme !== "matrix" || document.hidden) return;
+    if (!THEMES[activeTheme].matrixRain || document.hidden) return;
     if (simulation.width !== window.innerWidth || simulation.height !== window.innerHeight ||
         ratio !== (window.devicePixelRatio || 1)) resize();
     accumulator += last === null ? 0 : Math.min((time - last) / 1000, 0.25);
@@ -1311,7 +1257,7 @@ const matrixRain = (() => {
     frame = null;
     last = null;
     accumulator = 0;
-    if (activeTheme !== "matrix") {
+    if (!THEMES[activeTheme].matrixRain) {
       if (canvas) canvas.hidden = true;
       return;
     }
@@ -1330,26 +1276,26 @@ const matrixRain = (() => {
   }
   if (document.addEventListener) document.addEventListener("visibilitychange", sync);
   window.addEventListener("resize", () => {
-    if (activeTheme === "matrix" && canvas) { resize(); sync(); }
+    if (THEMES[activeTheme].matrixRain && canvas) { resize(); sync(); }
   });
   return {sync};
 })();
-let dosFontReady;
-let c64FontReady;
+const themeFontsReady = new Map();
 let bicepImage, bicepReady;
 function ensureThemeMarker(theme) {
-  if (theme !== "plotmaxxing" || typeof Image === "undefined") return Promise.resolve();
+  if (!THEMES[theme].markerImage || typeof Image === "undefined") return Promise.resolve();
   return bicepReady ||= new Promise(resolve => {
     bicepImage = new Image();
     bicepImage.onload = () => resolve();
     bicepImage.onerror = () => { bicepImage = null; resolve(); };
-    bicepImage.src = "assets/bicep.png";
+    bicepImage.src = THEMES[theme].markerImage;
   });
 }
 function ensureThemeFont(theme) {
-  if (theme === "c64" && document.fonts) return c64FontReady ||= document.fonts.load('16px "C64 Pro Mono"').catch(() => []);
-  if (!["msdos", "msdos-amber"].includes(theme) || !document.fonts) return Promise.resolve();
-  return dosFontReady ||= document.fonts.load('16px "Modern DOS"').catch(() => []);
+  const font = THEMES[theme].fontLoad;
+  if (!font || !document.fonts) return Promise.resolve();
+  if (!themeFontsReady.has(font)) themeFontsReady.set(font, document.fonts.load(font).catch(() => []));
+  return themeFontsReady.get(font);
 }
 
 function c64DisplayText(text) {
@@ -1361,7 +1307,7 @@ const themeTextSources = new WeakMap();
 // Dynamic messages update only their own text node. Retain the source for theme changes.
 function setThemeText(element, text) {
   const source = String(text);
-  const display = activeTheme === "c64" ? c64DisplayText(source) : source;
+  const display = THEMES[activeTheme].asciiText ? c64DisplayText(source) : source;
   if (element.textContent !== display) element.textContent = display;
   if (element.firstChild) themeTextSources.set(element.firstChild, { source, display });
 }
@@ -1376,54 +1322,47 @@ function refreshThemeText() {
     if (node.parentElement.closest("script, style, textarea, #tableXHeader, #tableYHeader, #seriesTabs, #activeSeriesLabel")) continue;
     const saved = themeTextSources.get(node);
     const source = saved && node.nodeValue === saved.display ? saved.source : node.nodeValue;
-    const display = activeTheme === "c64" ? c64DisplayText(source) : source;
+    const display = THEMES[activeTheme].asciiText ? c64DisplayText(source) : source;
     if (display !== node.nodeValue) node.nodeValue = display;
     themeTextSources.set(node, {source, display});
   }
 }
 
 function refreshSlogan(theme = activeTheme) {
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked."
-    : theme === "kpop" ? "No Bias. Just Plot. ♡"
-    : theme === "matrix" ? "Follow the white rabbit."
-    : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
-    : theme === "gta6" ? "Grand Theft Data."
-    : ["msdos", "msdos-amber"].includes(theme) ? "C:\\> PLOT.EXE "
-    : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
-    : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
-    : theme === "middle-earth" ? "One Plot to Rule Them All."
-    : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
+  document.getElementById("slogan").textContent = THEMES[theme].slogan || slogan;
 }
 
 function applyTheme(theme) {
-  if (!Object.hasOwn(CHART_PALETTES, theme)) return;
+  if (!Object.hasOwn(THEMES, theme)) return;
+  const settings = THEMES[theme];
+  applyThemeColors(settings);
   activeTheme = theme;
   I18n.setTheme(theme);
-  const exponentialTypes = ["none", "exponentialE", "exponentialQ"];
+  const allowedFits = settings.allowedFits;
   const fitSelect = document.getElementById("fitType");
   for (const option of fitSelect.options || []) {
-    option.hidden = option.disabled = theme === "plotmaxxing" && !exponentialTypes.includes(option.value);
+    option.hidden = option.disabled = Boolean(allowedFits && !allowedFits.includes(option.value));
   }
-  if (theme === "plotmaxxing") {
+  if (allowedFits) {
     for (const series of appState.series) {
-      if (!exponentialTypes.includes(series.fit.type)) series.fit.type = "exponentialE";
+      if (!allowedFits.includes(series.fit.type)) series.fit.type = settings.defaultFit;
     }
     fitSelect.value = activeSeries().fit.type;
     updateOriginConstraintVisibility();
   }
-  document.getElementById("brandName").textContent = theme === "plotmaxxing" ? "Plotmaxxing" : "FuzzPlot";
+  document.getElementById("brandName").textContent = settings.brandName;
   matrixRain.sync();
-  if (theme === "plotmaxxing") ensureThemeMarker(theme).then(() => {
+  if (settings.markerImage) ensureThemeMarker(theme).then(() => {
     if (activeTheme === theme) draw();
   });
-  if (["msdos", "msdos-amber", "c64"].includes(theme)) ensureThemeFont(theme).then(() => {
+  if (settings.fontLoad) ensureThemeFont(theme).then(() => {
     if (activeTheme === theme) draw();
   });
   document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.setAttribute("data-theme-tone", ["light", "geoplot99", "barbie"].includes(theme) ? "light" : "dark");
+  document.documentElement.setAttribute("data-theme-tone", settings.tone);
   refreshSlogan(theme);
   document.getElementById("themeSelect").value = theme;
-  document.getElementById("chartCopyOptionsBtn").hidden = theme === "light";
+  document.getElementById("chartCopyOptionsBtn").hidden = !settings.showCopyOptions;
   setChartCopyMenuOpen(false);
   I18n.apply();
   refreshThemeText();
@@ -1462,7 +1401,7 @@ function draw() {
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
   // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
-  const palette = ["plotmaxxing", "gta6"].includes(activeTheme)
+  const palette = THEMES[activeTheme].transparentChart
     ? { ...CHART_PALETTES[activeTheme], background: null }
     : CHART_PALETTES[activeTheme];
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
@@ -2573,7 +2512,7 @@ async function initializeApp() {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
   const requestedTheme = hash.slice(1);
-  applyTheme(Object.hasOwn(CHART_PALETTES, requestedTheme) ? requestedTheme : "light");
+  applyTheme(Object.hasOwn(THEMES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;
   c64Terminal.show(hash === "#c64");

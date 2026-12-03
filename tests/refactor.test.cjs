@@ -1054,6 +1054,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   vm.runInContext(fs.readFileSync(path.join(root, 'locales/catalog.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'slogans.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'themes.js'), 'utf8'), sandbox);
   vm.runInContext(script, sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const cell = (row, axis) => elements.dataBody.children[row].querySelector('.' + axis + '-input');
@@ -2217,4 +2218,54 @@ test('targeted C64 messages retain original spelling across theme and language c
   assert.equal(a.elements.tableCopyStatus.textContent, 'Kopiointi epaonnistui');
   assert.equal(a.run('JSON.stringify(appState)'), state);
   assert.equal(a.elements.xTitle.value, 'lämpötila (°C)');
+});
+
+
+test('theme definitions cover the selector and keep DOS variants on a shared font', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const select = html.match(/<select[^>]+id="themeSelect"[^>]*>([\s\S]*?)<\/select>/)[1];
+  const options = [...select.matchAll(/<option[^>]+value="([^"]+)"/g)].map(match => match[1]).sort();
+  assert.deepEqual(JSON.parse(a.run('JSON.stringify(Object.keys(THEMES).sort())')), options);
+  a.run('globalThis.fontLoads=[]; document.fonts={load:font=>{fontLoads.push(font); return Promise.resolve([]);}}');
+  await a.run('ensureThemeFont("msdos")');
+  await a.run('ensureThemeFont("msdos-amber")');
+  await a.run('ensureThemeFont("c64")');
+  await a.run('ensureThemeFont("c64")');
+  assert.equal(a.run('fontLoads.length'), 2);
+  assert.equal(a.run('THEMES.msdos.fontLoad'), a.run('THEMES["msdos-amber"].fontLoad'));
+  assert.notEqual(a.run('CHART_PALETTES.msdos.fit'), a.run('CHART_PALETTES["msdos-amber"].fit'));
+  for (const id of options) {
+    a.run('applyTheme(' + JSON.stringify(id) + ')');
+    const settings = JSON.parse(a.run('JSON.stringify(THEMES[' + JSON.stringify(id) + '])'));
+    assert.equal(a.run('document.documentElement.getAttribute("data-theme-tone")'), settings.tone, id);
+    assert.equal(a.elements.brandName.textContent, settings.brandName, id);
+    assert.equal(a.elements.slogan.textContent, settings.slogan || a.run('slogan'), id);
+    assert.equal(a.elements.chartCopyOptionsBtn.hidden, !settings.showCopyOptions, id);
+  }
+});
+
+
+test('theme switches replace UI colors and chart export leaves them untouched', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const ids = JSON.parse(a.run('JSON.stringify(Object.keys(THEMES))'));
+  for (const id of [...ids, ...ids.reverse()]) {
+    a.run('applyTheme(' + JSON.stringify(id) + ')');
+    const colors = JSON.parse(a.run('JSON.stringify(THEMES[' + JSON.stringify(id) + '].colors)'));
+    const keys = JSON.parse(a.run('JSON.stringify(THEME_COLOR_KEYS)'));
+    for (const key of keys) {
+      assert.equal(a.run('document.documentElement.style[' + JSON.stringify('--' + key) + ']'), colors[key] || '', id + ': ' + key);
+    }
+  }
+  a.run('applyTheme("msdos-amber")');
+  assert.equal(a.run('document.documentElement.style["--dos-border"]'), '#c79748');
+  a.run('applyTheme("light")');
+  assert.equal(a.run('document.documentElement.style["--dos-border"]'), '');
+  a.run('applyTheme("gta6")');
+  const before = a.run('JSON.stringify(document.documentElement.style)');
+  await a.run('createChartImage("light")');
+  assert.equal(a.run('JSON.stringify(document.documentElement.style)'), before);
+  assert.equal(a.run('activeTheme'), 'gta6');
 });
