@@ -1613,7 +1613,7 @@
     box-shadow: inset 0 0 0 2px #050708, 0 3px 0 #030607, 0 8px 18px #0008, 0 5px 12px #00aaff20;
   }
   [data-theme="plotmaxxing"] .chart-panel {
-    background: var(--panel) url("assets/alphamale.png") left bottom / 50% auto no-repeat;
+    background: var(--panel) url("assets/alphamale.webp") left bottom / 50% auto no-repeat;
   }
   [data-theme="plotmaxxing"] canvas { background: transparent; }
   [data-theme="plotmaxxing"] .chart-toolbar {
@@ -1671,7 +1671,7 @@
   [data-theme="plotmaxxing"] .controls {
     background:
       linear-gradient(#15191c, transparent 35%) bottom / 100% auto no-repeat,
-      url("assets/dumbell.png") center bottom / 100% auto no-repeat,
+      url("assets/dumbell.webp") center bottom / 100% auto no-repeat,
       repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 4px),
       #15191c;
     background-attachment: scroll;
@@ -1770,7 +1770,7 @@
   
   [data-theme="gta6"] body {
     background: linear-gradient(180deg, #f34c9433, #160f26cc 38%, #160f26ee),
-      url("assets/gta6-sunset.png") center 80% / cover fixed;
+      url("assets/gta6-sunset.webp") center 80% / cover fixed;
   }
   [data-theme="gta6"] .brand-logo,
   [data-theme="gta6"] #brandName { display: none; }
@@ -1785,7 +1785,7 @@
   }
   [data-theme="gta6"] .chart-panel {
     background: linear-gradient(#1b123540, #1b123530),
-      url("assets/gta6-sunset.png") center bottom / cover;
+      url("assets/gta6-sunset.webp") center bottom / cover;
   }
   [data-theme="gta6"] canvas { background: transparent; }
   [data-theme="gta6"] .copy-button,

@@ -145,7 +145,7 @@ const THEMES = {
   "showCopyOptions": true,
   "slogan": "No pain. No gain. Just Plot.",
   "transparentChart": true,
-  "markerImage": "assets/bicep.png",
+  "markerImage": "assets/bicep.webp",
   "allowedFits": [
     "none",
     "exponentialE",
