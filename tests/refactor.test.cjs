@@ -2139,3 +2139,82 @@ test('English slogans stay unchanged when switching UI languages', async () => {
     assert.equal(a.elements.slogan.textContent, slogan, theme);
   }
 });
+
+
+test('redraws and notifications do not scan UI text; theme and language changes do', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.run(`
+    globalThis.uiScans = { translations: 0, text: 0 };
+    const queryUI = document.querySelectorAll;
+    document.querySelectorAll = selector => { uiScans.translations++; return queryUI(selector); };
+    document.createTreeWalker = () => {
+      uiScans.text++;
+      return { nextNode: () => false };
+    };
+  `);
+  a.input(0, 'x', '1'); a.input(0, 'y', '2');
+  a.setting('fitType', 'linear');
+  a.run('draw(); addSeries(); setCopyStatus("tableCopyStatus", t("status.copyFailed"));');
+  assert.equal(a.run('uiScans.translations'), 0);
+  assert.equal(a.run('uiScans.text'), 0);
+  // New row labels still get translated locally without scanning the document.
+  assert.equal(a.cell(0, 'x').getAttribute('aria-label'), a.run('t("row.x")'));
+  a.run('applyTheme("dark")');
+  assert.equal(a.run('uiScans.translations'), 1);
+  assert.equal(a.run('uiScans.text'), 1);
+  a.run('I18n.setLanguage("en")');
+  assert.equal(a.run('uiScans.translations'), 2);
+  assert.equal(a.run('uiScans.text'), 2);
+});
+
+test('targeted C64 messages retain original spelling across theme and language changes', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.setting('xTitle', 'lämpötila (°C)');
+  // Give the existing DOM adapter real text-node replacement semantics for this test.
+  a.run(`
+    const tracked = [document.createElement('span'), ...['clearBtn', 'fitEquation', 'gridStatus',
+      'tableCopyStatus', 'tableXHeader'].map(id => document.getElementById(id))];
+    tracked[0].textContent = 'Näytä';
+    for (const element of tracked) {
+      let node = { nodeValue: element.textContent, parentElement: element };
+      element.closest = () => element === document.getElementById('tableXHeader') ? element : null;
+      Object.defineProperty(element, 'firstChild', { get: () => node.nodeValue ? node : null });
+      Object.defineProperty(element, 'textContent', {
+        get: () => node.nodeValue,
+        set: value => { node = { nodeValue: String(value), parentElement: element }; }
+      });
+    }
+    globalThis.staticLabel = tracked[0];
+    document.createTreeWalker = () => {
+      const nodes = tracked.map(element => element.firstChild).filter(Boolean);
+      let index = 0;
+      return { currentNode: null, nextNode() { this.currentNode = nodes[index++]; return !!this.currentNode; } };
+    };
+    applyTheme('c64'); addSeries();
+    setCopyStatus('tableCopyStatus', t('status.copyFailed'));
+  `);
+  a.setting('fitType', 'linear');
+  a.setting('xStep', '0.001');
+  assert.equal(a.run('staticLabel.textContent'), 'Nayta');
+  assert.equal(a.elements.clearBtn.textContent, 'Tyhjenna sarja');
+  const originals = {};
+  for (const id of ['clearBtn', 'fitEquation', 'gridStatus', 'tableCopyStatus']) {
+    originals[id] = a.run(`themeTextSources.get(document.getElementById('${id}').firstChild).source`);
+    assert(originals[id].length > 0);
+    assert.equal(a.elements[id].textContent, a.run(`c64DisplayText(${JSON.stringify(originals[id])})`));
+  }
+  assert.equal(a.elements.tableXHeader.textContent, 'lämpötila (°C)');
+  a.run('applyTheme("light")');
+  assert.equal(a.run('staticLabel.textContent'), 'Näytä');
+  for (const [id, source] of Object.entries(originals)) assert.equal(a.elements[id].textContent, source, id);
+  const state = a.run('JSON.stringify(appState)');
+  a.run('applyTheme("c64"); I18n.setLanguage("en")');
+  assert.equal(a.elements.tableCopyStatus.textContent, a.run('t("status.copyFailed")'));
+  a.run('I18n.setLanguage("fi")');
+  assert.equal(a.elements.clearBtn.textContent, 'Tyhjenna sarja');
+  assert.equal(a.elements.tableCopyStatus.textContent, 'Kopiointi epaonnistui');
+  assert.equal(a.run('JSON.stringify(appState)'), state);
+  assert.equal(a.elements.xTitle.value, 'lämpötila (°C)');
+});

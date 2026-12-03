@@ -156,7 +156,6 @@
     "error.axisStepSmall": "Virhe: {axis}-akselin askel on liian pieni.",
     "error.axisStepPositive": "Virhe: {axis}-akselin askeleen on oltava positiivinen luku. Kuvaaja käyttää viimeistä kelvollista askelta {step}.",
     "error.openLink": "Jakolinkin avaaminen epäonnistui. {error}",
-    "symbol.description": "{symbol}: {description}",
     "defaults.xTitle": "aika (s)",
     "defaults.yTitle": "matka (m)",
     "theme.geoplot99": "World Wide Web",

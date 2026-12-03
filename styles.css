@@ -327,12 +327,6 @@
     outline-offset: -2px;
   }
 
-  .axis-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
   .axis-step-row {
     display: grid;
     grid-template-columns: 1fr 0.82fr;
@@ -572,11 +566,6 @@
     font-weight: 500;
     line-height: 1.3;
     transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-  }
-
-  .primary {
-    background: var(--accent);
-    color: #fff;
   }
 
   .secondary {
@@ -991,7 +980,6 @@
       z-index: 3;
     }
 
-    .axis-grid,
     .axis-step-row {
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -1076,7 +1064,6 @@
       min-height: 300px;
     }
 
-    .axis-grid,
     .axis-step-row {
       grid-template-columns: 1fr;
     }

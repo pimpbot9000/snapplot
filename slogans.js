@@ -42,5 +42,5 @@ const slogans = [
     "Yippee-ki-yay, motherplotter!",
     "Plot me like one of your French girls.",
     "We suffer more in extrapolation than in reality",
-    "It is not the data that disturbs us, but our interpretation of it."
+    "It is not the data that disturbs us, but our interpretation of it.",
 ];

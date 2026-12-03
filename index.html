@@ -485,7 +485,7 @@ function updateSeriesLabels() {
   tabs.hidden = !multiple;
   document.getElementById("seriesProperties").hidden = !multiple;
   document.getElementById("seriesFitContext").hidden = !multiple;
-  document.getElementById("clearBtn").textContent = multiple ? t("clear.series") : t("clear");
+  setThemeText(document.getElementById("clearBtn"), multiple ? t("clear.series") : t("clear"));
   document.getElementById("clearBtn").title = multiple ? t("clear.selected") : t("clear.table");
   document.getElementById("copyTableBtn").title = multiple ? t("copy.selected") : t("copy.table");
   tabs.replaceChildren();
@@ -754,7 +754,7 @@ function solveLinearSystem(A, b) {
 
 
 function setFitMessage(element, text) {
-  element.textContent = text;
+  setThemeText(element, text);
   element.style.color = text.startsWith(t("error.prefix")) ? "#dc2626" : "";
 }
 
@@ -1358,9 +1358,17 @@ function c64DisplayText(text) {
 
 // Keep source text on each node so changing themes never loses Finnish spelling.
 const themeTextSources = new WeakMap();
+// Dynamic messages update only their own text node. Retain the source for theme changes.
+function setThemeText(element, text) {
+  const source = String(text);
+  const display = activeTheme === "c64" ? c64DisplayText(source) : source;
+  if (element.textContent !== display) element.textContent = display;
+  if (element.firstChild) themeTextSources.set(element.firstChild, { source, display });
+}
+
+// Full UI text refresh is only needed when the theme or language changes.
 function refreshThemeText() {
   document.documentElement.style.setProperty("--dos-edition-label", JSON.stringify(" " + t("theme.msdosEdition")));
-  I18n.apply();
   if (!document.createTreeWalker) return;
   const walker = document.createTreeWalker(document.body, 4);
   while (walker.nextNode()) {
@@ -1417,6 +1425,7 @@ function applyTheme(theme) {
   document.getElementById("themeSelect").value = theme;
   document.getElementById("chartCopyOptionsBtn").hidden = theme === "light";
   setChartCopyMenuOpen(false);
+  I18n.apply();
   refreshThemeText();
 }
 
@@ -1460,10 +1469,9 @@ function draw() {
     seriesResults, appState.activeSeriesId, appState.trace, palette);
   currentTraceGeometry = result.traceGeometry;
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
-  document.getElementById("gridStatus").textContent =
-    [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage;
+  setThemeText(document.getElementById("gridStatus"),
+    [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
-  refreshThemeText();
 }
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
@@ -1983,9 +1991,8 @@ function setCopyStatus(id, message, { error = false, timeout = 0 } = {}) {
   statusTimers.delete(id);
   const element = document.getElementById(id);
   statusMessages.set(id, message);
-  element.textContent = message;
+  setThemeText(element, message);
   element.classList.toggle("grid-warning", error);
-  refreshThemeText();
   if (timeout) statusTimers.set(id, setTimeout(() => {
     statusMessages.delete(id);
     element.textContent = "";
@@ -2618,7 +2625,6 @@ document.getElementById("aboutLink").addEventListener("click", event => {
     || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
     || typeof aboutDialog.showModal !== "function") return;
   event.preventDefault();
-  refreshThemeText();
   aboutDialog.showModal();
   aboutDialog.scrollTop = 0;
   document.getElementById("aboutFrame").setAttribute("src", "about.html#embedded");
@@ -2756,8 +2762,9 @@ I18n.subscribe(() => {
   updateSeriesLabels();
   refreshSlogan();
   for (const [id, message] of statusMessages) {
-    document.getElementById(id).textContent = I18n.retranslate(message);
+    setThemeText(document.getElementById(id), I18n.retranslate(message));
   }
+  refreshThemeText();
   draw();
 });
 const startupReady = initializeApp();

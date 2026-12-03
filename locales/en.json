@@ -156,7 +156,6 @@
     "error.axisStepSmall": "Error: the {axis}-axis step is too small.",
     "error.axisStepPositive": "Error: the {axis}-axis step must be positive. The chart uses the last valid step {step}.",
     "error.openLink": "Opening the share link failed. {error}",
-    "symbol.description": "{symbol}: {description}",
     "defaults.xTitle": "time (s)",
     "defaults.yTitle": "distance (m)",
     "theme.geoplot99": "World Wide Web",
