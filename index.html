@@ -31,7 +31,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/></circle>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/></circle>
   </svg>
-  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.png" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan">Zero Fuss, Just Plot!</div></div>
+  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.png" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.png" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan" lang="en">Zero Fuss. Just Plot!</div></div>
   <div class="header-controls">
   <div class="header-links">
     <div class="language-control" id="languageSelect" role="group" aria-label="Language" data-i18n-aria-label="language"></div>
@@ -372,6 +372,7 @@
 </dialog>
 <script src="locales/catalog.js"></script>
 <script src="i18n.js"></script>
+<script src="slogans.js"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -405,53 +406,11 @@ const axisStepErrors = { x: "", y: "" };
 const axisCommitters = new Map();
 const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
 const axisDrafts = {};
-const slogans = [
-    "slogan.random.0",
-    "slogan.random.1",
-    "slogan.random.2",
-    "slogan.random.3",
-    "slogan.random.4",
-    "slogan.random.5",
-    "slogan.random.6",
-    "slogan.random.7",
-    "slogan.random.8",
-    "slogan.random.9",
-    "slogan.random.10",
-    "slogan.random.11",
-    "slogan.random.12",
-    "slogan.random.13",
-    "slogan.random.14",
-    "slogan.random.15",
-    "slogan.random.16",
-    "slogan.random.17",
-    "slogan.random.18",
-    "slogan.random.19",
-    "slogan.random.20",
-    "slogan.random.21",
-    "slogan.random.22",
-    "slogan.random.23",
-    "slogan.random.24",
-    "slogan.random.25",
-    "slogan.random.26",
-    "slogan.random.27",
-    "slogan.random.28",
-    "slogan.random.29",
-    "slogan.random.30",
-    "slogan.random.31",
-    "slogan.random.32",
-    "slogan.random.33",
-    "slogan.random.34",
-    "slogan.random.35",
-    "slogan.random.36",
-    "slogan.random.37",
-    "slogan.random.38"
-];
 
-const sloganKey = Math.random() < 0.05
+const slogan = Math.random() < 0.05
     ? slogans[1 + Math.floor(Math.random() * (slogans.length - 1))]
     : slogans[0];
 
-const slogan = t(sloganKey);
 document.getElementById("slogan").textContent = slogan;
 
 function activeSeries() {
@@ -1416,16 +1375,16 @@ function refreshThemeText() {
 }
 
 function refreshSlogan(theme = activeTheme) {
-  document.getElementById("slogan").textContent = theme === "cyberpunk" ? t("slogan.theme.0")
-    : theme === "kpop" ? t("slogan.theme.1")
-    : theme === "matrix" ? t("slogan.theme.2")
-    : theme === "plotmaxxing" ? t("slogan.theme.3")
-    : theme === "gta6" ? t("slogan.theme.4")
-    : ["msdos", "msdos-amber"].includes(theme) ? t("slogan.theme.5")
-    : theme === "c64" ? t("slogan.theme.6")
-    : theme === "barbie" ? t("slogan.theme.7")
-    : theme === "middle-earth" ? t("slogan.theme.8")
-    : theme === "geoplot99" ? t("slogan.theme.9") : t(sloganKey);
+  document.getElementById("slogan").textContent = theme === "cyberpunk" ? "A system of plots interlinked within plots interlinked."
+    : theme === "kpop" ? "No Bias. Just Plot. ♡"
+    : theme === "matrix" ? "Follow the white rabbit."
+    : theme === "plotmaxxing" ? "No pain. No gain. Just Plot."
+    : theme === "gta6" ? "Grand Theft Data."
+    : ["msdos", "msdos-amber"].includes(theme) ? "C:\\> PLOT.EXE "
+    : theme === "c64" ? "*** COMMODORE 64 EDITION ***"
+    : theme === "barbie" ? "Life in plastic. Plot Fantastic!"
+    : theme === "middle-earth" ? "One Plot to Rule Them All."
+    : theme === "geoplot99" ? "Welcome to my Plot Page! [1999]" : slogan;
 }
 
 function applyTheme(theme) {
@@ -2792,7 +2751,7 @@ for (const language of [...I18n.languages].sort((a, b) => a.code === 'fi' ? -1 :
   languageSelect.appendChild(button);
 }
 I18n.subscribe(() => {
-    for (const [code, button] of languageButtons) button.setAttribute("aria-pressed", String(code === I18n.language));
+  for (const [code, button] of languageButtons) button.setAttribute("aria-pressed", String(code === I18n.language));
   // Only repaint UI. Never commit drafts, replace rows, restore a snapshot or reapply a theme.
   updateSeriesLabels();
   refreshSlogan();

@@ -1053,6 +1053,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'locales/catalog.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'slogans.js'), 'utf8'), sandbox);
   vm.runInContext(script, sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const cell = (row, axis) => elements.dataBody.children[row].querySelector('.' + axis + '-input');
@@ -2124,4 +2125,17 @@ test('horizontal minimum controls ticks, sampling, clipping, trace and step vali
   assert.equal(a.elements.xStep.value, '1');
   assert(a.elements.gridStatus.textContent.startsWith('Virhe:'));
   assert(Math.abs(a.run('calculateFixedExponential([{x:-1,y:2}], "exponentialQ", "4").evaluate(-2)') - 1) < 1e-10);
+});
+
+
+test('English slogans stay unchanged when switching UI languages', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  for (const theme of ['light', 'dark', 'cyberpunk', 'kpop', 'matrix', 'plotmaxxing', 'gta6', 'msdos', 'msdos-amber', 'c64', 'barbie', 'middle-earth', 'geoplot99']) {
+    a.run(`applyTheme("${theme}"); I18n.setLanguage("en")`);
+    const slogan = a.elements.slogan.textContent;
+    assert(slogan.length > 0);
+    a.run('I18n.setLanguage("fi")');
+    assert.equal(a.elements.slogan.textContent, slogan, theme);
+  }
 });

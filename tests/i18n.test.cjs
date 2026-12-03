@@ -123,3 +123,28 @@ test('notifications retain message identity while interpolated user names stay v
   assert.equal(a.i18n.retranslate(error), 'Opening the share link failed. The share link is corrupted.');
   assert.equal(a.i18n.retranslate(title), 'Remove series: Tyhjennä');
 });
+
+
+test('locale bundle check accepts LF and CRLF but rejects stale content', () => {
+  const source = read('tools/build-locales.cjs');
+  const bundle = read('locales/catalog.js').replace(/\r\n/g, '\n');
+  function check(contents) {
+    vm.runInNewContext(source, {
+      __dirname: path.join(root, 'tools'),
+      process: { argv: ['node', 'build-locales.cjs', '--check'] },
+      require(name) {
+        if (name !== 'node:fs') return require(name);
+        return {
+          ...fs,
+          readFileSync(file, encoding) {
+            return file === path.join(root, 'locales', 'catalog.js')
+              ? contents : fs.readFileSync(file, encoding);
+          }
+        };
+      }
+    });
+  }
+  assert.doesNotThrow(() => check(bundle));
+  assert.doesNotThrow(() => check(bundle.replace(/\n/g, '\r\n')));
+  assert.throws(() => check(bundle.replace('"copy":', '"obsolete.copy":')), /Locale bundle is stale/);
+});
