@@ -1325,6 +1325,7 @@ test('raw row text survives rerender; deletion, ignore, clear and arrow navigati
   assert.equal(a.run('activeSeries().rows[1].ignored'), true);
   a.elements.dataBody.children[1].querySelector('.delete').emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 5);
+  a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 5);
   assert.equal(a.run('hasEnteredData()'), false);
@@ -1472,6 +1473,7 @@ test('both series draw with distinct colors; trace, clear and table copy use the
   assert(a.commands.some(c => c[0] === 'fillText' && c[1].startsWith('Datasarja 2: y =')));
   assert.equal(a.run('currentTraceGeometry.fitFn(2)'), 6);
   assert((await a.payload()).text.endsWith('1\t3'));
+  a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
   assert.equal(a.run('activeSeries().rows.every(row => row.xText === "")'), true);
   assert.equal(a.run('hasEnteredData()'), true);
@@ -2268,4 +2270,35 @@ test('theme switches replace UI colors and chart export leaves them untouched', 
   await a.run('createChartImage("light")');
   assert.equal(a.run('JSON.stringify(document.documentElement.style)'), before);
   assert.equal(a.run('activeTheme'), 'gta6');
+});
+
+
+test('clear asks only for active-series data and cancellation preserves all state', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.run('globalThis.prompts=[]; window.confirm=message=>{prompts.push(message); return false;}');
+  a.input(0, 'y', '1,');
+  a.elements.addSeriesBtn.emit('click');
+  a.elements.clearBtn.emit('click');
+  assert.equal(a.run('prompts.length'), 0);
+  a.run('selectSeries(appState.series[0].id)');
+  const before = a.run('JSON.stringify(appState)');
+  a.elements.clearBtn.emit('click');
+  assert.equal(a.run('prompts.length'), 1);
+  assert.equal(a.run('prompts[0]'), a.run('t("clear.confirm", {name:seriesName(activeSeries())})'));
+  assert.equal(a.run('JSON.stringify(appState)'), before);
+  assert.equal(a.cell(0, 'y').value, '1,');
+  a.run('I18n.setLanguage("en")');
+  a.elements.clearBtn.emit('click');
+  assert(a.run('prompts[1]').startsWith('Clear the data'));
+  a.run('window.confirm = () => true');
+  a.elements.clearBtn.emit('click');
+  assert.equal(a.run('activeSeries().rows.length'), 5);
+  assert.equal(a.run('seriesHasData(activeSeries())'), false);
+  a.run('window.confirm = () => { throw new Error("Unexpected confirmation"); }');
+  a.elements.clearBtn.emit('click');
+  // Removing an individual populated row remains immediate.
+  a.input(0, 'x', '2');
+  a.elements.dataBody.children[0].querySelector('.delete').emit('click');
+  assert.equal(a.run('activeSeries().rows.length'), 4);
 });

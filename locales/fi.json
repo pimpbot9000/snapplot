@@ -43,6 +43,7 @@
     "share": "Jaa kuvaaja",
     "data": "Data",
     "clear": "Tyhjennä",
+    "clear.confirm": "Tyhjennetäänkö datasarjan ”{name}” tiedot? Tyhjennystä ei voi perua.",
     "clear.series": "Tyhjennä sarja",
     "clear.selected": "Tyhjennä valittu datasarja",
     "clear.table": "Tyhjennä taulukko",

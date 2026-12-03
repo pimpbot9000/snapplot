@@ -43,6 +43,7 @@
     "share": "Share chart",
     "data": "Data",
     "clear": "Clear",
+    "clear.confirm": "Clear the data in series “{name}”? This cannot be undone.",
     "clear.series": "Clear series",
     "clear.selected": "Clear selected data series",
     "clear.table": "Clear table",
