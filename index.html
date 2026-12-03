@@ -1613,14 +1613,14 @@ function drawGridAndAxes(ctx, layout, chart) {
   }
 
   // Draw the two axes with slightly overlapping ends at the default corner.
-  verticalLine(yAxisX, margin.top, margin.top + plotH + (xAxisY === margin.top + plotH ? 1 : 0), 2, layout.palette.axes);
-  horizontalLine(xAxisY, margin.left - (yAxisX === margin.left ? 1 : 0), margin.left + plotW, 2, layout.palette.axes);
+  verticalLine(yAxisX, margin.top, margin.top + plotH + (xAxisY === margin.top + plotH ? 1 : 0), 1.6, layout.palette.axes);
+  horizontalLine(xAxisY, margin.left - (yAxisX === margin.left ? 1 : 0), margin.left + plotW, 1.6 , layout.palette.axes);
 
   for (const x of xTicks.values) {
-    verticalLine(sx(x), xAxisY, xAxisY + 6, 1.5, layout.palette.axes);
+    verticalLine(sx(x), xAxisY, xAxisY + 6, 1.4, layout.palette.axes);
   }
   for (const y of yTicks.values) {
-    horizontalLine(sy(y), yAxisX - 6, yAxisX, 1.5, layout.palette.axes);
+    horizontalLine(sy(y), yAxisX - 6, yAxisX, 1.4, layout.palette.axes);
   }
 
   return gridMessage;
@@ -2340,7 +2340,7 @@ function finishAxisEdits() {
 const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART, xTitle: "aika (s)", yTitle: "matka (m)" });
 const MATH_CHART = Object.freeze({
   ...AXES_LINK_DEFAULTS,
-  xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -10, yMax: 10, xStep: 1, yStep: 1,
+  xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -9, yMax: 9, xStep: 1, yStep: 1,
   xAxisPosition: "zero", yAxisPosition: "zero", axisTitlesNearAxes: true, showAdvancedSettings: true
 });
 const AXES_LINK_FIELDS = Object.freeze({
