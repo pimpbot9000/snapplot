@@ -34,10 +34,6 @@
   </svg>
   <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.webp" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.webp" alt="Plotmaxxing"> <span class="kpop-wordmark" lang="ko">퍼즈플롯 ♡</span></h1><div class="tagline" id="slogan" lang="en">Zero Fuss. Just Plot!</div></div>
   <div class="header-controls">
-  <div class="header-links">
-    <div class="language-control" id="languageSelect" role="group" aria-label="Language" data-i18n-aria-label="language"></div>
-    <a href="about.html" id="aboutLink" aria-haspopup="dialog" aria-controls="aboutDialog" data-i18n="about.link">About</a>
-  </div>
   <label class="theme-control" for="themeSelect">
     <select id="themeSelect" aria-label="Teema" data-i18n-aria-label="theme">
       <option value="light" data-i18n="theme.light">Vaalea</option>
@@ -55,6 +51,10 @@
       <option value="gta6" data-i18n="theme.gta6">GTA VI</option>
     </select>
   </label>
+  <div class="header-links">
+    <div class="language-control" id="languageSelect" role="group" aria-label="Language" data-i18n-aria-label="language"></div>
+    <a href="about.html" id="aboutLink" aria-haspopup="dialog" aria-controls="aboutDialog" data-i18n="about.link">About</a>
+  </div>
   </div>
 </div>
 
@@ -79,13 +79,13 @@
           </dialog>
         </div>
         <div class="axis-values">
-        <div class="field">
-          <label for="xMax"><span data-i18n="axis.maximum">Maksimi</span></label>
-          <input id="xMax" type="text" inputmode="decimal" step="any" value="10">
-        </div>
         <div class="field" id="xMinField" hidden>
           <label for="xMin"><span data-i18n="axis.minimum">Minimi</span></label>
           <input id="xMin" type="text" inputmode="decimal" step="any" value="0">
+        </div>
+        <div class="field">
+          <label for="xMax"><span data-i18n="axis.maximum">Maksimi</span></label>
+          <input id="xMax" type="text" inputmode="decimal" step="any" value="10">
         </div>
         <div class="axis-step-row">
           <div class="field">
@@ -117,13 +117,13 @@
           </dialog>
         </div>        
         <div class="axis-values">
-        <div class="field">
-          <label for="yMax"><span data-i18n="axis.maximum">Maksimi</span></label>
-          <input id="yMax" type="text" inputmode="decimal" step="any" value="20">
-        </div>
         <div class="field" id="yMinField" hidden>
           <label for="yMin"><span data-i18n="axis.minimum">Minimi</span></label>
           <input id="yMin" type="text" inputmode="decimal" step="any" value="0">
+        </div>
+        <div class="field">
+          <label for="yMax"><span data-i18n="axis.maximum">Maksimi</span></label>
+          <input id="yMax" type="text" inputmode="decimal" step="any" value="20">
         </div>
         <div class="axis-step-row">
           <div class="field">
@@ -143,12 +143,23 @@
       <div class="option-row">
         <label><input type="checkbox" id="showGrid" checked> <span data-i18n="axis.grid">Ruudukko</span></label>
         <label><input type="checkbox" id="showMinorGrid"> <span data-i18n="axis.minor">Apuruudut</span></label>
-        <label><input type="checkbox" id="showAdvancedSettings" aria-controls="xMinField yMinField axisPositionControls"> <span data-i18n="axis.advanced">Lisäasetukset</span></label>
+        <label><input type="checkbox" id="showMinValues" aria-controls="xMinField yMinField"> <span data-i18n="axis.editMinima">Muuta minimiarvoja</span></label>
       </div>
 
+      <button type="button" class="advanced-toggle" id="showAdvancedSettings" aria-expanded="false" aria-controls="axisPositionControls">
+        <span class="disclosure-arrow" aria-hidden="true">▸</span><span data-i18n="axis.advanced">Lisäasetukset</span>
+      </button>
       <div id="axisPositionControls" hidden>
         <div class="option-row">
           <label><input type="checkbox" id="axisTitlesNearAxes"> <span data-i18n="axis.near">Akselien nimet akselien vieressä</span></label>
+        </div>
+        <div class="option-row">
+          <label><input type="checkbox" id="showAxisArrows"> <span data-i18n="axis.arrows">Näytä akselien nuolet</span></label>
+        </div>
+        <div class="option-row" id="zeroLabelOptions" role="group" aria-labelledby="zeroLabelsHeading">
+          <span id="zeroLabelsHeading" data-i18n="axis.zero">Näytä nolla:</span>
+          <label><input type="checkbox" id="showXZero" checked> <span data-i18n="axis.zeroX">x-akseli</span></label>
+          <label><input type="checkbox" id="showYZero" checked> <span data-i18n="axis.zeroY">y-akseli</span></label>
         </div>
         <div class="field">
           <label for="xAxisPosition"><span data-i18n="axis.xPosition">Vaaka-akselin sijainti</span></label>
@@ -167,6 +178,10 @@
         <div class="field">
           <label for="axisFontSize"><span data-i18n="axis.fontSize">Tekstin koko:</span> <span id="axisFontSizeValue">100</span> %</label>
           <input id="axisFontSize" type="range" min="70" max="160" step="5" value="100">
+        </div>
+        <div class="field">
+          <label for="pointSize"><span data-i18n="points.size">Pisteen koko</span>: <span id="pointSizeValue">100</span> %</label>
+          <input id="pointSize" type="range" min="50" max="150" step="10" value="100">
         </div>
         <!--<p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>-->
       </div>
@@ -245,6 +260,11 @@
               <circle cx="18" cy="19" r="3"/></circle>
             </svg>
           </button>
+          <button type="button" class="secondary share-button" id="downloadSvgBtn" title="Lataa SVG" aria-label="Lataa kuvaaja SVG-tiedostona" data-i18n-title="download.svg" data-i18n-aria-label="download.svgLabel">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
+            </svg>
+          </button>
       </div>
     </section>
 
@@ -310,6 +330,7 @@
           <option value="cubic" data-i18n="fit.cubic">3. asteen polynomi: y = ax³ + bx² + cx + d</option>
           <option value="exponentialE" data-i18n="fit.exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
           <option value="exponentialQ" data-i18n="fit.exponentialQ">Eksponentiaalinen: y = aq^x</option>
+          <option value="power" data-i18n="fit.power">Potenssifunktio: y = ax^q</option>
           <option value="sqrt" data-i18n="fit.sqrt">Neliöjuuri: y = k√x</option>
           <option value="inverse" data-i18n="fit.inverse">Kääntäen verrannollisuus: y = k/x</option>       
         </select>
@@ -327,8 +348,17 @@
         <label for="initialValue"><span data-i18n="fit.initial">Alkuarvo</span></label>
         <input id="initialValue" type="text" inputmode="decimal" value="1" disabled>
       </div>
+      <div class="field" id="powerConstraintField" style="display:none;">
+        <label><input type="checkbox" id="fixExponent"> <span data-i18n="fit.fixExponent">Lukitse eksponentti</span></label>
+        <label for="exponent"><span data-i18n="fit.exponent">Eksponentti q</span></label>
+        <input id="exponent" type="text" inputmode="decimal" value="2" disabled>
+        <p class="hint" id="powerFitHint" data-i18n="fit.powerFreeHint">Vapaa eksponentti: sovituksessa käytetään pisteitä, joilla x &gt; 0 ja y &gt; 0.</p>
+      </div>
       <div id="fitHeading" role="heading" aria-level="2" hidden><span data-i18n="fit.fitted">Sovitettu käyrä</span></div>
       <div id="fitEquation"></div>
+      <div class="option-row" id="showFitParametersField" style="display:none;">
+        <label><input type="checkbox" id="showFitParameters"> <span data-i18n="fit.showParameters">Näytä parametrien arvot</span></label>
+      </div>
       <div class="option-row" id="showFitEquationField" style="display:none;">
         <label><input type="checkbox" id="showFitEquation"> <span data-i18n="fit.showEquation">Näytä yhtälö kuvaajassa</span></label>
       </div>
@@ -374,6 +404,7 @@
 <script src="locales/catalog.js"></script>
 <script src="i18n.js"></script>
 <script src="slogans.js"></script>
+<script src="svg-export.js"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -385,8 +416,8 @@ const AXIS_FIELDS = ["xMin", "xMax", "yMin", "yMax", "xStep", "yStep"];
 const DEFAULT_CHART = Object.freeze({
   xTitle: t("defaults.xTitle"), yTitle: t("defaults.yTitle"), xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
   xMinorDivisions: 2, yMinorDivisions: 2,
-  axisFontSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false,
-  xAxisPosition: "edge", yAxisPosition: "edge", axisTitlesNearAxes: false
+  axisFontSize: 100, pointSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false, showMinValues: false,
+  xAxisPosition: "edge", yAxisPosition: "edge", axisTitlesNearAxes: false, showAxisArrows: false, showXZero: true, showYZero: true
 });
 
 document.getElementById("xTitle").value = DEFAULT_CHART.xTitle;
@@ -426,7 +457,7 @@ function createSeries(number, id, rowCount = 5) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length],
     rows: Array.from({ length: rowCount }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, fixInitialValue: false, initialValue: "1", initialValueEdited: false }
+    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false }
   };
 }
 
@@ -471,8 +502,11 @@ function syncActiveSeriesControls() {
   document.getElementById("fitType").value = series.fit.type;
   document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
+  document.getElementById("showFitParameters").checked = series.fit.showParameters;
   document.getElementById("fixInitialValue").checked = series.fit.fixInitialValue;
   document.getElementById("initialValue").value = series.fit.initialValue;
+  document.getElementById("fixExponent").checked = series.fit.fixExponent;
+  document.getElementById("exponent").value = series.fit.exponent;
   setCopyStatus("tableCopyStatus", "");
   updateSeriesLabels();
   updateOriginConstraintVisibility();
@@ -510,7 +544,7 @@ const preparedSeriesCache = new WeakMap();
 function prepareSeries(series) {
   // Keys include raw input, so incomplete edits and direct snapshot restores cannot leave stale fits.
   const rowsKey = JSON.stringify(series.rows.map(({ xText, yText, ignored }) => [xText, yText, ignored]));
-  const fitKey = JSON.stringify([I18n.language, series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue]);
+  const fitKey = JSON.stringify([I18n.language, series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue, series.fit.fixExponent, series.fit.exponent]);
   let cached = preparedSeriesCache.get(series);
   if (!cached || cached.rowsKey !== rowsKey) {
     cached = { rowsKey, points: parseSeriesRows(series.rows) };
@@ -521,15 +555,16 @@ function prepareSeries(series) {
     cached.fitKey = fitKey;
   }
   return { id: series.id, name: seriesName(series), color: series.color,
-    points: cached.points, fit: cached.fit, showEquation: series.fit.showEquation };
+    points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
+      ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation };
 }
 
 // DOM adapters: these are the only readers of settings controls.
 function updateSetting(id, userEdit = false) {
   const element = document.getElementById(id);
-  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation", fixInitialValue: "fixInitialValue", initialValue: "initialValue" };
+  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation", showFitParameters: "showParameters", fixInitialValue: "fixInitialValue", initialValue: "initialValue", fixExponent: "fixExponent", exponent: "exponent" };
   if (id in fitKeys) {
-    activeSeries().fit[fitKeys[id]] = (id === "fitType" || id === "initialValue") ? element.value : element.checked;
+    activeSeries().fit[fitKeys[id]] = (id === "fitType" || id === "initialValue" || id === "exponent") ? element.value : element.checked;
     if (id === "initialValue" && userEdit) activeSeries().fit.initialValueEdited = true;
   } else if (["xMin", "xMax", "yMin", "yMax"].includes(id)) {
     const value = parseNum(element.value);
@@ -542,8 +577,10 @@ function updateSetting(id, userEdit = false) {
     appState.chart[id] = Number.isFinite(value) && value >= 1
       ? Math.min(AXIS_POLICY.maxMinorDivisions, Math.round(value)) : 2;
     if (value > AXIS_POLICY.maxMinorDivisions) element.value = String(AXIS_POLICY.maxMinorDivisions);
-  } else if (id === "showGrid" || id === "showMinorGrid" || id === "showAdvancedSettings" || id === "axisTitlesNearAxes") {
+  } else if (id === "showGrid" || id === "showMinorGrid" || id === "showMinValues" || id === "axisTitlesNearAxes" || id === "showAxisArrows" || id === "showXZero" || id === "showYZero") {
     appState.chart[id] = element.checked;
+  } else if (id === "pointSize") {
+    appState.chart.pointSize = Math.max(50, Math.min(150, Number(element.value) || 100));
   } else if (id === "axisFontSize") {
     appState.chart[id] = Number(element.value) || 100;
   } else {
@@ -696,9 +733,10 @@ function syncTableHeaders() {
 
 function syncAdvancedSettings() {
   for (const axis of ["x", "y"]) {
-    document.getElementById(`${axis}MinField`).hidden = !appState.chart.showAdvancedSettings;
+    document.getElementById(`${axis}MinField`).hidden = !appState.chart.showMinValues;
   }
   document.getElementById("axisPositionControls").hidden = !appState.chart.showAdvancedSettings;
+  document.getElementById("showAdvancedSettings").setAttribute("aria-expanded", String(appState.chart.showAdvancedSettings));
 }
 
 // Pure data conversion; the source rows and their order are never modified.
@@ -816,6 +854,11 @@ function formatPolynomial(coeffs, powers) {
     .join("");
 }
 
+function formatFitParameters(fit) {
+  if (!fit.model || !fit.parameters) return fit.equation;
+  return [fit.model, ...Object.entries(fit.parameters).map(([name, value]) => `${name} = ${fmt(value)}`)].join("\n");
+}
+
 function fitFailure(error) {
   return { evaluate: null, equation: "", error };
 }
@@ -823,7 +866,11 @@ function fitFailure(error) {
 function calculatePolynomialFit(data, powers, errorMessage) {
   const result = fitPolynomialPowers(data, powers);
   if (!result) return fitFailure(errorMessage);
-  return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null };
+  const names = powers[0] === 1 ? ["k", "b"] : ["a", "b", "c", "d"];
+  const variable = power => ({ 0: "", 1: "x", 2: "x²", 3: "x³" })[power];
+  const model = "y = " + powers.map((power, i) => names[i] + variable(power)).join(" + ");
+  return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null,
+    model, parameters: Object.fromEntries(result.coeffs.map((value, i) => [names[i], value])) };
 }
 
 function calculateFixedExponential(points, type, initialValue) {
@@ -849,6 +896,8 @@ function calculateFixedExponential(points, type, initialValue) {
   }
   return {
     evaluate: x => x === 0 ? a : Math.exp(logA + slope * (x / scale)),
+    model: type === "exponentialE" ? "y = ae^(bx)" : "y = a·q^x",
+    parameters: type === "exponentialE" ? { a, b } : { a, q },
     equation: type === "exponentialE" ? `y = ${fmt(a)}e^(${fmt(b)}x)` : `y = ${fmt(a)}·${fmt(q)}^x`,
     error: null
   };
@@ -873,17 +922,67 @@ function calculateExponentialFit(points, type) {
     return fitFailure(t("error.expValues"));
   }
   return type === "exponentialE"
-    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e^(${fmt(b)}x)`, error: null }
-    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}^x`, error: null };
+    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e^(${fmt(b)}x)`, model: "y = ae^(bx)", parameters: { a, b }, error: null }
+    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}^x`, model: "y = a·q^x", parameters: { a, q }, error: null };
 }
 
-function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1" }) {
+function calculatePowerFit(points, fixed, exponent) {
+  let a, q, logA;
+  if (fixed) {
+    q = parseNum(exponent);
+    if (!Number.isFinite(q)) return fitFailure(t("error.powerExponent"));
+    const data = points.filter(p => (p.x >= 0 || Number.isInteger(q)) && !(p.x === 0 && q < 0));
+    if (!data.length) return fitFailure(t("error.powerPoints"));
+    const basis = data.map(p => Math.pow(p.x, q));
+    if (!basis.every(Number.isFinite)) return fitFailure(t("error.fitValues"));
+    const scale = basis.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    if (!scale) return fitFailure(t("error.powerPoints"));
+    const yScale = data.reduce((max, p) => Math.max(max, Math.abs(p.y)), 0) || 1;
+    let numerator = 0, denominator = 0;
+    for (let i = 0; i < data.length; i++) {
+      const z = basis[i] / scale;
+      numerator += z * (data[i].y / yScale);
+      denominator += z * z;
+    }
+    a = (numerator / denominator) * yScale / scale;
+  } else {
+    // Linear least squares in log space: ln(y) = ln(a) + q ln(x).
+    const data = points.filter(p => p.x > 0 && p.y > 0);
+    if (data.length < 2) return fitFailure(t("error.powerDistinct"));
+    const logs = data.map(p => ({ x: Math.log(p.x), y: Math.log(p.y) }));
+    const meanX = logs.reduce((sum, p) => sum + p.x, 0) / logs.length;
+    const meanY = logs.reduce((sum, p) => sum + p.y, 0) / logs.length;
+    let numerator = 0, denominator = 0;
+    for (const p of logs) {
+      numerator += (p.x - meanX) * (p.y - meanY);
+      denominator += (p.x - meanX) ** 2;
+    }
+    if (!denominator) return fitFailure(t("error.powerDistinct"));
+    q = numerator / denominator;
+    logA = meanY - q * meanX;
+    a = Math.exp(logA);
+    if (a === 0) return fitFailure(t("error.fitValues"));
+  }
+  if (!Number.isFinite(a) || !Number.isFinite(q)) return fitFailure(t("error.fitValues"));
+  return {
+    evaluate: x => {
+      if ((x < 0 && (!fixed || !Number.isInteger(q))) || (x === 0 && q < 0)) return NaN;
+      return fixed || x === 0 ? a * Math.pow(x, q) : Math.exp(logA + q * Math.log(x));
+    },
+    equation: `y = ${fmt(a)}x^(${fmt(q)})`, model: "y = ax^q", parameters: { a, q },
+    error: null, discontinuities: q < 0 ? [0] : []
+  };
+}
+
+function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1", fixExponent = false, exponent = "2" }) {
   const fitData = points.filter(point => !point.ignored);
+  if (fitType === "power") return calculatePowerFit(fitData, fixExponent, exponent);
   if (fixInitialValue && (fitType === "exponentialE" || fitType === "exponentialQ")) {
     return calculateFixedExponential(fitData, fitType, initialValue);
   }
   let fitFn = null;
   let equation = "";
+  let model = "", parameters = null;
   let error = null;
 
   if (fitType === "linear") {
@@ -951,6 +1050,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
         if (!Number.isFinite(k)) return fitFailure(t("error.sqrtValues"));
         fitFn = x => k * Math.sqrt(x);
         equation = `y = ${fmt(k)}√x`;
+        model = "y = k√x"; parameters = { k };
       }
     }
   }
@@ -975,6 +1075,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
           return k / x;
         };
         equation = `y = ${fmt(k)}/x`;
+        model = "y = k/x"; parameters = { k };
       } else {
         fitFn = null;
         error = t("error.fit");
@@ -987,7 +1088,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       ? t("error.sqrtPoint")
       : t("error.fitValues")));
   }
-  return { evaluate: fitFn, equation, error, discontinuities: fitType === "inverse" ? [0] : [] };
+  return { evaluate: fitFn, equation, model, parameters, error, discontinuities: fitType === "inverse" ? [0] : [] };
 }
 
 function updateOriginConstraintVisibility() {
@@ -998,8 +1099,12 @@ function updateOriginConstraintVisibility() {
   document.getElementById("exponentialConstraintField").style.display =
     (fitType === "exponentialE" || fitType === "exponentialQ") ? "block" : "none";
   document.getElementById("initialValue").disabled = !activeSeries().fit.fixInitialValue;
+  document.getElementById("powerConstraintField").style.display = fitType === "power" ? "block" : "none";
+  document.getElementById("exponent").disabled = !activeSeries().fit.fixExponent;
+  I18n.bind(document.getElementById("powerFitHint"), activeSeries().fit.fixExponent ? "fit.powerFixedHint" : "fit.powerFreeHint");
   document.getElementById("fitHeading").hidden = fitType === "none";
   document.getElementById("showFitEquationField").style.display = fitType === "none" ? "none" : "flex";
+  document.getElementById("showFitParametersField").style.display = fitType === "none" ? "none" : "flex";
   field.style.display = (fitType === "quadraticGeneral" || fitType === "cubic")
     ? "block"
     : "none";
@@ -1411,6 +1516,7 @@ function draw() {
   setThemeText(document.getElementById("gridStatus"),
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
+  document.getElementById("pointSizeValue").textContent = appState.chart.pointSize;
 }
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
@@ -1480,18 +1586,20 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   if (availableWidth <= 2 * padding || seriesResults.length === 0) return;
   ctx.save();
   ctx.font = `600 ${responsiveAxisFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
-  const labels = seriesResults.map(series => {
-    const equation = series.showEquation && series.fit.evaluate ? `: ${series.fit.equation}` : "";
-    return `${series.name}${equation}`;
+  const entries = seriesResults.flatMap(series => {
+    const lines = series.showEquation && series.fit.evaluate ? series.fit.equation.split("\n") : [];
+    return [{ text: series.name + (lines.length ? ": " + lines[0] : ""), color: series.color },
+      ...lines.slice(1).map(text => ({ text, color: series.color }))];
   });
+  const labels = entries.map(entry => entry.text);
   const textWidth = labels.reduce((width, label) => Math.max(width, ctx.measureText(label).width), 0);
   const width = Math.min(availableWidth, textWidth + 2 * padding);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
   ctx.fillStyle = layout.palette.overlay;
-  ctx.fillRect(x, y, width, lineHeight * seriesResults.length + 2 * padding);
-  seriesResults.forEach((series, index) => {
-    ctx.fillStyle = series.color;
+  ctx.fillRect(x, y, width, lineHeight * entries.length + 2 * padding);
+  entries.forEach((entry, index) => {
+    ctx.fillStyle = entry.color;
     ctx.fillText(labels[index], x + padding, y + padding + index * lineHeight, width - 2 * padding);
   });
   ctx.restore();
@@ -1537,7 +1645,7 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
   const annotationTop = margin.top + (chart.axisTitlesNearAxes && chart.yTitle.trim()
     ? responsiveTitleFontSize * 1.6 : 0);
   return { cssWidth, cssHeight, xMin, xMax, yMin, yMax, xStep, yStep, margin,
-    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize, palette: CHART_PALETTES.light };
+    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize, pointSize: chart.pointSize ?? 100, palette: CHART_PALETTES.light };
 }
 
 function drawGridAndAxes(ctx, layout, chart) {
@@ -1597,7 +1705,7 @@ function drawGridAndAxes(ctx, layout, chart) {
     ctx.textBaseline = "top";
     const atMovedCrossing = x === 0 && yAxisX !== margin.left && px === yAxisX;
     if (atMovedCrossing) ctx.textAlign = "left";
-    ctx.fillText(fmt(x, 8), px + (atMovedCrossing ? 6 : 0), xAxisY + 10);
+    if (x !== 0 || chart.showXZero !== false) ctx.fillText(fmt(x, 8), px + (atMovedCrossing ? 6 : 0), xAxisY + 10);
   }
 
   for (const y of yTicks.values) {
@@ -1607,23 +1715,62 @@ function drawGridAndAxes(ctx, layout, chart) {
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     // One zero label is enough when both axes meet inside the plot.
-    if (!(y === 0 && xAxisY !== margin.top + plotH && yAxisX !== margin.left && xTicks.values.includes(0))) {
+    if ((y !== 0 || chart.showYZero !== false) && !(y === 0 && xAxisY !== margin.top + plotH && yAxisX !== margin.left && xTicks.values.includes(0) && chart.showXZero !== false)) {
       ctx.fillText(fmt(y, 8), yAxisX - 10, py);
     }
   }
 
-  // Draw the two axes with slightly overlapping ends at the default corner.
-  verticalLine(yAxisX, margin.top, margin.top + plotH + (xAxisY === margin.top + plotH ? 1 : 0), 1.6, layout.palette.axes);
-  horizontalLine(xAxisY, margin.left - (yAxisX === margin.left ? 1 : 0), margin.left + plotW, 1.6 , layout.palette.axes);
+  // Draw each axis and its arrow stem as one pixel-aligned rectangle.
+  const arrow = chart.showAxisArrows ? axisArrowSize(layout) : null;
+  const extension = arrow ? arrow.length - arrow.head / 2 : 0;
+  verticalLine(yAxisX, margin.top - extension, margin.top + plotH + (xAxisY === margin.top + plotH ? 1 : 0), 1.6, layout.palette.axes);
+  horizontalLine(xAxisY, margin.left - (yAxisX === margin.left ? 1 : 0), margin.left + plotW + extension, 1.6 , layout.palette.axes);
 
+  // Overlap ticks through the full axis thickness, including the outer corner pixels.
+  const axisPixelsX = Math.max(1, Math.round(1.6 * scaleX));
+  const axisPixelsY = Math.max(1, Math.round(1.6 * scaleY));
+  const tickTop = Math.round(xAxisY * scaleY - axisPixelsY / 2) / scaleY;
+  const tickRight = (Math.round(yAxisX * scaleX - axisPixelsX / 2) + axisPixelsX) / scaleX;
   for (const x of xTicks.values) {
-    verticalLine(sx(x), xAxisY, xAxisY + 6, 1.4, layout.palette.axes);
+    verticalLine(sx(x), tickTop, xAxisY + 6, 1.4, layout.palette.axes);
   }
   for (const y of yTicks.values) {
-    horizontalLine(sy(y), yAxisX - 6, yAxisX, 1.4, layout.palette.axes);
+    horizontalLine(sy(y), yAxisX - 6, tickRight, 1.4, layout.palette.axes);
   }
 
+  if (chart.showAxisArrows) drawAxisArrows(ctx, layout);
   return gridMessage;
+}
+
+function axisArrowSize({ margin, responsiveAxisFontSize }) {
+  const length = Math.min(16, responsiveAxisFontSize * 0.9, margin.top - 2, margin.right - 2);
+  return { length, head: length * 0.6, halfWidth: length * 0.22 };
+}
+
+function drawAxisArrows(ctx, layout) {
+  const { margin, plotW } = layout;
+  const { length, head, halfWidth } = axisArrowSize(layout);
+  const { a: scaleX, d: scaleY } = ctx.getTransform();
+  const centered = (value, scale) => {
+    const pixels = Math.max(1, Math.round(1.6 * scale));
+    return (Math.round(value * scale - pixels / 2) + pixels / 2) / scale;
+  };
+  const xAxisY = centered(layout.xAxisY, scaleY);
+  const yAxisX = centered(layout.yAxisX, scaleX);
+  const right = margin.left + plotW;
+  ctx.save();
+  ctx.fillStyle = layout.palette.axes;
+  ctx.beginPath();
+  ctx.moveTo(right + length, xAxisY);
+  ctx.lineTo(right + length - head, xAxisY - halfWidth);
+  ctx.lineTo(right + length - head, xAxisY + halfWidth);
+  ctx.closePath();
+  ctx.moveTo(yAxisX, margin.top - length);
+  ctx.lineTo(yAxisX - halfWidth, margin.top - length + head);
+  ctx.lineTo(yAxisX + halfWidth, margin.top - length + head);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = []) {
@@ -1714,7 +1861,7 @@ function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
   // A numeral's visible height is smaller than its font size. Keep the marker
   // diameter at 70% of that font size, including the user's text-size setting.
-  const radius = layout.responsiveAxisFontSize * 0.35;
+  const radius = layout.responsiveAxisFontSize * 0.35 * ((layout.pointSize ?? 100) / 100);
   const visible = allData.filter(p => p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax);
   const visibleIncluded = visible.filter(p => !p.ignored);
   const visibleIgnored = visible.filter(p => p.ignored);
@@ -1784,11 +1931,12 @@ function drawFitEquation(ctx, layout, fit, showEquation) {
       ctx.font = `600 ${fontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      const textWidth = Math.min(ctx.measureText(equation).width, availableWidth - 2 * padding);
+      const lines = equation.split("\n");
+      const textWidth = Math.min(Math.max(...lines.map(line => ctx.measureText(line).width)), availableWidth - 2 * padding);
       ctx.fillStyle = layout.palette.overlay;
-      ctx.fillRect(textX - padding, textY - padding, textWidth + 2 * padding, fontSize * 1.3 + 2 * padding);
+      ctx.fillRect(textX - padding, textY - padding, textWidth + 2 * padding, fontSize * 1.3 * lines.length + 2 * padding);
       ctx.fillStyle = layout.palette.text;
-      ctx.fillText(equation, textX, textY, availableWidth - 2 * padding);
+      lines.forEach((line, i) => ctx.fillText(line, textX, textY + i * fontSize * 1.3, availableWidth - 2 * padding));
       ctx.restore();
     }
   }
@@ -1811,8 +1959,8 @@ function drawAxisTitles(ctx, layout, chart) {
     ctx.fillText(xTitle, margin.left + plotW - gap, layout.xAxisY - gap, Math.max(1, plotW - 2 * gap));
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(yTitle, layout.yAxisX + gap, margin.top + gap,
-      Math.max(1, layout.cssWidth - layout.yAxisX - 2 * gap));
+    ctx.fillText(yTitle, layout.yAxisX + gap + 4, margin.top + gap - 4,
+      Math.max(1, layout.cssWidth - layout.yAxisX - 2 * gap - 4));
     return;
   }
 
@@ -1902,13 +2050,13 @@ const deferredAxisFields = new Set(AXIS_FIELDS);
 function handleSettingEdit(id) {
   updateSetting(id, true);
   if (id === "xTitle" || id === "yTitle") syncTableHeaders();
-  if (id === "fitType" || id === "fixInitialValue") updateOriginConstraintVisibility();
+  if (id === "fitType" || id === "fixInitialValue" || id === "fixExponent") updateOriginConstraintVisibility();
   if (id === "showMinorGrid") syncMinorGridControls();
-  if (id === "showAdvancedSettings") syncAdvancedSettings();
+  if (id === "showMinValues") syncAdvancedSettings();
   refreshAfterEdit();
 }
 
-["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","showGrid","showMinorGrid","showAdvancedSettings","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showFitEquation","fixInitialValue","initialValue"].forEach(id => {
+["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","pointSize","showGrid","showMinorGrid","showMinValues","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showAxisArrows","showXZero","showYZero","showFitEquation","showFitParameters","fixInitialValue","initialValue","fixExponent","exponent"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
@@ -1919,6 +2067,11 @@ function handleSettingEdit(id) {
   const handleEdit = () => handleSettingEdit(id);
   element.addEventListener("input", handleEdit);
   element.addEventListener("change", handleEdit);
+});
+
+document.getElementById("showAdvancedSettings").addEventListener("click", () => {
+  appState.chart.showAdvancedSettings = !appState.chart.showAdvancedSettings;
+  syncAdvancedSettings();
 });
 
 for (let i = 0; i < 5; i++) addRow();
@@ -1979,6 +2132,43 @@ async function createChartImage(theme = activeTheme) {
   if (!blob) throw new Error(t("error.image"));
   return blob;
 }
+
+async function createChartSvg(theme = activeTheme) {
+  if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error(t("error.theme"));
+  await ensureThemeFont(theme);
+  await ensureThemeMarker(theme);
+  const viewport = chartViewport();
+  const svg = new SvgChartContext(viewport.cssWidth, viewport.cssHeight, document.createElement("canvas").getContext("2d"));
+  // SVG keeps marks as vectors instead of the C64 on-screen raster layer.
+  const palette = { ...CHART_PALETTES[theme], pixelated: false, background: CHART_PALETTES[theme].background || "#ffffff" };
+  renderChart(svg, viewport, appState.chart, appState.series.map(prepareSeries), appState.activeSeriesId, appState.trace, palette);
+  return new Blob([svg.serialize(theme === "c64" ? SVG_C64_FONT : "")], { type: "image/svg+xml;charset=utf-8" });
+}
+
+async function downloadChartSvg() {
+  const button = document.getElementById("downloadSvgBtn");
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const blob = await createChartSvg();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    try {
+      link.href = url;
+      link.download = "fuzzplot.svg";
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    setCopyStatus("shareStatus", t("status.downloaded"), { timeout: 1800 });
+  } catch {
+    setCopyStatus("shareStatus", t("error.svgDownload"), { error: true });
+  } finally { button.disabled = false; }
+}
+document.getElementById("downloadSvgBtn").addEventListener("click", downloadChartSvg);
 
 async function copyChartToClipboard(theme = activeTheme) {
   try {
@@ -2163,10 +2353,10 @@ document.getElementById("seriesColor").addEventListener("input", event => {
 // Versioned sharing format. Internal IDs, DOM state and calculated fits are omitted.
 const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
 const sharedChartKeys = ["xTitle", "yTitle", "xMin", "xMax", "yMin", "yMax", "xStep", "yStep",
-  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "showGrid", "showMinorGrid", "showAdvancedSettings",
-  "xAxisPosition", "yAxisPosition", "axisTitlesNearAxes"];
+  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "pointSize", "showGrid", "showMinorGrid", "showAdvancedSettings", "showMinValues",
+  "xAxisPosition", "yAxisPosition", "axisTitlesNearAxes", "showAxisArrows", "showXZero", "showYZero"];
 const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
-  "cubic", "exponentialE", "exponentialQ", "sqrt", "inverse"];
+  "cubic", "exponentialE", "exponentialQ", "power", "sqrt", "inverse"];
 
 function createSnapshot(state = appState) {
   return validateSnapshot({
@@ -2204,7 +2394,13 @@ function validateSnapshot(value) {
   }
   chart.showAdvancedSettings = c.showAdvancedSettings === undefined
     ? chart.xMin !== 0 || chart.yMin !== 0 : bool(c.showAdvancedSettings);
+  const minimumFields = c.showMinValues === undefined ? false : bool(c.showMinValues);
+  chart.showMinValues = minimumFields || chart.xMin !== 0 || chart.yMin !== 0;
   chart.axisTitlesNearAxes = c.axisTitlesNearAxes === undefined ? false : bool(c.axisTitlesNearAxes);
+  chart.showAxisArrows = c.showAxisArrows === undefined ? false : bool(c.showAxisArrows);
+  const legacyZero = c.showOrigin === undefined ? true : bool(c.showOrigin);
+  chart.showXZero = c.showXZero === undefined ? legacyZero : bool(c.showXZero);
+  chart.showYZero = c.showYZero === undefined ? legacyZero : bool(c.showYZero);
   // Older links could store zero positions behind an unchecked enable box.
   const positionsEnabled = c.customAxisPositions === undefined ? true : bool(c.customAxisPositions);
   for (const key of ["xAxisPosition", "yAxisPosition"]) {
@@ -2214,6 +2410,7 @@ function validateSnapshot(value) {
   }
   for (const key of ["xMinorDivisions", "yMinorDivisions"]) chart[key] = number(c[key], 1, AXIS_POLICY.maxMinorDivisions, true);
   chart.axisFontSize = number(c.axisFontSize, 70, 160);
+  chart.pointSize = c.pointSize === undefined ? 100 : number(c.pointSize, 50, 150);
   for (const key of ["showGrid", "showMinorGrid"]) chart[key] = bool(c[key]);
   if (!Array.isArray(value.series) || !value.series.length || value.series.length > SHARE_LIMITS.series) invalid();
   let rowCount = 0;
@@ -2233,7 +2430,10 @@ function validateSnapshot(value) {
     const f = object(raw.fit);
     if (!sharedFitTypes.includes(f.type)) invalid();
     const fit = { type: f.type, throughOrigin: bool(f.throughOrigin), showEquation: bool(f.showEquation),
+      showParameters: f.showParameters === undefined ? false : bool(f.showParameters),
       fixInitialValue: bool(f.fixInitialValue), initialValue: text(f.initialValue, 128),
+      fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
+      exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
       initialValueEdited: bool(f.initialValueEdited) };
     return { number: n, name: text(raw.name, 200), color, rows, fit };
   });
@@ -2299,6 +2499,7 @@ function stateFromSnapshot(snapshot) {
 
 function syncAllControls() {
   for (const key of sharedChartKeys) {
+    if (key === "showAdvancedSettings") continue;
     const element = document.getElementById(key);
     const value = appState.chart[key];
     if (typeof value === "boolean") element.checked = value;
@@ -2341,13 +2542,13 @@ const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART, xTitle: "aika (s)",
 const MATH_CHART = Object.freeze({
   ...AXES_LINK_DEFAULTS,
   xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -9, yMax: 9, xStep: 1, yStep: 1,
-  xAxisPosition: "zero", yAxisPosition: "zero", axisTitlesNearAxes: true, showAdvancedSettings: true
+  xAxisPosition: "zero", yAxisPosition: "zero", axisTitlesNearAxes: true, showAdvancedSettings: true, showMinValues: true
 });
 const AXES_LINK_FIELDS = Object.freeze({
   xt: "xTitle", yt: "yTitle", xmin: "xMin", xmax: "xMax", ymin: "yMin", ymax: "yMax",
   xstep: "xStep", ystep: "yStep", xminor: "xMinorDivisions", yminor: "yMinorDivisions",
-  font: "axisFontSize", grid: "showGrid", minor: "showMinorGrid", advanced: "showAdvancedSettings",
-  xaxis: "xAxisPosition", yaxis: "yAxisPosition", names: "axisTitlesNearAxes"
+  font: "axisFontSize", points: "pointSize", grid: "showGrid", minor: "showMinorGrid", advanced: "showAdvancedSettings", minima: "showMinValues",
+  xaxis: "xAxisPosition", yaxis: "yAxisPosition", names: "axisTitlesNearAxes", arrows: "showAxisArrows", xzero: "showXZero", yzero: "showYZero"
 });
 
 function createAxesSnapshot(chart) {
@@ -2377,6 +2578,12 @@ function decodeAxesLink(payload) {
     if (seen.has(key)) throw new Error(t("error.axesInvalid"));
     seen.add(key);
     if (key === "axes" || key === "tools") continue;
+    if (key === "origin") {
+      if (value !== "0" && value !== "1") throw new Error(t("error.axesInvalid"));
+      if (!params.has("xzero")) chart.showXZero = value === "1";
+      if (!params.has("yzero")) chart.showYZero = value === "1";
+      continue;
+    }
     if (!Object.hasOwn(AXES_LINK_FIELDS, key)) throw new Error(t("error.axesUnknown"));
     const field = AXES_LINK_FIELDS[key];
     const type = typeof AXES_LINK_DEFAULTS[field];

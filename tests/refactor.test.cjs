@@ -656,7 +656,7 @@ test('collapsing and reopening axis controls preserves chart settings, data and 
   assert.equal(a.run('JSON.stringify(appState)'), before);
   assert.equal(a.elements.xStep.value, '1');
   assert.equal(a.elements.gridStatus.textContent, warning);
-  assert.equal(a.elements.showAdvancedSettings.checked, true);
+  assert.equal((a.elements.showAdvancedSettings.getAttribute('aria-expanded') === 'true'), true);
 });
 
 test('axis titles can follow edge or zero axes, leaving room for legends and equations', () => {
@@ -1055,12 +1055,17 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'slogans.js'), 'utf8'), sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, 'themes.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'svg-export.js'), 'utf8'), sandbox);
   vm.runInContext(script, sandbox);
   const run = code => vm.runInContext(code, sandbox);
   const cell = (row, axis) => elements.dataBody.children[row].querySelector('.' + axis + '-input');
   const input = (row, axis, value) => { const e = cell(row, axis); e.value = value; e.emit('input'); };
   const setting = (id, value) => {
     const e = elements[id];
+    if (id === 'showAdvancedSettings') {
+      if ((e.getAttribute('aria-expanded') === 'true') !== value) e.emit('click');
+      return;
+    }
     if (typeof value === 'boolean') e.checked = value; else e.value = String(value);
     e.emit('input'); e.emit('change');
     for (const [id, cb] of [...timers]) { timers.delete(id); cb(); }
@@ -1874,7 +1879,7 @@ test('axes-only links preserve every chart setting and special characters withou
   for (const [field, value] of Object.entries({
     xTitle:'Aika & lämpö °C + Ω # =', yTitle:'', xMin:-10, xMax:30, yMin:-20, yMax:40,
     xStep:5, yStep:5, xMinorDivisions:3, yMinorDivisions:4, axisFontSize:130,
-    showGrid:false, showMinorGrid:true, showAdvancedSettings:true,
+    showGrid:false, showMinorGrid:true, showAdvancedSettings:true, showMinValues:true,
     xAxisPosition:'zero', yAxisPosition:'zero', axisTitlesNearAxes:true
   })) a.setting(field, value);
   a.run('globalThis.CompressionStream=undefined');
@@ -2062,31 +2067,33 @@ test('share links preserve yMin and older links default to zero', async () => {
   assert.equal(old.elements.yAxisPosition.value, 'edge');
 });
 
-test('advanced settings reveal both minima, preserve hidden values and roundtrip through sharing', async () => {
-  const a = boot();
-  assert.equal(a.elements.showAdvancedSettings.checked, false);
-  for (const axis of ['x', 'y']) assert.equal(a.elements[`${axis}MinField`].hidden, true);
-  a.setting('showAdvancedSettings', true);
-  for (const axis of ['x', 'y']) assert.equal(a.elements[`${axis}MinField`].hidden, false);
-  a.setting('xMin', -5); a.setting('yMin', -10);
-  let b = boot('index.html', await a.run('createShareURL()'));
-  await b.run('startupReady');
-  assert.equal(b.elements.showAdvancedSettings.checked, true);
-  assert.equal(b.elements.xMinField.hidden, false);
-  assert.equal(b.elements.yMinField.hidden, false);
-  a.setting('showAdvancedSettings', false);
-  assert.equal(a.elements.xMinField.hidden, true);
-  assert.equal(a.elements.yMinField.hidden, true);
-  assert.equal(a.run('appState.chart.xMin'), -5);
-  assert.equal(a.run('appState.chart.yMin'), -10);
-  b = boot('index.html', await a.run('createShareURL()'));
-  await b.run('startupReady');
-  assert.equal(b.elements.showAdvancedSettings.checked, false);
-  assert.equal(b.elements.xMinField.hidden, true);
-  assert.equal(b.run('appState.chart.xMin'), -5);
-  a.run('globalThis.oldChart = createSnapshot(); delete oldChart.chart.showAdvancedSettings; applySnapshot(oldChart)');
-  assert.equal(a.elements.showAdvancedSettings.checked, true);
-  assert.equal(a.elements.yMinField.hidden, false);
+test('minimum fields and advanced disclosure operate independently and retain settings', async () => {
+ const a=boot();await a.run('startupReady');
+ assert.equal(a.elements.showMinValues.checked,false);
+ assert.equal(a.elements.xMinField.hidden,true);
+ a.elements.showAdvancedSettings.emit('click');
+ assert.equal(a.elements.showAdvancedSettings.getAttribute('aria-expanded'),'true');
+ assert.equal(a.elements.axisPositionControls.hidden,false);
+ assert.equal(a.elements.xMinField.hidden,true);
+ a.setting('showAxisArrows',true);
+ a.setting('showMinValues',true);
+ assert.equal(a.elements.xMinField.hidden,false);assert.equal(a.elements.yMinField.hidden,false);
+ a.setting('xMin',-5);a.setting('yMin',-10);
+ a.elements.showAdvancedSettings.emit('click');
+ assert.equal(a.elements.axisPositionControls.hidden,true);
+ assert.equal(a.elements.showAdvancedSettings.getAttribute('aria-expanded'),'false');
+ assert.equal(a.elements.xMinField.hidden,false);
+ assert.equal(a.run('appState.chart.showAxisArrows'),true);
+ a.setting('showMinValues',false);
+ assert.equal(a.elements.xMinField.hidden,true);
+ assert.equal(a.run('appState.chart.xMin'),-5);
+ const b=boot('index.html',await a.run('createShareURL()'));await b.run('startupReady');
+ assert.equal(b.elements.showMinValues.checked,true);
+ assert.equal(b.elements.xMinField.hidden,false);assert.equal(b.elements.yMinField.hidden,false);
+ assert.equal(b.elements.axisPositionControls.hidden,true);
+ assert.equal(b.run('appState.chart.showAxisArrows'),true);
+ a.run('globalThis.old=createSnapshot();delete old.chart.showMinValues;applySnapshot(old)');
+ assert.equal(a.elements.showMinValues.checked,true);
 });
 
 test('horizontal minimum controls ticks, sampling, clipping, trace and step validation', async () => {
@@ -2301,4 +2308,219 @@ test('clear asks only for active-series data and cancellation preserves all stat
   a.input(0, 'x', '2');
   a.elements.dataBody.children[0].querySelector('.delete').emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 4);
+});
+
+
+test('zero labels are independent and retain legacy sharing defaults', async () => {
+ const a=boot(); await a.run('startupReady');
+ assert.equal(a.elements.showXZero.checked,true);
+ assert.equal(a.elements.showYZero.checked,true);
+ for (const [x,y,count] of [[true,true,2],[true,false,1],[false,true,1],[false,false,0]]) {
+  a.setting('showXZero',x);a.setting('showYZero',y);
+  a.commands.length=0;a.run('draw()');
+  assert.equal(a.commands.filter(c=>c[0]==='fillText'&&c[1]==='0').length,count);
+  assert.equal(a.run('decodeAxesLink(encodeAxesLink(appState.chart)).chart.showXZero'),x);
+  assert.equal(a.run('decodeAxesLink(encodeAxesLink(appState.chart)).chart.showYZero'),y);
+  assert.equal(a.run('validateSnapshot(createSnapshot()).chart.showXZero'),x);
+  assert.equal(a.run('validateSnapshot(createSnapshot()).chart.showYZero'),y);
+ }
+ assert.equal(a.run('decodeAxesLink("axes=1&origin=0").chart.showXZero'),false);
+ assert.equal(a.run('decodeAxesLink("axes=1&origin=0&yzero=1").chart.showYZero'),true);
+ assert.equal(a.run('(()=>{const s=createSnapshot();delete s.chart.showXZero;delete s.chart.showYZero;return validateSnapshot(s).chart.showYZero;})()'),true);
+ assert.equal(a.run('(()=>{const s=createSnapshot();delete s.chart.showXZero;delete s.chart.showYZero;s.chart.showOrigin=false;return validateSnapshot(s).chart.showYZero;})()'),false);
+ a.run('Object.assign(appState.chart, {xMin:-10,yMin:-9,yMax:9,yStep:1,xAxisPosition:"zero",yAxisPosition:"zero",showXZero:false,showYZero:true})');
+ a.commands.length=0;a.run('draw()');
+ assert.equal(a.commands.filter(c=>c[0]==='fillText'&&c[1]==='0').length,1);
+ a.run('I18n.setLanguage("en")');assert.equal(a.run('appState.chart.showXZero'),false);
+});
+
+
+test('axis arrows are optional, fit the margins and survive sharing', async () => {
+ const a=boot();await a.run('startupReady');
+ assert.equal(a.elements.showAxisArrows.checked,false);
+ a.commands.length=0;a.run('draw()');const before=JSON.stringify(a.commands);
+ a.setting('showAxisArrows',true);
+ assert.equal(a.run('validateSnapshot(createSnapshot()).chart.showAxisArrows'),true);
+ assert.equal(a.run('decodeAxesLink(encodeAxesLink(appState.chart)).chart.showAxisArrows'),true);
+ assert.equal(a.run('(()=>{const s=createSnapshot();delete s.chart.showAxisArrows;return validateSnapshot(s).chart.showAxisArrows;})()'),false);
+ for(const size of [300,600]) {
+  for(const centered of [false,true]) {
+   a.run('globalThis.arrowLayout=calculateChartLayout({cssWidth:'+size*1.1+',cssHeight:'+size+'},{...appState.chart,xMin:-10,yMin:-9,xAxisPosition:"'+(centered?'zero':'edge')+'",yAxisPosition:"'+(centered?'zero':'edge')+'"})');
+   a.commands.length=0;a.run('drawAxisArrows(ctx,arrowLayout)');
+   assert.equal(a.commands.filter(c=>c[0]==='closePath').length,2);
+   const points=a.commands.filter(c=>c[0]==='moveTo'||c[0]==='lineTo');
+   assert(points.every(c=>c[1]>=0&&c[1]<=size*1.1&&c[2]>=0&&c[2]<=size));
+   assert(points.some(c=>c[1]>a.run('arrowLayout.margin.left+arrowLayout.plotW')));
+   assert(points.some(c=>c[2]<a.run('arrowLayout.margin.top')));
+  }
+ }
+ a.run('I18n.setLanguage("en")');assert.equal(a.run('appState.chart.showAxisArrows'),true);
+ a.run('I18n.setLanguage("fi")');a.setting('showAxisArrows',false);
+ a.commands.length=0;a.run('draw()');assert.equal(JSON.stringify(a.commands),before);
+});
+
+
+test('arrow stems share the axis rectangles at every pixel density', async () => {
+ const a=boot();await a.run('startupReady');
+ a.run('globalThis.arrowLayout=calculateChartLayout({cssWidth:660,cssHeight:600},appState.chart)');
+ for(const scale of [1,1.25,1.5,2,3]) {
+  a.run('ctx.setTransform('+scale+',0,0,'+scale+',0,0)');
+  const axes=[];
+  for(const enabled of [false,true]) {
+   a.commands.length=0;
+   a.run('drawGridAndAxes(ctx,arrowLayout,{...appState.chart,showGrid:false,showAxisArrows:'+enabled+'})');
+   axes.push(a.commands.filter(c=>c[0]==='fillRect'&&(c[3]>100||c[4]>100)));
+  }
+  assert.equal(axes[0].length,2);assert.equal(axes[1].length,2);
+  const [v,h]=axes[0], [va,ha]=axes[1];
+  assert.equal(v[1],va[1]);assert.equal(v[3],va[3]);
+  assert.equal(h[2],ha[2]);assert.equal(h[4],ha[4]);
+  assert(va[2]<v[2]);assert(ha[3]>h[3]);
+ }
+});
+
+
+test('parameter view is per series, localized and shared with chart rendering and export', async () => {
+ const a=boot();await a.run('startupReady');
+ for(let i=0;i<4;i++){a.input(i,'x',String(i));a.input(i,'y',String(1.23+0.12*i));}
+ a.setting('fitType','linear');
+ const value=a.run('prepareSeries(activeSeries()).fit.evaluate(7)');
+ assert.equal(a.elements.showFitParameters.checked,false);
+ a.setting('showFitParameters',true);
+ assert.equal(a.elements.fitEquation.textContent,'y = kx + b\nk = 0,12\nb = 1,23');
+ assert.equal(a.run('prepareSeries(activeSeries()).fit.evaluate(7)'),value);
+ a.commands.length=0;a.run('draw()');
+ assert(!a.commands.some(c=>c[0]==='fillText'&&c[1]==='k = 0,12'));
+ a.setting('showFitEquation',true);a.commands.length=0;a.run('draw()');
+ const expected=['y = kx + b','k = 0,12','b = 1,23'];
+ const lines=a.commands.filter(c=>c[0]==='fillText'&&expected.includes(c[1]));
+ assert.deepEqual(lines.map(c=>c[1]),expected);
+ assert(lines[0][3]<lines[1][3]&&lines[1][3]<lines[2][3]);
+ await a.run('createChartImage("light")');
+ for(const line of expected) assert(a.exportCommands.some(c=>c[0]==='fillText'&&c[1]===line));
+ const url=await a.run('createShareURL()');
+ const restored=boot('index.html',url);await restored.run('startupReady');
+ assert.equal(restored.elements.showFitParameters.checked,true);
+ assert.equal(restored.elements.fitEquation.textContent,a.elements.fitEquation.textContent);
+ a.run('I18n.setLanguage("en")');assert(a.elements.fitEquation.textContent.includes('k = 0.12'));
+ a.run('I18n.setLanguage("fi")');a.elements.addSeriesBtn.emit('click');
+ assert.equal(a.elements.showFitParameters.checked,false);
+ a.commands.length=0;a.run('draw()');
+ assert(a.commands.some(c=>c[0]==='fillText'&&c[1]==='k = 0,12'));
+ a.run('selectSeries(appState.series[0].id)');assert.equal(a.elements.showFitParameters.checked,true);
+ assert.equal(a.run('(()=>{const s=createSnapshot();for(const series of s.series)delete series.fit.showParameters;return validateSnapshot(s).series[0].fit.showParameters;})()'),false);
+});
+
+test('every fitted model exposes numeric parameters, including constrained fits', () => {
+ const a=boot();
+ const cases=[['linear',false,'y = kx + b'],['proportional',false,'y = kx'],
+ ['quadratic',false,'y = ax²'],['quadraticGeneral',false,'y = ax² + bx + c'],
+ ['quadraticGeneral',true,'y = ax² + bx'],['cubic',false,'y = ax³ + bx² + cx + d'],
+ ['cubic',true,'y = ax³ + bx² + cx'],['exponentialE',false,'y = ae^(bx)'],
+ ['exponentialQ',false,'y = a·q^x'],['sqrt',false,'y = k√x'],['inverse',false,'y = k/x']];
+ for(const [type,throughOrigin,model] of cases){
+  a.run('globalThis.parameterFit=calculateFit([1,2,3,4,5].map(x=>({x,y:2*x+1})),{type:'+JSON.stringify(type)+',throughOrigin:'+throughOrigin+'})');
+  assert.equal(a.run('parameterFit.model'),model);
+  assert.equal(a.run('Object.values(parameterFit.parameters).every(Number.isFinite)'),true);
+  assert(a.run('formatFitParameters(parameterFit)').startsWith(model+'\n'));
+ }
+ for(const type of ['exponentialE','exponentialQ']){
+  a.run('globalThis.fixed=calculateFit([{x:1,y:6},{x:2,y:18}],{type:'+JSON.stringify(type)+',fixInitialValue:true,initialValue:"2"})');
+  assert.equal(a.run('fixed.parameters.a'),2);
+  assert(a.run('formatFitParameters(fixed)').includes('a = 2'));
+ }
+ a.setting('fitType','linear');a.setting('showFitParameters',true);
+ assert(a.elements.fitEquation.textContent.startsWith('Virhe:'));
+});
+
+
+test('point size slider scales markers and survives export and sharing', async () => {
+ const a=boot();await a.run('startupReady');
+ assert.equal(a.run('appState.chart.pointSize'),100);
+ a.input(0,'x','1');a.input(0,'y','2');
+ a.setting('fitType','proportional');
+ const value=a.run('prepareSeries(activeSeries()).fit.evaluate(3)');
+ const radii=[];
+ for(const size of [50,100,150]){
+  a.setting('pointSize',size);a.commands.length=0;a.run('draw()');
+  radii.push(a.commands.find(c=>c[0]==='arc')[3]);
+  assert.equal(Number(a.elements.pointSizeValue.textContent),size);
+ }
+ assert.equal(radii[0]*2,radii[1]);assert.equal(radii[1]*1.5,radii[2]);
+ assert.equal(a.run('prepareSeries(activeSeries()).fit.evaluate(3)'),value);
+ assert.equal(a.run('decodeAxesLink(encodeAxesLink(appState.chart)).chart.pointSize'),150);
+ const restored=boot('index.html',await a.run('createShareURL()'));await restored.run('startupReady');
+ assert.equal(restored.elements.pointSize.value,'150');
+ assert.equal(a.run('(()=>{const s=createSnapshot();delete s.chart.pointSize;return validateSnapshot(s).chart.pointSize;})()'),100);
+ for(const invalid of [0,151,200,'100']){
+  assert.throws(()=>a.run('(()=>{const s=createSnapshot();s.chart.pointSize='+JSON.stringify(invalid)+';validateSnapshot(s);})()'));
+ }
+ a.exportCommands.length=0;await a.run('createChartImage("light")');
+ assert(a.exportCommands.some(c=>c[0]==='arc'));
+ a.run('I18n.setLanguage("en");applyTheme("dark")');
+ assert.equal(a.run('appState.chart.pointSize'),150);
+});
+
+
+test('terminal ticks fully cover the outer axis corners at fractional pixel densities', async () => {
+ const a=boot();await a.run('startupReady');
+ a.run('globalThis.cornerLayout=calculateChartLayout({cssWidth:660,cssHeight:600},appState.chart)');
+ for(const scale of [1,1.25,1.5,2,2.5,3]){
+  a.run('ctx.setTransform('+scale+',0,0,'+scale+',0,0)');
+  a.commands.length=0;
+  a.run('drawGridAndAxes(ctx,cornerLayout,{...appState.chart,showGrid:false})');
+  const rects=a.commands.filter(c=>c[0]==='fillRect');
+  const [vertical,horizontal]=rects;
+  const topTick=rects.at(-1);
+  assert(Math.abs((topTick[1]+topTick[3])-(vertical[1]+vertical[3]))<1e-8);
+  assert(topTick[2]<=vertical[2]);
+  const finalXTick=rects.filter(c=>c[3]<5&&c[4]<20).at(-1);
+  assert.equal(finalXTick[2],horizontal[2]);
+  assert(finalXTick[1]+finalXTick[3]>=horizontal[1]+horizontal[3]);
+ }
+});
+
+
+test('SVG export retains vectors, parameters, theme and escaped user labels', async () => {
+ const a=boot();await a.run('startupReady');
+ a.input(0,'x','1');a.input(0,'y','2');a.input(1,'x','2');a.input(1,'y','4');
+ a.setting('fitType','linear');a.setting('showFitEquation',true);a.setting('showFitParameters',true);
+ a.setting('showAxisArrows',true);a.setting('xTitle','<script>alert("x")</script> & Ω');
+ const before=a.run('JSON.stringify(appState)');
+ for(const theme of ['light','dark','barbie','matrix','cyberpunk','gta6','c64']){
+  const blob=await a.run('createChartSvg('+JSON.stringify(theme)+')');const svg=await blob.text();
+  assert.equal(blob.type,'image/svg+xml;charset=utf-8');
+  assert(svg.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<svg'));
+  assert(svg.includes('xmlns="http://www.w3.org/2000/svg"'));
+  assert(svg.includes('<path '));assert(svg.includes('<text '));assert(!svg.includes('<image '));
+  assert(svg.includes('y = kx + b'));assert(svg.includes('k = 2'));
+  assert(svg.includes('&lt;script&gt;'));assert(!svg.includes('<script>'));
+  assert(!svg.includes('NaN'));assert(!svg.includes('undefined'));
+  if(theme==='c64')assert(svg.includes('data:font/woff2;base64,'));
+  assert.equal(a.run('JSON.stringify(appState)'),before);
+  if(process.env.SVG_PREVIEW_DIR)fs.writeFileSync(path.join(process.env.SVG_PREVIEW_DIR,theme+'.svg'),svg);
+ }
+});
+
+test('SVG download names the file and restores the button on success or failure', async () => {
+ const a=boot();await a.run('startupReady');
+ a.run(`globalThis.createdBlob=null;globalThis.revoked=null;globalThis.download=null;
+  globalThis.URL=class extends URL {
+   static createObjectURL(blob){createdBlob=blob;return 'blob:test-svg';}
+   static revokeObjectURL(url){revoked=url;}
+  };
+  document.body=document.createElement('div');
+  const originalCreate=document.createElement;
+  document.createElement=tag=>{const e=originalCreate(tag);if(tag==='a')e.click=()=>{download={href:e.href,name:e.download};};return e;};`);
+ await a.run('downloadChartSvg()');
+ assert.equal(a.run('download.name'),'fuzzplot.svg');
+ assert.equal(a.run('download.href'),'blob:test-svg');
+ assert.equal(a.elements.downloadSvgBtn.disabled,false);
+ assert.equal(a.run('document.body.children.length'),0);
+ a.setting('pointSize',100);
+ assert.equal(a.run('revoked'),'blob:test-svg');
+ a.run('URL.createObjectURL=()=>{throw new Error("Unavailable")}');
+ await a.run('downloadChartSvg()');
+ assert.equal(a.elements.downloadSvgBtn.disabled,false);
+ assert.equal(a.elements.shareStatus.textContent,a.run('t("error.svgDownload")'));
 });
