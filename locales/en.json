@@ -25,6 +25,7 @@
     "axis.left": "Left edge",
     "axis.yZero": "At y = 0",
     "axis.xZero": "At x = 0",
+    "axis.contrast": "Grid contrast:",
     "axis.fontSize": "Text size:",
     "axis.hide": "Hide axis settings",
     "axis.show": "Show axis settings",

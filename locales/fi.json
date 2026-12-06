@@ -25,6 +25,7 @@
     "axis.left": "Vasemmassa reunassa",
     "axis.yZero": "Kohdassa y = 0",
     "axis.xZero": "Kohdassa x = 0",
+    "axis.contrast": "Ruudukon kontrasti:",
     "axis.fontSize": "Tekstin koko:",
     "axis.hide": "Piilota akseliasetukset",
     "axis.show": "Näytä akseliasetukset",

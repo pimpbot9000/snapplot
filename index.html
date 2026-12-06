@@ -146,6 +146,7 @@
         <label><input type="checkbox" id="showMinValues" aria-controls="xMinField yMinField"> <span data-i18n="axis.editMinima">Muuta minimiarvoja</span></label>
       </div>
 
+
       <button type="button" class="advanced-toggle" id="showAdvancedSettings" aria-expanded="false" aria-controls="axisPositionControls">
         <span class="disclosure-arrow" aria-hidden="true">▸</span><span data-i18n="axis.advanced">Lisäasetukset</span>
       </button>
@@ -182,6 +183,10 @@
         <div class="field">
           <label for="pointSize"><span data-i18n="points.size">Pisteen koko</span>: <span id="pointSizeValue">100</span> %</label>
           <input id="pointSize" type="range" min="50" max="150" step="10" value="100">
+        </div>
+        <div class="field">
+          <label for="gridContrast"><span data-i18n="axis.contrast">Ruudukon kontrasti:</span> <span id="gridContrastValue">100</span> %</label>
+          <input id="gridContrast" type="range" min="50" max="300" step="10" value="100">
         </div>
         <!--<p class="hint">Jos nolla jää näkyvän alueen ulkopuolelle, akseli näytetään reunassa.</p>-->
       </div>
@@ -416,7 +421,7 @@ const AXIS_FIELDS = ["xMin", "xMax", "yMin", "yMax", "xStep", "yStep"];
 const DEFAULT_CHART = Object.freeze({
   xTitle: t("defaults.xTitle"), yTitle: t("defaults.yTitle"), xMin: 0, xMax: 10, yMin: 0, yMax: 20, xStep: 1, yStep: 2,
   xMinorDivisions: 2, yMinorDivisions: 2,
-  axisFontSize: 100, pointSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false, showMinValues: false,
+  axisFontSize: 100, gridContrast: 100, pointSize: 100, showGrid: true, showMinorGrid: false, showAdvancedSettings: false, showMinValues: false,
   xAxisPosition: "edge", yAxisPosition: "edge", axisTitlesNearAxes: false, showAxisArrows: false, showXZero: true, showYZero: true
 });
 
@@ -581,6 +586,8 @@ function updateSetting(id, userEdit = false) {
     appState.chart[id] = element.checked;
   } else if (id === "pointSize") {
     appState.chart.pointSize = Math.max(50, Math.min(150, Number(element.value) || 100));
+  } else if (id === "gridContrast") {
+    appState.chart[id] = Math.max(50, Math.min(300, Number(element.value) || 100));
   } else if (id === "axisFontSize") {
     appState.chart[id] = Number(element.value) || 100;
   } else {
@@ -1507,7 +1514,7 @@ function draw() {
   // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
   const palette = THEMES[activeTheme].transparentChart
-    ? { ...CHART_PALETTES[activeTheme], background: null }
+    ? { ...CHART_PALETTES[activeTheme], gridBackground: CHART_PALETTES[activeTheme].background, background: null }
     : CHART_PALETTES[activeTheme];
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
     seriesResults, appState.activeSeriesId, appState.trace, palette);
@@ -1517,6 +1524,21 @@ function draw() {
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
   document.getElementById("pointSizeValue").textContent = appState.chart.pointSize;
+  document.getElementById("gridContrastValue").textContent = appState.chart.gridContrast;
+}
+
+// Blend toward the axes to strengthen grid lines in both light and dark themes.
+function gridContrastPalette(palette, contrast = 100) {
+  const amount = Math.max(50, Math.min(300, contrast));
+  if (amount === 100) return palette;
+  const target = amount < 100 ? (palette.gridBackground || palette.background || "#ffffff") : palette.axes;
+  const blend = amount < 100 ? 1 - amount / 100 : (amount - 100) / 200 * 0.75;
+  const mix = color => "#" + [1, 3, 5].map(offset => {
+    const from = parseInt(color.slice(offset, offset + 2), 16);
+    const to = parseInt(target.slice(offset, offset + 2), 16);
+    return Math.round(from + (to - from) * blend).toString(16).padStart(2, "0");
+  }).join("");
+  return { ...palette, grid: mix(palette.grid), minor: mix(palette.minor) };
 }
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
@@ -1526,7 +1548,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
     seriesResults = seriesResults.map(series => ({...series, name: c64DisplayText(series.name)}));
   }
   const layout = calculateChartLayout(viewport, chart);
-  layout.palette = palette;
+  layout.palette = gridContrastPalette(palette, chart.gridContrast);
   if (palette.background) {
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, viewport.cssWidth, viewport.cssHeight);
@@ -1672,6 +1694,8 @@ function drawGridAndAxes(ctx, layout, chart) {
   }
 
   const { showGrid, showMinorGrid, xMinorDivisions, yMinorDivisions } = chart;
+  // Strengthen major lines from 1 to 2 CSS pixels; minor lines stay at 1.
+  const majorGridWidth = 1 + Math.max(0, Math.min(200, (chart.gridContrast ?? 100) - 100)) / 200;
 
   const xTicks = axisTicks(xMax, xStep, AXIS_POLICY.maxIntervals, xMin);
   const yTicks = axisTicks(yMax, yStep, AXIS_POLICY.maxIntervals, yMin);
@@ -1699,7 +1723,7 @@ function drawGridAndAxes(ctx, layout, chart) {
 
   for (const x of xTicks.values) {
     const px = sx(x);
-    if (showGrid) verticalLine(px, margin.top, margin.top + plotH, 1, layout.palette.grid);
+    if (showGrid) verticalLine(px, margin.top, margin.top + plotH, majorGridWidth, layout.palette.grid);
     ctx.fillStyle = layout.palette.numbers;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
@@ -1710,7 +1734,7 @@ function drawGridAndAxes(ctx, layout, chart) {
 
   for (const y of yTicks.values) {
     const py = sy(y);
-    if (showGrid) horizontalLine(py, margin.left, margin.left + plotW, 1, layout.palette.grid);
+    if (showGrid) horizontalLine(py, margin.left, margin.left + plotW, majorGridWidth, layout.palette.grid);
     ctx.fillStyle = layout.palette.numbers;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -2056,7 +2080,7 @@ function handleSettingEdit(id) {
   refreshAfterEdit();
 }
 
-["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","pointSize","showGrid","showMinorGrid","showMinValues","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showAxisArrows","showXZero","showYZero","showFitEquation","showFitParameters","fixInitialValue","initialValue","fixExponent","exponent"].forEach(id => {
+["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","gridContrast","pointSize","showGrid","showMinorGrid","showMinValues","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showAxisArrows","showXZero","showYZero","showFitEquation","showFitParameters","fixInitialValue","initialValue","fixExponent","exponent"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
@@ -2353,7 +2377,7 @@ document.getElementById("seriesColor").addEventListener("input", event => {
 // Versioned sharing format. Internal IDs, DOM state and calculated fits are omitted.
 const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
 const sharedChartKeys = ["xTitle", "yTitle", "xMin", "xMax", "yMin", "yMax", "xStep", "yStep",
-  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "pointSize", "showGrid", "showMinorGrid", "showAdvancedSettings", "showMinValues",
+  "xMinorDivisions", "yMinorDivisions", "axisFontSize", "gridContrast", "pointSize", "showGrid", "showMinorGrid", "showAdvancedSettings", "showMinValues",
   "xAxisPosition", "yAxisPosition", "axisTitlesNearAxes", "showAxisArrows", "showXZero", "showYZero"];
 const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
   "cubic", "exponentialE", "exponentialQ", "power", "sqrt", "inverse"];
@@ -2410,6 +2434,7 @@ function validateSnapshot(value) {
   }
   for (const key of ["xMinorDivisions", "yMinorDivisions"]) chart[key] = number(c[key], 1, AXIS_POLICY.maxMinorDivisions, true);
   chart.axisFontSize = number(c.axisFontSize, 70, 160);
+  chart.gridContrast = number(c.gridContrast === undefined ? 100 : c.gridContrast, 50, 300);
   chart.pointSize = c.pointSize === undefined ? 100 : number(c.pointSize, 50, 150);
   for (const key of ["showGrid", "showMinorGrid"]) chart[key] = bool(c[key]);
   if (!Array.isArray(value.series) || !value.series.length || value.series.length > SHARE_LIMITS.series) invalid();
@@ -2547,7 +2572,7 @@ const MATH_CHART = Object.freeze({
 const AXES_LINK_FIELDS = Object.freeze({
   xt: "xTitle", yt: "yTitle", xmin: "xMin", xmax: "xMax", ymin: "yMin", ymax: "yMax",
   xstep: "xStep", ystep: "yStep", xminor: "xMinorDivisions", yminor: "yMinorDivisions",
-  font: "axisFontSize", points: "pointSize", grid: "showGrid", minor: "showMinorGrid", advanced: "showAdvancedSettings", minima: "showMinValues",
+  font: "axisFontSize", contrast: "gridContrast", points: "pointSize", grid: "showGrid", minor: "showMinorGrid", advanced: "showAdvancedSettings", minima: "showMinValues",
   xaxis: "xAxisPosition", yaxis: "yAxisPosition", names: "axisTitlesNearAxes", arrows: "showAxisArrows", xzero: "showXZero", yzero: "showYZero"
 });
 
