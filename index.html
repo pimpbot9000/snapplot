@@ -335,9 +335,9 @@
           <option value="quadratic" data-i18n="fit.quadratic">Kvadraattinen: y = ax²</option>
           <option value="quadraticGeneral" data-i18n="fit.quadraticGeneral">2. asteen polynomi: y = ax² + bx + c</option>
           <option value="cubic" data-i18n="fit.cubic">3. asteen polynomi: y = ax³ + bx² + cx + d</option>
-          <option value="exponentialE" data-i18n="fit.exponentialE">Eksponentiaalinen: y = ae^(bx)</option>
-          <option value="exponentialQ" data-i18n="fit.exponentialQ">Eksponentiaalinen: y = aq^x</option>
-          <option value="power" data-i18n="fit.power">Potenssifunktio: y = ax^q</option>
+          <option value="exponentialE" data-i18n="fit.exponentialE">Eksponentiaalinen: y = aeᵇˣ</option>
+          <option value="exponentialQ" data-i18n="fit.exponentialQ">Eksponentiaalinen: y = aqˣ</option>
+          <option value="power" data-i18n="fit.power">Potenssifunktio: y = axⁿ</option>
           <option value="sqrt" data-i18n="fit.sqrt">Neliöjuuri: y = k√x</option>
           <option value="inverse" data-i18n="fit.inverse">Kääntäen verrannollisuus: y = k/x</option>       
         </select>
@@ -357,7 +357,7 @@
       </div>
       <div class="field" id="powerConstraintField" style="display:none;">
         <label><input type="checkbox" id="fixExponent"> <span data-i18n="fit.fixExponent">Lukitse eksponentti</span></label>
-        <label for="exponent"><span data-i18n="fit.exponent">Eksponentti q</span></label>
+        <label for="exponent"><span data-i18n="fit.exponent">Eksponentti n</span></label>
         <input id="exponent" type="text" inputmode="decimal" value="2" disabled>
         <p class="hint" id="powerFitHint" data-i18n="fit.powerFreeHint">Vapaa eksponentti: sovituksessa käytetään pisteitä, joilla x &gt; 0 ja y &gt; 0.</p>
       </div>
@@ -801,8 +801,59 @@ function solveLinearSystem(A, b) {
 }
 
 
+// Render Unicode exponent runs using normal glyphs at a smaller size.
+function equationRuns(text) {
+  const normal = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9",
+    "⁻":"−", "⁺":"+", "⁽":"(", "⁾":")", "ˣ":"x", "ᵉ":"e", "ᵇ":"b", "ⁿ":"n", "˙":".", "˒":"," };
+  // Leave ordinary polynomial text and messages unchanged.
+  if (!/[ˣᵇⁿ˒⁽]/u.test(text)) return [{ text, raised: false }];
+  return text.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁽⁾ˣᵉᵇⁿ˙˒]+)/u).filter(Boolean).map(part => {
+    const raised = Object.hasOwn(normal, part[0]);
+    let value = raised ? [...part].map(character => normal[character]).join("") : part;
+    if (raised && value.startsWith("(") && value.endsWith(")")) value = value.slice(1, -1);
+    return { text: value, raised };
+  });
+}
+
+// Both Canvas and SVG export use this same layout for exponents.
+function equationText(ctx, text, x, y, maxWidth = Infinity) {
+  const runs = equationRuns(text);
+  if (!runs.some(run => run.raised)) {
+    if (x !== undefined) ctx.fillText(text, x, y, maxWidth);
+    return ctx.measureText(text).width;
+  }
+  const font = ctx.font;
+  const fontSize = Number(font.match(/([\d.]+)px/)[1]);
+  const smallFont = font.replace(/[\d.]+px/, `${fontSize * 0.72}px`);
+  const widths = runs.map(run => {
+    ctx.font = run.raised ? smallFont : font;
+    return ctx.measureText(run.text).width;
+  });
+  const width = widths.reduce((sum, value) => sum + value, 0);
+  const scale = Math.min(1, maxWidth / (width || 1));
+  if (x !== undefined) {
+    let offset = 0;
+    runs.forEach((run, index) => {
+      ctx.font = run.raised ? smallFont : font;
+      ctx.fillText(run.text, x + offset, y - (run.raised ? fontSize * 0.22 : 0), widths[index] * scale);
+      offset += widths[index] * scale;
+    });
+  }
+  ctx.font = font;
+  return width;
+}
+
 function setFitMessage(element, text) {
   setThemeText(element, text);
+  const runs = equationRuns(element.textContent);
+  if (runs.some(run => run.raised)) {
+    element.replaceChildren();
+    for (const run of runs) {
+      const part = document.createElement(run.raised ? "sup" : "span");
+      part.textContent = run.text;
+      element.appendChild(part);
+    }
+  }
   element.style.color = text.startsWith(t("error.prefix")) ? "#dc2626" : "";
 }
 
@@ -863,6 +914,12 @@ function formatPolynomial(coeffs, powers) {
     .join("");
 }
 
+function superscript(value) {
+  const characters = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+    "-": "⁻", "−": "⁻", "+": "⁺", "(": "⁽", ")": "⁾", "x": "ˣ", "e": "ᵉ", ".": "˙", ",": "˒" };
+  return String(value).replace(/[0-9−+()xe.,-]/g, character => characters[character]);
+}
+
 function formatFitParameters(fit) {
   if (!fit.model || !fit.parameters) return fit.equation;
   return [fit.model, ...Object.entries(fit.parameters).map(([name, value]) => `${name} = ${fmt(value)}`)].join("\n");
@@ -905,9 +962,9 @@ function calculateFixedExponential(points, type, initialValue) {
   }
   return {
     evaluate: x => x === 0 ? a : Math.exp(logA + slope * (x / scale)),
-    model: type === "exponentialE" ? "y = ae^(bx)" : "y = a·q^x",
+    model: type === "exponentialE" ? "y = aeᵇˣ" : "y = a·qˣ",
     parameters: type === "exponentialE" ? { a, b } : { a, q },
-    equation: type === "exponentialE" ? `y = ${fmt(a)}e^(${fmt(b)}x)` : `y = ${fmt(a)}·${fmt(q)}^x`,
+    equation: type === "exponentialE" ? `y = ${fmt(a)}e${superscript(`(${fmt(b)}x)`)}` : `y = ${fmt(a)}·${fmt(q)}ˣ`,
     error: null
   };
 }
@@ -931,8 +988,8 @@ function calculateExponentialFit(points, type) {
     return fitFailure(t("error.expValues"));
   }
   return type === "exponentialE"
-    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e^(${fmt(b)}x)`, model: "y = ae^(bx)", parameters: { a, b }, error: null }
-    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}^x`, model: "y = a·q^x", parameters: { a, q }, error: null };
+    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e${superscript(`(${fmt(b)}x)`)}`, model: "y = aeᵇˣ", parameters: { a, b }, error: null }
+    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}ˣ`, model: "y = a·qˣ", parameters: { a, q }, error: null };
 }
 
 function calculatePowerFit(points, fixed, exponent) {
@@ -978,7 +1035,7 @@ function calculatePowerFit(points, fixed, exponent) {
       if ((x < 0 && (!fixed || !Number.isInteger(q))) || (x === 0 && q < 0)) return NaN;
       return fixed || x === 0 ? a * Math.pow(x, q) : Math.exp(logA + q * Math.log(x));
     },
-    equation: `y = ${fmt(a)}x^(${fmt(q)})`, model: "y = ax^q", parameters: { a, q },
+    equation: `y = ${fmt(a)}x${superscript(`(${fmt(q)})`)}`, model: "y = axⁿ", parameters: { a, n: q },
     error: null, discontinuities: q < 0 ? [0] : []
   };
 }
@@ -1616,7 +1673,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
       ...lines.slice(1).map(text => ({ text, color: series.color }))];
   });
   const labels = entries.map(entry => entry.text);
-  const textWidth = labels.reduce((width, label) => Math.max(width, ctx.measureText(label).width), 0);
+  const textWidth = labels.reduce((width, label) => Math.max(width, equationText(ctx, label)), 0);
   const width = Math.min(availableWidth, textWidth + 2 * padding);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
@@ -1624,7 +1681,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   ctx.fillRect(x, y, width, lineHeight * entries.length + 2 * padding);
   entries.forEach((entry, index) => {
     ctx.fillStyle = entry.color;
-    ctx.fillText(labels[index], x + padding, y + padding + index * lineHeight, width - 2 * padding);
+    equationText(ctx, labels[index], x + padding, y + padding + index * lineHeight, width - 2 * padding);
   });
   ctx.restore();
 }
@@ -1958,11 +2015,11 @@ function drawFitEquation(ctx, layout, fit, showEquation) {
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       const lines = equation.split("\n");
-      const textWidth = Math.min(Math.max(...lines.map(line => ctx.measureText(line).width)), availableWidth - 2 * padding);
+      const textWidth = Math.min(Math.max(...lines.map(line => equationText(ctx, line))), availableWidth - 2 * padding);
       ctx.fillStyle = layout.palette.overlay;
       ctx.fillRect(textX - padding, textY - padding, textWidth + 2 * padding, fontSize * 1.3 * lines.length + 2 * padding);
       ctx.fillStyle = layout.palette.text;
-      lines.forEach((line, i) => ctx.fillText(line, textX, textY + i * fontSize * 1.3, availableWidth - 2 * padding));
+      lines.forEach((line, i) => equationText(ctx, line, textX, textY + i * fontSize * 1.3, availableWidth - 2 * padding));
       ctx.restore();
     }
   }

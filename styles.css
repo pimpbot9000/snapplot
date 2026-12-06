@@ -2000,3 +2000,5 @@
     padding-top: 14px;
     border-top: 1px solid var(--line);
   }
+
+  #fitEquation sup { font-size: 0.72em; line-height: 0; vertical-align: 0.45em; }

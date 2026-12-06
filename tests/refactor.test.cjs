@@ -2416,8 +2416,8 @@ test('every fitted model exposes numeric parameters, including constrained fits'
  const cases=[['linear',false,'y = kx + b'],['proportional',false,'y = kx'],
  ['quadratic',false,'y = ax²'],['quadraticGeneral',false,'y = ax² + bx + c'],
  ['quadraticGeneral',true,'y = ax² + bx'],['cubic',false,'y = ax³ + bx² + cx + d'],
- ['cubic',true,'y = ax³ + bx² + cx'],['exponentialE',false,'y = ae^(bx)'],
- ['exponentialQ',false,'y = a·q^x'],['sqrt',false,'y = k√x'],['inverse',false,'y = k/x']];
+ ['cubic',true,'y = ax³ + bx² + cx'],['exponentialE',false,'y = aeᵇˣ'],
+ ['exponentialQ',false,'y = a·qˣ'],['sqrt',false,'y = k√x'],['inverse',false,'y = k/x']];
  for(const [type,throughOrigin,model] of cases){
   a.run('globalThis.parameterFit=calculateFit([1,2,3,4,5].map(x=>({x,y:2*x+1})),{type:'+JSON.stringify(type)+',throughOrigin:'+throughOrigin+'})');
   assert.equal(a.run('parameterFit.model'),model);
@@ -2523,4 +2523,22 @@ test('SVG download names the file and restores the button on success or failure'
  await a.run('downloadChartSvg()');
  assert.equal(a.elements.downloadSvgBtn.disabled,false);
  assert.equal(a.elements.shareStatus.textContent,a.run('t("error.svgDownload")'));
+});
+
+
+test('numeric exponential exponents use normal glyphs in superscript UI and SVG', async () => {
+  const a = boot(); await a.run('startupReady');
+  a.input(0, 'x', '0'); a.input(0, 'y', '2');
+  a.input(1, 'x', '1'); a.input(1, 'y', '4');
+  a.setting('fitType', 'exponentialE'); a.setting('showFitEquation', true);
+  assert.equal(a.elements.fitEquation.children[1].textContent, '0,693x');
+  const svg = await (await a.run('createChartSvg("light")')).text();
+  assert(svg.includes('>0,693x</text>'));
+  assert(!svg.includes('˒'));
+  assert(!svg.includes('⁽'));
+  a.setting('fitType', 'exponentialQ');
+  assert.equal(a.elements.fitEquation.children[1].textContent, 'x');
+  a.run('I18n.setLanguage("en")');
+  a.setting('fitType', 'exponentialE');
+  assert.equal(a.elements.fitEquation.children[1].textContent, '0.693x');
 });
