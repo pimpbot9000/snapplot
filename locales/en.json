@@ -18,6 +18,8 @@
     "axis.minor": "Minor grid",
     "axis.grid": "Grid",
     "axis.advanced": "Advanced settings",
+    "settings.axes": "Axes",
+    "settings.appearance": "Appearance",
     "axis.near": "Place axis titles next to axes",
     "axis.xPosition": "Horizontal axis position",
     "axis.yPosition": "Vertical axis position",

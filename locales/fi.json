@@ -18,6 +18,8 @@
     "axis.minor": "Apuruudut",
     "axis.grid": "Ruudukko",
     "axis.advanced": "Lisäasetukset",
+    "settings.axes": "Akselit",
+    "settings.appearance": "Ulkoasu",
     "axis.near": "Akselien nimet akselien vieressä",
     "axis.xPosition": "Vaaka-akselin sijainti",
     "axis.yPosition": "Pystyakselin sijainti",

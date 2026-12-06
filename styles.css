@@ -1987,3 +1987,16 @@
   @media (max-width: 480px) {
     .about-header { padding: 14px 18px; }
   }
+
+  .settings-group-title {
+    margin: 14px 0 10px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .settings-group-divider {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
