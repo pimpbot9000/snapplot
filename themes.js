@@ -403,9 +403,9 @@ const THEMES = {
   "danger": "#ff91b6"
  }, colors => ({
   "tone": "dark",
-  "brandName": "FuzzPlot",
+  "brandName": "K-Plot Data Hunters",
   "showCopyOptions": true,
-  "slogan": "No Bias. Just Plot. ♡",
+  "slogan": "They sing. They dance. They plot data. ♡",
   "palette": {
     "background": "#fbf2ff",
     "minor": "#eee2f6",

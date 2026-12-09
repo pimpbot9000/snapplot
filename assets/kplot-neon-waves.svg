@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="neon" x1="0" y1="900" x2="1550" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff61d8"/><stop offset=".45" stop-color="#a56aff"/><stop offset=".75" stop-color="#64dcff"/><stop offset="1" stop-color="#e98dff"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-50%" width="150%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <g id="waves" stroke="url(#neon)">
+      <path d="M-150 870 C250 990 340 530 125 390 S90 80 480 95 S1040 280 1330 105 S1640 10 1740 140"/>
+      <path d="M-150 898 C280 1018 375 540 160 400 S120 105 490 120 S1055 307 1355 130 S1665 35 1765 165"/>
+      <path d="M-150 926 C310 1046 410 550 195 410 S150 130 500 145 S1070 334 1380 155 S1690 60 1790 190"/>
+      <path d="M-150 954 C340 1074 445 560 230 420 S180 155 510 170 S1085 361 1405 180 S1715 85 1815 215"/>
+      <path d="M850 1120 C650 870 1120 800 1390 900 S1770 550 1480 440 S1400 240 1730 310"/>
+      <path d="M880 1145 C680 895 1150 825 1420 925 S1800 575 1510 465 S1430 265 1760 335"/>
+      <path d="M910 1170 C710 920 1180 850 1450 950 S1830 600 1540 490 S1460 290 1790 360"/>
+    </g>
+  </defs>
+  <use href="#waves" stroke-width="12" opacity=".23" filter="url(#glow)"/>
+  <use href="#waves" stroke-width="1.7" opacity=".48"/>
+</svg>

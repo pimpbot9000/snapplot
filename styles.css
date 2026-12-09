@@ -1576,8 +1576,10 @@
 
   
   [data-theme="kpop"] body {
-    background: radial-gradient(ellipse at 0 100%, #362067 0, transparent 55%),
-      radial-gradient(ellipse at 100% 0, #43174e 0, transparent 50%), var(--bg);
+    background:
+      url("assets/kplot-neon-waves.svg") center center / cover fixed,
+      radial-gradient(ellipse at 0 100%, #45237a 0, transparent 58%),
+      radial-gradient(ellipse at 100% 0, #531b60 0, transparent 52%), var(--bg);
   }
   [data-theme="kpop"] .brand { color: #ffe4ff; }
   [data-theme="kpop"] h1 { text-shadow: 0 0 14px #ec5ae580; }
@@ -2002,3 +2004,76 @@
   }
 
   #fitEquation sup { font-size: 0.72em; line-height: 0; vertical-align: 0.45em; }
+
+  /* K-Plot Data Hunters: dedicated wordmark and transparent character artwork. */
+  .kplot-logo, .kplot-characters { display: none; }
+  [data-theme="kpop"] .brand-logo,
+  [data-theme="kpop"] #brandName { display: none; }
+  [data-theme="kpop"] .kplot-logo {
+    display: block;
+    width: 210px;
+    height: 84px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px #ec5ae555);
+  }
+  [data-theme="kpop"] .brand-text { flex-direction: row; align-items: center; gap: 18px; }
+  [data-theme="kpop"] .brand { margin-bottom: 10px; }
+  [data-theme="kpop"] .axis-panel-shell {
+    --kplot-page-inset: clamp(16px, 2.5vw, 48px);
+    --kplot-bottom-inset: 18px;
+    --kplot-art-height: clamp(216px, 48vh, 408px);
+    --kplot-panel-reserve: calc(var(--kplot-art-height) * 0.68);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--kplot-panel-reserve);
+    z-index: 3;
+  }
+  [data-theme="kpop"] .layout { position: relative; }
+  /* Keep the decorative art visible without reserving a settings column. */
+  [data-theme="kpop"] .axis-panel-shell[hidden] {
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    height: var(--kplot-art-height);
+    padding: 0;
+    pointer-events: none;
+  }
+  [data-theme="kpop"] .axis-panel-shell[hidden] .controls,
+  [data-theme="kpop"] .axis-panel-shell[hidden] .axis-collapse-handle { display: none; }
+  [data-theme="kpop"] .kplot-characters {
+    display: block;
+    position: absolute;
+    left: calc(-1 * var(--kplot-page-inset));
+    bottom: calc(-1 * var(--kplot-bottom-inset));
+    width: calc(120% + 120px + var(--kplot-page-inset));
+    height: var(--kplot-art-height);
+    object-fit: contain;
+    object-position: left bottom;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 5px 8px #09051055);
+  }
+  [data-theme="kpop"] .controls { height: auto; flex: 1 1 0; border-top: 2px solid #ff80df; padding-bottom: 48px; }
+  [data-theme="kpop"] .wrap,
+  [data-theme="kpop"] .layout { overflow: visible; }
+  [data-theme="kpop"] .axis-collapse-handle { bottom: var(--kplot-panel-reserve); }
+
+  @media screen and (min-width: 1051px) and (max-height: 800px) {
+    [data-theme="kpop"] .axis-panel-shell { --kplot-page-inset: clamp(12px, 2vw, 28px); --kplot-bottom-inset: 8px; }
+    [data-theme="kpop"] .axis-panel-shell[hidden] { width: 250px; }
+  }
+  @media (max-width: 1100px) {
+    [data-theme="kpop"] .axis-panel-shell[hidden] { width: 230px; }
+  }
+  @media (max-width: 1050px) {
+    [data-theme="kpop"] .axis-panel-shell { --kplot-page-inset: 10px; --kplot-bottom-inset: 10px; --kplot-art-height: 276px; margin-right: 14px; }
+    [data-theme="kpop"] .kplot-characters { width: min(360px, calc(100% + 14px)); }
+    [data-theme="kpop"] .controls { flex: auto; }
+    [data-theme="kpop"] .kplot-logo { width: 170px; height: 68px; }
+    [data-theme="kpop"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
+    [data-theme="kpop"] .tagline { font-size: 11px; }
+  }
+
+  [data-theme="kpop"] .theme-control select { width: 210px; max-width: 100%; }
