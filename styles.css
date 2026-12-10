@@ -1360,7 +1360,7 @@
   
   [data-theme="matrix"] body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
+    background: radial-gradient(ellipse at 50% 0, #07351a 0, transparent 65%), #010704;
     isolation: isolate;
   }
   #matrixRain {
@@ -1369,7 +1369,7 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 0.50;
+    opacity: 0.96;
     z-index: -1;
     background: transparent;
   }
@@ -1389,8 +1389,9 @@
   }
   [data-theme="matrix"] .controls,
   [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.70); }
-  [data-theme="matrix"] .chart-panel { background: var(--panel); }
-  [data-theme="matrix"] .chart-footer { background: var(--panel); }
+  [data-theme="matrix"] .chart-panel { background: rgba(3, 16, 9, 0.8); }
+  [data-theme="matrix"] canvas { background: transparent; }
+  [data-theme="matrix"] .chart-footer { background: transparent; }
   [data-theme="matrix"] .axis-group legend,
   [data-theme="matrix"] .data-header-row > strong,
   [data-theme="matrix"] #fitHeading {
@@ -1496,16 +1497,7 @@
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) select,
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) textarea { font-size: 16px; }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1 { font-weight: 400; letter-spacing: 0; }
-  :is([data-theme="msdos"], [data-theme="msdos-amber"]) h1::after {
-    content: var(--dos-edition-label, " MS-DOS Edition");
-    display: inline-block;
-    margin-left: 12px;
-    padding: 3px 6px;
-    border: 1px dashed var(--danger);
-    color: var(--danger);
-    font-size: 16px;
-    vertical-align: middle;
-  }
+
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .tagline { color: var(--accent); }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .panel,
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .symbol-dialog,
@@ -1860,10 +1852,11 @@
   [data-theme="gta6"] .axis-panel-shell {
     --gta-page-inset: clamp(16px, 2.5vw, 48px);
     --gta-bottom-inset: 18px;
-    --gta-art-height: clamp(180px, 40vh, 340px);
+    --gta-art-height: clamp(216px, 48vh, 408px);
+    --gta-panel-reserve: calc(var(--gta-art-height) * 0.82);
     display: flex;
     flex-direction: column;
-    padding-bottom: calc(var(--gta-art-height) + 12px);
+    padding-bottom: var(--gta-panel-reserve);
     z-index: 3;
   }
   [data-theme="gta6"] .layout { position: relative; }
@@ -1885,18 +1878,18 @@
     position: absolute;
     left: calc(-1 * var(--gta-page-inset));
     bottom: calc(-1 * var(--gta-bottom-inset));
-    width: calc(100% + 100px + var(--gta-page-inset));
+    width: calc(120% + 120px + var(--gta-page-inset) * 1.2);
     height: var(--gta-art-height);
     object-fit: contain;
     object-position: left bottom;
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
     filter: drop-shadow(0 5px 8px #09051055);
   }
-  [data-theme="gta6"] .controls { height: auto; flex: 1 1 0; border-top: 2px solid #ff9aaf; }
+  [data-theme="gta6"] .controls { height: auto; flex: 1 1 0; border-top: 2px solid #ff9aaf; padding-bottom: 48px; }
   [data-theme="gta6"] .wrap,
   [data-theme="gta6"] .layout { overflow: visible; }
-  [data-theme="gta6"] .axis-collapse-handle { bottom: calc(var(--gta-art-height) + 12px); }
+  [data-theme="gta6"] .axis-collapse-handle { bottom: var(--gta-panel-reserve); }
   [data-theme="gta6"] .axis-group legend,
   [data-theme="gta6"] #fitHeading { color: #73ded0; }
   [data-theme="gta6"] .chart-footer { background: #21172ef5; }
@@ -1915,8 +1908,8 @@
     [data-theme="gta6"] .axis-panel-shell[hidden] { width: 230px; }
   }
   @media (max-width: 1050px) {
-    [data-theme="gta6"] .axis-panel-shell { --gta-page-inset: 10px; --gta-bottom-inset: 10px; --gta-art-height: 230px; margin-right: 14px; }
-    [data-theme="gta6"] .gta6-couple { width: min(300px, calc(100% + 14px)); }
+    [data-theme="gta6"] .axis-panel-shell { --gta-page-inset: 10px; --gta-bottom-inset: 10px; --gta-art-height: 276px; margin-right: 14px; }
+    [data-theme="gta6"] .gta6-couple { width: min(360px, calc(100% + 14px)); }
     [data-theme="gta6"] .controls { flex: auto; }
     [data-theme="gta6"] .gta6-logo { width: 96px; height: 64px; }
     [data-theme="gta6"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
@@ -2052,7 +2045,7 @@
     object-fit: contain;
     object-position: left bottom;
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
     filter: drop-shadow(0 5px 8px #09051055);
   }
   [data-theme="kpop"] .controls { height: auto; flex: 1 1 0; border-top: 2px solid #ff80df; padding-bottom: 48px; }

@@ -234,6 +234,7 @@ const THEMES = {
   "showCopyOptions": true,
   "slogan": "Follow the white rabbit.",
   "matrixRain": true,
+  "transparentChart": true,
   "palette": {
     "background": colors["panel"],
     "minor": "#0c2415",
