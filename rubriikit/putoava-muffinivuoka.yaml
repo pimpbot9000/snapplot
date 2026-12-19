@@ -1,0 +1,93 @@
+rubrics:
+  Putoava muffinivuoka:
+    Mittauksen suoritus:
+      Mittauksen kuvaus:
+        0: Puuttuu tai ei käy ilmi, mitä mitattiin.
+        1: Tavoite tai mittaustapa kuvattu puutteellisesti.
+        2: Tavoite ja mittaustapa kuvattu selkeästi.
+        feedback: Täydennä mittauksen tavoitteen ja toteutuksen kuvausta.
+    Mittaustulokset:
+      Taulukko:
+        guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
+        0: Puuttuu tai olennaisesti virheellinen.
+        1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
+        2: Tulokset, suureiden nimet ja yksiköt oikein.
+        feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
+    Kuvaaja:
+      Akselit:
+        observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
+        guidance: Vaaka-akselilla on aika ja pystyakselilla matka. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
+        0: Suureiden nimet puuttuvat tai ovat virheelliset.
+        1: Suureiden nimet oikein, yksiköt puuttuvat tai ovat virheelliset.
+        2: Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
+        feedback: Merkitse akselien suureet ja yksiköt oikein.
+        feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
+      Skaalaus:
+        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy pieni ylimääräinen vara uloimmista pisteistä max 40 %.
+        0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
+        1: Tarpeettoman paljon tyhjää tilaa.
+        2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
+        feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
+      Mittauspisteet:
+        guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
+        0: Puuttuvat tai virheelliset.
+        1: Kaikki mittauspisteet esitetty oikein.
+        feedback: Esitä mittauspisteet oikein kuvaajassa.
+      Sovitus:
+        0: Sovitettu suora puuttuu tai sovitus on virheellinen.
+        1: Mittauspisteisiin sovitettu asianmukainen suora.
+        feedback: Sovita mittauspisteisiin suora.
+      Trace-piste:
+        0: Piste puuttuu tai se on valittu taulukosta.
+        1: Sovitetulta suoralta valittu Trace-piste näkyy kuvaajassa.
+        feedback: Merkitse kuvaajaan sovitetulta suoralta valittu Trace-piste.
+    Nopeuden laskeminen:
+      Lähtöarvot:
+        guidance: Tarkista, mistä laskussa käytetty arvopari on peräisin. Pelkkä Trace-pisteen piirtäminen ei osoita sen käyttöä.
+        0: Ei esitetty erikseen tai arvot on otettu taulukosta.
+        1: Arvot suoralta, mutta esittely, yksiköt tai alkuperä puutteelliset.
+        2: Suoralta luetut lähtöarvot esitetty yksiköineen ja alkuperä kerrottu.
+        feedback: Esittele lähtöarvot yksiköineen ja kerro, että ne on luettu sovitetulta suoralta, ei taulukosta.
+      Laskutoimitus:
+        guidance: Arvioi lasku oppilaan käyttämillä lähtöarvoilla. Lähtöarvojen valinta arvioidaan erikseen.
+        0: Puuttuu tai laskutapa on virheellinen.
+        1: Kaavassa, sijoituksessa, tuloksessa tai yksikössä puutteita.
+        2: Kaava, sijoitus, tulos ja yksikkö oikein käytetyillä lähtöarvoilla.
+        feedback: Tarkista laskukaava, lukuarvojen sijoitus, tulos ja yksikkö.
+    Pohdinta:
+      Pohdinta:
+        0: Pohdinta puuttuu tai on sisällöltään epäolennainen.
+        1: Mainittu mittaustulos tai siihen vaikuttavia tekijöitä.
+        2: Mainittu mittaustulos ja pohdittu siihen vaikuttavia tekijöitä mielekkäällä tavalla.
+        feedback: Mainitse mittaustulos ja pohdi vähintään yhtä siihen vaikuttavaa tekijää mielekkäällä tavalla.
+    Kirjallinen esitys:
+      Sanallinen selostaminen:
+        0: Taulukko, kuvaaja ja lasku ovat irrallisia; tulosta ei selosteta.
+        1: Osa taulukosta, kuvaajasta, laskusta tai tuloksesta selostettu.
+        2: Taulukko, kuvaaja ja lasku pohjustettu sanallisesti ja lopputulos kerrottu.
+        feedback: Esittele taulukko, kuvaaja ja laskutoimitus sanallisesti sekä kerro lopputulos.
+      Kieli:
+        0: Teksti on vaikeasti ymmärrettävää tai sanallinen esitys puuttuu.
+        1: Tekstissä on runsaasti kielivirheitä, puhekielisyyttä tai puutteellisia virkkeitä.
+        2: Pääosin asiallista yleiskieltä ja kokonaisia virkkeitä, mutta tekstissä on useita kirjoitusvirheitä tai lieviä kielellisiä epätarkkuuksia.
+        3: Asiallista, täsmällistä yleiskieltä ja kokonaisia virkkeitä. Yksittäiset vähäiset kirjoitus-, välimerkki- ja kielioppivirheet sallitaan.
+        guidance: Arvioi kieltä yläkoululaisen tasolla. Anna 3 pistettä, jos teksti on muuten täsmällistä, asiallista ja kirjakielistä ja virkkeet ovat kokonaisia, vaikka siinä olisi yksittäisiä vähäisiä kirjoitus-, välimerkki- tai kielioppivirheitä. Laske pisteitä, jos virheet toistuvat, haittaavat ymmärrettävyyttä tai teksti on selvästi puhekielistä. Jos vähennät pisteitä, perustele vähennys tekstistä löytyvällä esimerkillä tai kerro, jos sanallinen esitys puuttuu.
+        feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
+        feedback_2: Tarkista oikeinkirjoitus ja ilmausten täsmällisyys.
+      Rakenne:
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on osiot Mittauksen suoritus, Mittaustulokset ja Johtopäätökset, ja sisältö on sijoitettu niihin asianmukaisesti.
+        feedback: 'Noudata annettua rakennetta: mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
+      Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
+        0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
+        1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
+      Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
+        0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
+        1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
+        2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
+        feedback: Selkeytä työselostuksen rakennetta, muotoilua ja luettavuutta.
+        feedback_1: Viimeistele asettelu, poista tarpeettomat tyhjät alueet ja yhtenäistä muotoilu.

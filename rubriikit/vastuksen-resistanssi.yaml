@@ -1,0 +1,114 @@
+rubrics:
+  Vastuksen resistanssin määritys:
+    Tiivistelmä:
+      Tiivistelmä:
+        0: Tiivistelmä puuttuu tai sen sisältö ei vastaa työtä.
+        1: Tavoite, mittausmenetelmä tai keskeinen tulos jää puutteelliseksi.
+        2: Mittauksen tavoite, menetelmä ja keskeinen tulos esitetty tiiviisti.
+        feedback: Kerro lyhyesti, mitä tutkittiin, miten resistanssi määritettiin ja mikä oli tulos yksiköineen.
+    Teoria:
+      Resistanssi:
+        0: Resistanssin merkitys puuttuu tai on väärin.
+        1: Kerrottu, että resistanssi kuvaa komponentin kykyä vastustaa sähkövirtaa.
+        feedback: Selitä, mitä resistanssi kuvaa.
+      Ohmin laki:
+        0: Ohmin laki puuttuu, on virheellinen tai suureita ei selitetä.
+        1: Ohmin laki esitetty oikein ja suureiden merkitykset kerrottu.
+        feedback: Esitä Ohmin laki ja kerro, mitä U, I ja R tarkoittavat.
+    Mittauksen suoritus:
+      Mittauksen kuvaus:
+        0: Kuvaus puuttuu tai mittauksen toteutus ei käy ilmi.
+        1: Mittauksen välineet tai toteutus kuvattu puutteellisesti.
+        2: Kuvattu mittausvälineet sekä miten lähdejännitettä säädettiin ja vastuksen jännite ja sähkövirta mitattiin.
+        feedback: Kuvaa mittausvälineet ja miten jännitettä säädettiin sekä mitattiin sähkövirtaa ja jännitettä.
+      Kytkentäkaavio:
+        0: Kytkentäkaavio puuttuu tai ei vastaa mittauksessa käytettyä kytkentää.
+        1: Mittauksessa käytetty valmis kytkentäkaavio on mukana työselostuksessa.
+        feedback: Liitä mittauksessa käytetty valmis kytkentäkaavio työselostukseen.
+    Mittaustulokset:
+      Taulukko:
+        guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
+        0: Puuttuu tai olennaisesti virheellinen.
+        1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
+        2: Tulokset, suureiden nimet ja yksiköt oikein.
+        feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
+    Kuvaaja:
+      Akselit:
+        observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
+        guidance: Vaaka-akselilla on sähkövirta ja pystyakselilla jännite. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
+        0: Suureiden nimet puuttuvat tai ovat virheelliset.
+        1: Suureiden nimet oikein, mutta yksiköt puuttuvat tai ovat virheelliset.
+        2: Sähkövirta vaaka-akselilla ja jännite pystyakselilla. Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
+        feedback: Merkitse sähkövirta vaaka-akselille ja jännite pystyakselille yksiköineen.
+        feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
+      Skaalaus:
+        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy perusteltu nollakohta ja reunavara.
+        0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
+        1: Tarpeettoman paljon tyhjää tilaa.
+        2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
+        feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
+      Mittauspisteet:
+        guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
+        0: Puuttuvat tai virheelliset.
+        1: Kaikki mittauspisteet esitetty oikein.
+        feedback: Esitä mittauspisteet oikein kuvaajassa.
+      Sovitus:
+        0: Sovitettu suora puuttuu tai sovitus on virheellinen.
+        1: Mittauspisteisiin sovitettu asianmukainen origon kautta kulkeva suora.
+        feedback: Sovita mittauspisteisiin origon kautta kulkeva suora y = kx.
+    Johtopäätökset:
+      Kulmakertoimen arvo:
+        0: Kulmakerrointa ei määritetty tai arvo on virheellinen.
+        1: Kulmakertoimen lukuarvo on oikein, mutta yksikössä tai tuloksen esittämisessä on puutteita.
+        2: Kulmakertoimen lukuarvo ja yksikkö Ω esitetty oikein.
+        feedback: Määritä kulmakerroin sovitetulta suoralta ja ilmoita tulos ohmeina.
+      Kulmakertoimen fysikaalinen merkitys:
+        0: Kulmakertoimen fysikaalista merkitystä ei tunnisteta.
+        1: Kulmakerroin tunnistetaan resistanssiksi, mutta perustelu puuttuu.
+        2: Kulmakerroin tunnistetaan resistanssiksi vertaamalla sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI.
+        feedback: Vertaa sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI ja perustele, miksi kulmakerroin k vastaa resistanssia R.
+    Pohdinta:
+      Teorian toteutuminen:
+        0: Ei arvioitu mittaustulosten vastaavuutta Ohmin lakiin.
+        1: Arvioitu, kuinka hyvin mittaustulokset vastaavat Ohmin lakia.
+        feedback: Arvioi kuvaajan perusteella, kuinka hyvin sähkövirta ja jännite ovat suoraan verrannollisia.
+      Nimellisarvo:
+        0: Vertailu puuttuu.
+        1: Saatua resistanssia verrattu vastuksen nimellisarvoon.
+        feedback: Vertaa määrittämääsi resistanssia vastuksen ilmoitettuun nimellisarvoon.
+    Kirjallinen esitys:
+      Sanallinen selostaminen:
+        0: Kytkentäkaavio, taulukko, kuvaaja ja tulos ovat irrallisia.
+        1: Osa kytkentäkaaviosta, taulukosta, kuvaajasta tai tuloksesta selostettu.
+        2: Kytkentäkaavio, taulukko, kuvaaja ja tulos esitellään sanallisesti.
+        feedback: Esittele kytkentäkaavio, taulukko, kuvaaja ja tutkimuksen tulos sanallisesti.
+      Kieli:
+        0: Teksti on vaikeasti ymmärrettävää tai sanallinen esitys puuttuu.
+        1: Tekstissä on runsaasti kielivirheitä, puhekielisyyttä tai puutteellisia virkkeitä.
+        2: Pääosin asiallista yleiskieltä ja kokonaisia virkkeitä, mutta tekstissä on useita kirjoitusvirheitä tai lieviä kielellisiä epätarkkuuksia.
+        3: Asiallista, täsmällistä yleiskieltä ja kokonaisia virkkeitä. Yksittäiset vähäiset kirjoitus-, välimerkki- ja kielioppivirheet sallitaan.
+        guidance: Arvioi kieltä yläkoululaisen tasolla. Anna 3 pistettä, jos teksti on muuten täsmällistä, asiallista ja kirjakielistä ja virkkeet ovat kokonaisia, vaikka siinä olisi yksittäisiä vähäisiä kirjoitus-, välimerkki- tai kielioppivirheitä. Laske pisteitä, jos virheet toistuvat, haittaavat ymmärrettävyyttä tai teksti on selvästi puhekielistä. Jos vähennät pisteitä, perustele vähennys tekstistä löytyvällä esimerkillä tai kerro, jos sanallinen esitys puuttuu.
+        feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
+        feedback_2: Tarkista oikeinkirjoitus ja ilmausten täsmällisyys.
+      Rakenne:
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset sekä pohdinta. Sisältö sijoitettu asianmukaisesti.
+        feedback: Noudata annettua rakennetta ja sijoita sisältö oikeiden otsikoiden alle.
+      Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
+        0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
+        1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
+      Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
+        0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
+        1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
+        2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
+        feedback: Selkeytä työselostuksen rakennetta, muotoilua ja luettavuutta.
+        feedback_1: Viimeistele asettelu, poista tarpeettomat tyhjät alueet ja yhtenäistä muotoilu.
+    Lisäpisteet:
+      Toleranssi:
+        bonus: true
+        0: Vapaaehtoista toleranssitehtävää ei ole tehty tai tulos on virheellinen.
+        1: Osoitettu laskemalla, onko määritetty resistanssi ilmoitetun toleranssin rajoissa. Laskua ei tarvitse esittää työselostuksessa.
