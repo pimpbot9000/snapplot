@@ -8,6 +8,8 @@
 # Pisteet alkavat nollasta; suurin pistetaso määrää maksimipisteet.
 # feedback on valinnainen kehitysehdotus kaikille vajaiden pisteiden tasoille.
 # feedback_1 jne. voi korvata ehdotuksen tietyllä pistetasolla.
+# guidance on valinnainen arviointiohje kyseiselle kriteerille.
+# observe kertoo, mikä havainto kirjataan ennen pisteytystä.
 # bonus: true merkitsee vapaaehtoista lisäpistekriteeriä, joka ei kasvata perusmaksimia.
 # Tuetun YAML-muodon arvot ovat yhdellä rivillä; lainausmerkit sallitaan.
 # Kommentit omalla rivillään; ei monirivisiä arvoja, listoja tai YAML-ankkureita.
@@ -29,23 +31,28 @@ rubrics:
         feedback: Täydennä mittauksen tavoitteen ja toteutuksen kuvausta.
     Mittaustulokset:
       Taulukko:
+        guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
         0: Puuttuu tai olennaisesti virheellinen.
         1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
         2: Tulokset, suureiden nimet ja yksiköt oikein.
         feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
     Kuvaaja:
       Akselit:
+        observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
+        guidance: Vaaka-akselilla on aika ja pystyakselilla matka. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
         0: Suureiden nimet puuttuvat tai ovat virheelliset.
         1: Suureiden nimet oikein, yksiköt puuttuvat tai ovat virheelliset.
         2: Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
         feedback: Merkitse akselien suureet ja yksiköt oikein.
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
+        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy perusteltu nollakohta ja reunavara.
         0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
         1: Tarpeettoman paljon tyhjää tilaa.
         2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
         feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
       Mittauspisteet:
+        guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
         0: Puuttuvat tai virheelliset.
         1: Kaikki mittauspisteet esitetty oikein.
         feedback: Esitä mittauspisteet oikein kuvaajassa.
@@ -59,11 +66,13 @@ rubrics:
         feedback: Merkitse kuvaajaan sovitetulta suoralta valittu Trace-piste.
     Nopeuden laskeminen:
       Lähtöarvot:
+        guidance: Tarkista, mistä laskussa käytetty arvopari on peräisin. Pelkkä Trace-pisteen piirtäminen ei osoita sen käyttöä.
         0: Ei esitetty erikseen tai arvot on otettu taulukosta.
         1: Arvot suoralta, mutta esittely, yksiköt tai alkuperä puutteelliset.
         2: Suoralta luetut lähtöarvot esitetty yksiköineen ja alkuperä kerrottu.
         feedback: Esittele lähtöarvot yksiköineen ja kerro, että ne on luettu sovitetulta suoralta, ei taulukosta.
       Laskutoimitus:
+        guidance: Arvioi lasku oppilaan käyttämillä lähtöarvoilla. Lähtöarvojen valinta arvioidaan erikseen.
         0: Puuttuu tai laskutapa on virheellinen.
         1: Kaavassa, sijoituksessa, tuloksessa tai yksikössä puutteita.
         2: Kaava, sijoitus, tulos ja yksikkö oikein käytetyillä lähtöarvoilla.
@@ -92,10 +101,12 @@ rubrics:
         1: Työssä on osiot Mittauksen suoritus, Mittaustulokset ja Johtopäätökset, ja sisältö on sijoitettu niihin asianmukaisesti.
         feedback: 'Noudata annettua rakennetta: mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
         0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
         1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
         feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
       Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
         0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
         1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
         2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
@@ -123,23 +134,28 @@ rubrics:
         feedback: Kuvaa, miten johdinlangan mitattavaa pituutta muutettiin ja miten resistanssi mitattiin yleismittarilla.
     Mittaustulokset:
       Taulukko:
+        guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
         0: Puuttuu tai olennaisesti virheellinen.
         1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
         2: Tulokset, suureiden nimet ja yksiköt oikein.
         feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
     Kuvaaja:
       Akselit:
+        observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
+        guidance: Vaaka-akselilla on pituus tai johdinlangan pituus ja pystyakselilla resistanssi. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
         0: Suureiden nimet puuttuvat tai ovat virheelliset.
         1: Suureiden nimet oikein, yksiköt puuttuvat tai ovat virheelliset.
         2: Vaaka-akselilla on johdinlangan pituus ja pystyakselilla resistanssi yksiköineen. Esimerkiksi ”Johdinlangan pituus (cm)” ja ”Resistanssi (Ω)” antavat täydet pisteet.
         feedback: Merkitse vaaka-akselille johdinlangan pituus (cm) ja pystyakselille resistanssi (Ω).
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
+        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy perusteltu nollakohta ja reunavara.
         0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
         1: Tarpeettoman paljon tyhjää tilaa.
         2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
         feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
       Mittauspisteet:
+        guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
         0: Puuttuvat tai virheelliset.
         1: Kaikki mittauspisteet esitetty oikein.
         feedback: Esitä mittauspisteet oikein kuvaajassa.
@@ -182,10 +198,12 @@ rubrics:
         1: Työssä on tiivistelmä, teoria, mittauksen suoritus sekä mittaustulokset ja johtopäätökset. Sisältö on sijoitettu niihin asianmukaisesti.
         feedback: 'Noudata annettua rakennetta: tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
         0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
         1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
         feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
       Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
         0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
         1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
         2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
@@ -224,23 +242,28 @@ rubrics:
         feedback: Liitä mittauksessa käytetty valmis kytkentäkaavio työselostukseen.
     Mittaustulokset:
       Taulukko:
+        guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
         0: Puuttuu tai olennaisesti virheellinen.
         1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
         2: Tulokset, suureiden nimet ja yksiköt oikein.
         feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
     Kuvaaja:
       Akselit:
+        observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
+        guidance: Vaaka-akselilla on sähkövirta ja pystyakselilla jännite. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
         0: Suureiden nimet puuttuvat tai ovat virheelliset.
         1: Suureiden nimet oikein, mutta yksiköt puuttuvat tai ovat virheelliset.
         2: Sähkövirta vaaka-akselilla ja jännite pystyakselilla. Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
         feedback: Merkitse sähkövirta vaaka-akselille ja jännite pystyakselille yksiköineen.
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
+        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy perusteltu nollakohta ja reunavara.
         0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
         1: Tarpeettoman paljon tyhjää tilaa.
         2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
         feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
       Mittauspisteet:
+        guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
         0: Puuttuvat tai virheelliset.
         1: Kaikki mittauspisteet esitetty oikein.
         feedback: Esitä mittauspisteet oikein kuvaajassa.
@@ -286,10 +309,12 @@ rubrics:
         1: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset sekä pohdinta. Sisältö sijoitettu asianmukaisesti.
         feedback: Noudata annettua rakennetta ja sijoita sisältö oikeiden otsikoiden alle.
       Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
         0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
         1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
         feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
       Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
         0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
         1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
         2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
@@ -411,7 +436,7 @@ function getRubrics(data) {
         const max = points.at(-1);
         for (const [key,value] of fields) {
           if (typeof value !== 'string' || !value.trim()) throw Error(`${label}: ${key} ei ole tekstiä.`);
-          if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && key !== 'feedback' && key !== 'bonus' && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
+          if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && !['feedback','bonus','guidance','observe'].includes(key) && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
           if (key === 'bonus' && value !== 'true' && value !== 'false') throw Error(`${label}: bonus on true tai false.`);
           if (key.startsWith('feedback_') && Number(key.slice(9)) >= max) throw Error(`${label}: ${key} ei vastaa vajaata pistetasoa.`);
         }
