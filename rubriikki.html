@@ -44,7 +44,7 @@ button:disabled{opacity:.6;cursor:wait}
 <label id="local-rubrics" hidden>Valitse yksi tai useampi YAML-tiedosto rubriikit-kansiosta
   <input id="rubric-files" type="file" accept=".yaml,.yml" multiple>
 </label>
-<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 23</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
+<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 24</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
   <h2 id="pdf-heading">Arvioi työselostus</h2>
   <div class="pdf-fields">
     <label>PDF-tiedosto (enintään 5 Mt)
@@ -58,7 +58,7 @@ button:disabled{opacity:.6;cursor:wait}
   <small>PDF ja valittu rubriikki lähetetään OpenAI:lle. Korvaa tekijän nimi merkinnällä [anonymisoitu] ja poista muut henkilötiedot ennen lähetystä. Tarkista nimi alkuperäisestä työstä.</small>
   <p role="status" id="pdf-status"></p>
 </section>
-<div class="topactions"><button id="full">Kaikki täydet pisteet</button><button id="reset">Uusi arviointi</button></div></header><div class="layout"><div class="panel" id="rubric"></div><aside class="panel summary"><div class="split"><h2>Arviointi</h2><span id="progress" class="muted"></span></div><div class="score" id="score" aria-live="polite">0 <span>/ 0 p</span></div><div class="bar"><div id="bar"></div></div><div class="split"><span id="pct" class="muted">0 %</span><span id="grade" class="muted"></span></div><div class="school-grade-box"><div><h2>Kouluarvosana</h2><small>20 % = 5− · 100 % = 10</small></div><strong id="school-grade" aria-live="polite">–</strong></div><label class="field" for="student">Oppilas (valinnainen)</label><input id="student" placeholder="Nimi"><label class="field" for="notes">Oma palaute (valinnainen)</label><textarea id="notes" placeholder="Täydennä palautetta tarvittaessa…"></textarea><label class="opt"><input type="checkbox" id="detail" checked> Sisällytä piste-erittely</label><label class="field" for="output">Kopioitava palaute</label><textarea id="output" readonly></textarea><div class="actions"><button class="primary" id="copy">Kopioi palaute</button><button id="print">Tulosta</button></div><div class="emailbox"><label class="field" for="email">Oppilaan sähköpostiosoite</label><input id="email" type="email" autocomplete="off" placeholder="oppilas@koulu.fi"><button type="button" id="sendGmail" class="primary">Avaa Gmail</button><button type="button" id="sendEmail">Avaa sähköpostiohjelma</button><small>Gmail-painike välittää osoitteen ja palautteen Googlen Gmail-palveluun. Tarkista vastaanottaja, tili ja viesti ennen lähettämistä. Jos luonnos ei avaudu, kopioi palaute ja liitä se sähköpostiin.</small><p class="status" id="emailStatus" role="status" aria-live="polite"></p></div><p class="status" id="status" role="status"></p><small>Arviointi toimii paikallisesti eikä tallenna tietoja. Gmail-toiminto vaatii verkkoyhteyden.</small></aside></div></main>
+<div class="topactions"><button id="full">Kaikki täydet pisteet</button><button id="reset">Uusi arviointi</button></div></header><div class="layout"><div class="panel" id="rubric"></div><aside class="panel summary"><div class="split"><h2>Arviointi</h2><span id="progress" class="muted"></span></div><div class="score" id="score" aria-live="polite">0 <span>/ 0 p</span></div><div class="bar"><div id="bar"></div></div><div class="split"><span id="pct" class="muted">0 %</span><span id="grade" class="muted"></span></div><div class="school-grade-box"><div><h2>Kouluarvosana</h2><small id="grade-limits"></small></div><strong id="school-grade" aria-live="polite">–</strong></div><label class="field" for="student">Oppilas (valinnainen)</label><input id="student" placeholder="Nimi"><label class="field" for="notes">Oma palaute (valinnainen)</label><textarea id="notes" placeholder="Täydennä palautetta tarvittaessa…"></textarea><label class="opt"><input type="checkbox" id="detail" checked> Sisällytä piste-erittely</label><label class="field" for="output">Kopioitava palaute</label><textarea id="output" readonly></textarea><div class="actions"><button class="primary" id="copy">Kopioi palaute</button><button id="print">Tulosta</button></div><div class="emailbox"><label class="field" for="email">Oppilaan sähköpostiosoite</label><input id="email" type="email" autocomplete="off" placeholder="oppilas@koulu.fi"><button type="button" id="sendGmail" class="primary">Avaa Gmail</button><button type="button" id="sendEmail">Avaa sähköpostiohjelma</button><small>Gmail-painike välittää osoitteen ja palautteen Googlen Gmail-palveluun. Tarkista vastaanottaja, tili ja viesti ennen lähettämistä. Jos luonnos ei avaudu, kopioi palaute ja liitä se sähköpostiin.</small><p class="status" id="emailStatus" role="status" aria-live="polite"></p></div><p class="status" id="status" role="status"></p><small>Arviointi toimii paikallisesti eikä tallenna tietoja. Gmail-toiminto vaatii verkkoyhteyden.</small></aside></div></main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -267,6 +267,8 @@ function renderRubric(index) {
   max=items.reduce((sum,item)=>sum+(item.bonus?0:item.max),0);
   bonusMax=items.reduce((sum,item)=>sum+(item.bonus?item.max:0),0);
   $('rubric-select').value=String(index);
+  const limit=q=>gradeCutoff(q,max).toLocaleString('fi-FI');
+  $('grade-limits').textContent=`5− alkaen ${limit(19)} p (20 %) · 10 alkaen ${limit(40)} p`;
   $('rubric-title').textContent=active.title;
   document.title=active.title+' – arviointi';
   $('rubric-subtitle').textContent=`Työselostuksen arviointi · ${max} pistettä${bonusMax?' + '+bonusMax+' lisäp.':''} · Valitse joka kohdasta kuvausta vastaava pistemäärä.`;
@@ -293,13 +295,18 @@ function renderRubric(index) {
   });
   update();
 }
-// Grade scale: below 20% = 4, 20% = 4.75 (5−), 100% = 10.
+// Opinnot.net 4–10: one failing grade and 22 passing bands, cutoffs rounded to 0.01 points.
+function gradeCutoff(q,max){
+  const pass=0.20*max;
+  const step=(max-pass)/22;
+  return Math.round((pass+(q-19)*step)*100)/100;
+}
 function schoolGrade(sum,max){
   if(!Number.isFinite(sum)||!Number.isFinite(max)||max<=0)return '–';
-  const ratio=sum/max;
-  if(ratio<0.20)return '4';
-  const value=4.75+5.25*(Math.min(1,ratio)-0.20)/0.80;
-  const q=Math.min(40,Math.max(19,Math.round(value*4)));
+  if(sum<gradeCutoff(19,max))return '4';
+  // q is the grade in quarter steps. Bonus points cannot raise it above 10.
+  let q=40;
+  while(q>19 && sum<gradeCutoff(q,max))q--;
   const whole=Math.floor(q/4);
   switch(q%4){
     case 0:return String(whole);
