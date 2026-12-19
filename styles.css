@@ -398,6 +398,7 @@
   }
 
   .chart-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 12px;
@@ -2070,3 +2071,17 @@
   }
 
   [data-theme="kpop"] .theme-control select { width: 210px; max-width: 100%; }
+
+  #traceCoordinates {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    z-index: 4;
+    pointer-events: none;
+    white-space: pre;
+    font: 600 13px/1.35 ui-monospace, Consolas, monospace;
+    color: var(--text);
+    background: var(--panel);
+    border-radius: 5px;
+    padding: 3px 7px;
+  }

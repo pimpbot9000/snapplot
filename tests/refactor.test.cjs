@@ -2542,3 +2542,38 @@ test('numeric exponential exponents use normal glyphs in superscript UI and SVG'
   a.setting('fitType', 'exponentialE');
   assert.equal(a.elements.fitEquation.children[1].textContent, '0.693x');
 });
+
+test('Trace snaps only to visible x ticks regardless of pointer height and displays both coordinates', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.input(0, 'x', '0'); a.input(0, 'y', '0');
+  a.input(1, 'x', '4'); a.input(1, 'y', '5');
+  a.setting('fitType', 'linear');
+  a.elements.traceBtn.emit('click');
+  const click = (x, y = 1.25*x) => {
+    const rect = a.elements.chart.getBoundingClientRect();
+    a.elements.chart.emit('click', {
+      clientX: rect.left + rect.width * a.run('currentTraceGeometry.sx(' + x + ') / currentTraceGeometry.cssWidth'),
+      clientY: rect.top + rect.height * a.run('currentTraceGeometry.sy(' + y + ') / currentTraceGeometry.cssHeight')
+    });
+  };
+  const output = a.elements.traceCoordinates;
+  click(2.04, 17);
+  assert.equal(output.textContent, 'x = 2\ny = 2,5');
+  click(2.04, 4);
+  assert.equal(output.textContent, 'x = 2\ny = 2,5');
+  click(1.6, 2);
+  assert.equal(output.textContent, 'x = 1,6\ny = 2');
+  click(2.541);
+  assert.equal(output.textContent, 'x = 2,54\ny = 3,18');
+  a.setting('showMinorGrid', true);
+  click(2.54);
+  assert.equal(output.textContent, 'x = 2,5\ny = 3,13');
+  a.run('I18n.setLanguage("en")');
+  assert.equal(output.textContent, 'x = 2.5\ny = 3.13');
+  a.setting('showGrid', false);
+  click(2.04);
+  assert.equal(output.textContent, 'x = 2.04\ny = 2.55');
+  a.elements.traceBtn.emit('click');
+  assert.equal(output.hidden, true);
+});

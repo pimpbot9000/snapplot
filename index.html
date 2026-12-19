@@ -258,6 +258,7 @@
       <div class="chart-wrap">
         <canvas id="chart" width="900" height="620"></canvas>
       </div>
+      <output id="traceCoordinates" hidden></output>
       <div class="chart-footer">
           <div id="shareStatus" class="copy-status" role="status"></div>
           <button type="button" class="secondary share-button" id="shareChartBtn" title="Jaa kuvaaja" aria-label="Jaa kuvaaja" aria-haspopup="dialog" aria-controls="shareOptionsDialog" data-i18n-title="share" data-i18n-aria-label="share">
@@ -1578,6 +1579,10 @@ function draw() {
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
     seriesResults, appState.activeSeriesId, appState.trace, palette);
   currentTraceGeometry = result.traceGeometry;
+  const point = result.traceGeometry.point;
+  const coordinates = document.getElementById("traceCoordinates");
+  coordinates.hidden = !point;
+  coordinates.textContent = point ? "x = " + fmt(point.x) + "\ny = " + fmt(point.y) : "";
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   setThemeText(document.getElementById("gridStatus"),
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
@@ -1617,11 +1622,12 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   const gridMessage = drawGridAndAxes(ctx, layout, chart);
   const active = seriesResults.find(series => series.id === activeId);
   const multiple = seriesResults.length > 1;
+  const point = tracePoint(layout, active?.fit.evaluate, trace);
   const drawMarks = target => {
     for (const series of seriesResults) {
       drawFitCurve(target, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
     }
-    drawTrace(target, layout, active?.fit.evaluate, trace);
+    drawTrace(target, layout, active?.fit.evaluate, trace, point);
     for (const series of seriesResults) drawDataPoints(target, layout, series.points, series.color);
   };
   if (palette.pixelated) drawPixelatedMarks(ctx, viewport, drawMarks);
@@ -1629,7 +1635,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   if (multiple) drawSeriesLegend(ctx, layout, seriesResults);
   else if (active) drawFitEquation(ctx, layout, active.fit, active.showEquation);
   drawAxisTitles(ctx, layout, chart);
-  return { traceGeometry: { ...layout, fitFn: active?.fit.evaluate }, gridMessage };
+  return { traceGeometry: { ...layout, fitFn: active?.fit.evaluate, point }, gridMessage };
 }
 
 // Reuse one transparent low-resolution layer per output canvas.
@@ -1902,44 +1908,39 @@ function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = [
 
 }
 
-function drawTrace(ctx, layout, fitFn, trace) {
-  const { xMin, xMax, yMin, yMax, sx, sy, xAxisY, yAxisX } = layout;
-  if (trace.enabled && trace.x != null && fitFn) {
-    const x = Math.max(xMin, Math.min(xMax, trace.x));
-    let y = NaN;
+function tracePoint(layout, fitFn, trace) {
+  if (!trace.enabled || trace.x == null || !fitFn) return null;
+  const x = Math.max(layout.xMin, Math.min(layout.xMax, trace.x));
+  const y = fitFn(x);
+  return Number.isFinite(y) && y >= layout.yMin && y <= layout.yMax ? { x, y } : null;
+}
 
-    try {
-      y = fitFn(x);
-    } catch {
-      y = NaN;
-    }
+function drawTrace(ctx, layout, fitFn, trace, point = tracePoint(layout, fitFn, trace)) {
+  if (!point) return;
+  const { sx, sy, xAxisY, yAxisX } = layout;
+  const { x, y } = point;
+  const px = sx(x);
+  const py = sy(y);
 
-    if (Number.isFinite(y) && y >= yMin && y <= yMax) {
-      const px = sx(x);
-      const py = sy(y);
+  ctx.save();
+  ctx.strokeStyle = layout.palette.trace;
+  ctx.fillStyle = layout.palette.trace;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 5]);
 
-      ctx.save();
-      ctx.strokeStyle = layout.palette.trace;
-      ctx.fillStyle = layout.palette.trace;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([6, 5]);
+  // Pysty- ja vaakasuora apuviiva akseleille.
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px, xAxisY);
+  ctx.moveTo(px, py);
+  ctx.lineTo(yAxisX, py);
+  ctx.stroke();
 
-      // Pysty- ja vaakasuora apuviiva akseleille.
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(px, xAxisY);
-      ctx.moveTo(px, py);
-      ctx.lineTo(yAxisX, py);
-      ctx.stroke();
-
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
@@ -2371,6 +2372,19 @@ traceBtn.addEventListener("click", () => {
   draw();
 });
 
+function traceGridX(x, layout, chart, tolerance) {
+  if (!chart.showGrid || layout.plotW <= 0) return null;
+  const { xMin, xMax, xStep, sx } = layout;
+  const ticks = axisTicks(xMax, xStep, AXIS_POLICY.maxIntervals, xMin).values;
+  if (chart.showMinorGrid) {
+    ticks.push(...axisTicks(xMax, xStep / chart.xMinorDivisions, AXIS_POLICY.maxMinorIntervals, xMin).values);
+  }
+  const px = sx(x);
+  const distance = tick => Math.abs(sx(tick) - px);
+  const nearest = ticks.reduce((best, tick) => distance(tick) < distance(best) ? tick : best);
+  return distance(nearest) <= tolerance ? nearest : null;
+}
+
 canvas.addEventListener("click", (event) => {
   if (!appState.trace.enabled || !currentTraceGeometry?.fitFn) return;
 
@@ -2387,7 +2401,8 @@ canvas.addEventListener("click", (event) => {
 
   if (!insidePlot) return;
 
-  appState.trace.x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
+  const x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
+  appState.trace.x = traceGridX(x, currentTraceGeometry, appState.chart, 12) ?? x;
   draw();
 });
 
