@@ -487,7 +487,7 @@ function pdfStatus(message,error=false){
 function showReasons(){
   document.querySelectorAll('.ai-reason').forEach((el,i)=>{
     const row=suggestions[i];
-    el.hidden=!row || scores[i]===items[i].max;
+    el.hidden=!row;
     if(el.hidden){el.textContent='';return;}
     const changed=scores[i]!==row.score;
     el.textContent=(changed?'Alkuperäinen ehdotus ':'Ehdotus ')+row.score+' p · '+row.reason;
