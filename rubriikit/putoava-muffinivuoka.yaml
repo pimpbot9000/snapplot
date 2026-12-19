@@ -16,7 +16,7 @@ rubrics:
     Kuvaaja:
       Akselit:
         observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
-        guidance: Toisella akselilla on aika ja toisella (putoamis)matka. Tarkista ensin suureet ja sitten yksiköt. Kerro molemmat merkinnät perustelussa.
+        guidance: Toisella akselilla on aika ja toisella putoamismatka. Hyväksy molemmat akselijärjestykset tasavertaisesti. Aika voi olla joko vaaka- tai pystyakselilla. Älä vähennä pisteitä akselien järjestyksestä. Tarkista suureiden nimet ja yksiköt sekä kerro molemmat merkinnät perustelussa.
         0: Suureiden nimet puuttuvat tai ovat virheelliset.
         1: Suureiden nimet oikein, yksiköt puuttuvat tai ovat virheelliset.
         2: Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
