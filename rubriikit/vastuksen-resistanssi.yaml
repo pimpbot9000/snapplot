@@ -115,8 +115,8 @@ rubrics:
     Valinnainen pistevähennys:
       Kokonaisvaikutelma ja viimeistely:
         penalty: true
-        guidance: Valitse lähtökohtaisesti 0. Älä vähennä uudelleen rakenteesta, kielestä tai ulkoasusta jo huomioituja puutteita. Vähennä vain, jos keskeneräisyys lisäksi haittaa työn seuraamista kokonaisuutena. Kerro, mitkä osat jäävät ilman yhteyttä toisiinsa ja miten se vaikeuttaa työn ymmärtämistä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen.
-        0: Työ muodostaa seurattavan kokonaisuuden tai puutteet on jo huomioitu muissa kohdissa.
+        guidance: Tarkastele koko työselostusta ja arvioi keskeneräisyyden määrää, laajuutta ja yhteisvaikutusta. Älä tyydy tunnistamaan yksittäistä puutetta. Jos muistiinpanomaisuus, irralliset vastaukset tai viimeistelemättömyys hallitsevat työtä kauttaaltaan, käytä suurinta vähennystä. Arvioi kokonaisvaikutelma itsenäisesti. Muissa kriteereissä tehdyt pistevähennykset eivät automaattisesti estä tätä vähennystä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen. Perustele vähennys konkreettisilla havainnoilla työn eri osista.
+        0: Työ muodostaa yhtenäisen, helposti seurattavan kokonaisuuden. Yksittäiset pienet virheet sallitaan.
         -1: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin työn osa liittyy kokonaisuuteen.
         -2: Työ on selvästi keskeneräinen. Useat muistiinpanot tai lyhyet vastaukset jäävät irrallisiksi, ja työn etenemistä on vaikea seurata.
         -3: Työ koostuu pääosin irrallisista muistiinpanoista tai vastauksista. Niistä ei muodostu seurattavaa työselostusta.
