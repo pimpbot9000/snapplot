@@ -97,8 +97,9 @@ rubrics:
         feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
         feedback_2: Tarkista vielä oikeinkirjoitus.
       Rakenne:
-        0: Työ ei noudata annettua kolmiosaista rakennetta tai sisältöä on sijoitettu väärien otsikoiden alle.
-        1: Työssä on osiot Mittauksen suoritus, Mittaustulokset ja Johtopäätökset, ja sisältö on sijoitettu niihin asianmukaisesti.
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on osiot Mittauksen suoritus, Mittaustulokset ja Johtopäätökset, ja sisältö on sijoitettu niihin asianmukaisesti.
         feedback: 'Noudata annettua rakennetta: mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Otsikko ja nimi:
         guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
@@ -194,8 +195,9 @@ rubrics:
         feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
         feedback_2: Tarkista vielä oikeinkirjoitus.
       Rakenne:
-        0: Työ ei noudata annettua rakennetta tai sisältöä on sijoitettu väärien otsikoiden alle.
-        1: Työssä on tiivistelmä, teoria, mittauksen suoritus sekä mittaustulokset ja johtopäätökset. Sisältö on sijoitettu niihin asianmukaisesti.
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on tiivistelmä, teoria, mittauksen suoritus sekä mittaustulokset ja johtopäätökset. Sisältö on sijoitettu niihin asianmukaisesti.
         feedback: 'Noudata annettua rakennetta: tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Otsikko ja nimi:
         guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
@@ -305,8 +307,9 @@ rubrics:
         feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
         feedback_2: Tarkista vielä oikeinkirjoitus.
       Rakenne:
-        0: Työ ei noudata annettua rakennetta tai sisältöä on sijoitettu väärien otsikoiden alle.
-        1: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset sekä pohdinta. Sisältö sijoitettu asianmukaisesti.
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset sekä pohdinta. Sisältö sijoitettu asianmukaisesti.
         feedback: Noudata annettua rakennetta ja sijoita sisältö oikeiden otsikoiden alle.
       Otsikko ja nimi:
         guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
@@ -432,15 +435,15 @@ function getRubrics(data) {
       items: entries(criteria,name).map(([label,def]) => {
         const fields = entries(def,label);
         const points = fields.filter(([key]) => /^(0|[1-9]\d*)$/.test(key)).map(([key]) => Number(key)).sort((a,b)=>a-b);
-        if (points.length < 2 || points.some((p,i)=>p!==i)) throw Error(`${label}: pistetasojen on oltava 0, 1, 2, … ilman välejä.`);
+        if (points.length < 2 || points[0] !== 0 || points.at(-1) > 20) throw Error(`${label}: anna 0 ja vähintään yksi muu pistetaso väliltä 1–20.`);
         const max = points.at(-1);
         for (const [key,value] of fields) {
           if (typeof value !== 'string' || !value.trim()) throw Error(`${label}: ${key} ei ole tekstiä.`);
           if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && !['feedback','bonus','guidance','observe'].includes(key) && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
           if (key === 'bonus' && value !== 'true' && value !== 'false') throw Error(`${label}: bonus on true tai false.`);
-          if (key.startsWith('feedback_') && Number(key.slice(9)) >= max) throw Error(`${label}: ${key} ei vastaa vajaata pistetasoa.`);
+          if (key.startsWith('feedback_') && !points.slice(0,-1).includes(Number(key.slice(9)))) throw Error(`${label}: ${key} ei vastaa vajaata pistetasoa.`);
         }
-        return { label, max, bonus: def.bonus === 'true', levels: points.map(p=>def[p]), feedback: def.feedback || '', feedbackByLevel: points.map(p=>def[`feedback_${p}`] || '') };
+        return { label, max, bonus: def.bonus === 'true', points, levels: Object.fromEntries(points.map(p=>[p,def[p]])), feedback: def.feedback || '', feedbackByLevel: Object.fromEntries(points.map(p=>[p,def[`feedback_${p}`]])) };
       })
     }));
     return {title,groups};
@@ -494,7 +497,7 @@ function validateAssessment(data){
     const item=items[i];
     if(row.id!=='c'+i || row.group!==groups[i] || row.criterion!==item.label ||
        row.bonus!==item.bonus || row.max_score!==item.max ||
-       !Number.isInteger(row.score) || row.score<0 || row.score>item.max ||
+       !Number.isInteger(row.score) || !item.points.includes(row.score) ||
        typeof row.reason!=='string' || !row.reason.trim())
       throw Error('Virheellinen piste-ehdotus. Aiemmat pisteet säilyivät.');
   });
@@ -594,7 +597,8 @@ function renderRubric(index) {
     g.items.forEach(item=>{
       const idx=n++, row=make('div','criterion'), buttons=make('div','choices');
       buttons.setAttribute('role','group'); buttons.setAttribute('aria-label',item.label);
-      item.levels.forEach((level,p)=>{
+      item.points.forEach(p=>{
+        const level=item.levels[p];
         const b=make('button','choice'); b.type='button';
         b.append(make('span','choice-number',(item.bonus&&p>0?'+':'')+p+' p'),make('span','choice-desc',level));
         b.dataset.value=p; b.dataset.partial=p>0&&p<item.max; b.dataset.bonus=String(item.bonus); b.dataset.index=idx;
