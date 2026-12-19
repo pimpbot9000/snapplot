@@ -1,0 +1,121 @@
+rubrics:
+  Kahden eri vastuksen resistanssin määritys:
+    Tiivistelmä:
+      Tiivistelmä:
+        guidance: Arvioi tiivistelmän oma sisältö. Pelkkä maininta Ohmin lain toteutumisesta ei kerro mitattuja resistansseja.
+        0: Tiivistelmä puuttuu tai ei vastaa työtä.
+        1: Tiivistelmässä on työn kannalta olennaista tietoa, mutta tavoite, menetelmä tai tulokset jäävät puutteellisiksi.
+        2: Tiivistelmä kertoo lyhyesti tavoitteen, mittausmenetelmän ja molempien vastusten resistanssit yksiköineen.
+        feedback: Kerro tiivistelmässä, mitä tutkit, miten määritit resistanssit ja mitkä arvot sait kummallekin vastukselle.
+    Teoria:
+      Resistanssi:
+        0: Resistanssin määritelmä puuttuu tai on virheellinen.
+        1: Kerrottu, että resistanssi kuvaa komponentin kykyä vastustaa sähkövirtaa.
+        feedback: Selitä omin sanoin, mitä resistanssi kuvaa.
+      Ohmin laki:
+        guidance: Hyväksy kaikki yhtäpitävät kaavamuodot, kuten U = RI, R = U/I ja I = U/R. Täysiin pisteisiin riittävät oikea kaava sekä U:n ja I:n merkitykset. Suoraa verrannollisuutta ei tarvitse selittää eikä lakia tarvitse todistaa mittauksilla.
+        0: Ohmin laki puuttuu tai kaava on virheellinen.
+        1: Kaava on oikein, mutta U:n tai I:n selitys puuttuu tai on virheellinen.
+        2: Ohmin laki on esitetty oikein ja kerrottu, että U on jännite ja I on sähkövirta.
+        feedback: Esitä Ohmin laki ja kerro, mitä U ja I tarkoittavat.
+        feedback_1: Selitä kaavan yhteydessä, että U tarkoittaa jännitettä ja I sähkövirtaa.
+    Mittauksen suoritus:
+      Mittauksen kuvaus:
+        guidance: Mittauksessa käytetään paristoa. Kummallekin vastukselle riittää yksi jännitteen ja sähkövirran mittauspari. Jännitteen säätämistä ei edellytetä.
+        0: Mittauksen toteutus ei käy ilmi.
+        1: Mittaus on kuvattu osittain, mutta esimerkiksi vastuksen vaihtaminen tai mittausarvojen kirjaaminen jää epäselväksi.
+        2: Työssä kuvataan, miten vastukset kytkettiin vuorotellen ja kummankin jännite ja sähkövirta mitattiin ja kirjattiin.
+        feedback: Kerro, miten teit kytkennän ja mittasit kummankin vastuksen erikseen.
+      Kytkentäkaavio:
+        guidance: Hyväksy työohjeesta kopioitu tai itse piirretty oikea kaavio. Yksi yhteinen kaavio riittää, koska vastukset mitataan vuorotellen.
+        0: Kytkentäkaavio puuttuu tai on virheellinen.
+        1: Kaaviossa on jännitelähde, virtamittari sarjassa vastuksen kanssa ja jännitemittari vastuksen rinnalla.
+        feedback: Liitä mittauskytkennän kaavio. Voit käyttää työohjeen kuvaa.
+      Mittareiden tehtävät:
+        guidance: Hyväksy myös muualla työssä annettu selkeä sanallinen selitys. Pelkät A- ja V-symbolit kaaviossa eivät selitä, mitä mitataan.
+        0: Kummankaan mittarin tehtävää ei ole selitetty oikein.
+        1: Toisen mittarin tehtävä on selitetty oikein tai molempien selityksissä on puutteita.
+        2: Jännitemittari mittaa vastuksen napojen välistä jännitettä ja virtamittari vastuksen läpi kulkevaa sähkövirtaa.
+        feedback: Kerro, mitä jännitemittari ja virtamittari mittaavat tässä kytkennässä.
+    Mittaustulokset:
+      Mittausarvot:
+        guidance: Hyväksy selkeä esitys tekstissä, laskujen yhteydessä tai taulukossa. Otsikon yksikkö riittää. Kuvaajaa tai taulukkoa ei vaadita.
+        0: Kummankaan vastuksen mittausarvot eivät käy ilmi.
+        1: Mittausarvoja on esitetty, mutta arvoja tai yksiköitä puuttuu tai on epäselvää, kumpaan vastukseen ne liittyvät.
+        2: Molemmille vastuksille on esitetty selkeästi jännite ja sähkövirta yksiköineen.
+        feedback: Merkitse kummankin vastuksen jännite ja sähkövirta yksiköineen erikseen.
+      Yksikkömuunnokset:
+        guidance: Hyväksy suoraan oikeissa yksiköissä ilmoitetut arvot sekä yhteensopivat yksiköt, esimerkiksi V/mA antaa kΩ. Erillistä muunnosriviä ei vaadita.
+        0: Tarvittavissa yksikkömuunnoksissa on virhe tai yksiköiden käyttöä ei voi tarkistaa molemmille vastuksille.
+        1: Molempien vastusten laskuissa käytetyt yksiköt ja mahdolliset muunnokset ovat oikein.
+        feedback: Tarkista laskujen yksiköt. Kun käytät voltteja ja ampeereja, saat resistanssin ohmeina.
+      Ensimmäisen vastuksen resistanssi:
+        guidance: Arvioi vain vastuksen 1 lasku. Tarkista jako oppilaan sijoittamilla arvoilla ja hyväksy järkevä pyöristys. Arvioi yksikkömuunnos erikseen. Yhteinen kaava kummallekin laskulle riittää.
+        0: Lasku puuttuu tai laskutapa on väärä.
+        1: Laskutapa on oikea, mutta kaavan esittämisessä, sijoituksessa, tuloksessa tai tuloksen yksikössä on puutteita.
+        2: Kaava, mittausarvojen sijoitus, laskutulos ja resistanssin yksikkö ovat oikein.
+        feedback: Laske vastuksen 1 resistanssi jakamalla jännite sähkövirralla. Näytä sijoitus ja tulos yksiköineen.
+      Toisen vastuksen resistanssi:
+        guidance: Arvioi vain vastuksen 2 lasku. Tarkista jako oppilaan sijoittamilla arvoilla ja hyväksy järkevä pyöristys. Arvioi yksikkömuunnos erikseen. Yhteinen kaava kummallekin laskulle riittää.
+        0: Lasku puuttuu tai laskutapa on väärä.
+        1: Laskutapa on oikea, mutta kaavan esittämisessä, sijoituksessa, tuloksessa tai tuloksen yksikössä on puutteita.
+        2: Kaava, mittausarvojen sijoitus, laskutulos ja resistanssin yksikkö ovat oikein.
+        feedback: Laske vastuksen 2 resistanssi jakamalla jännite sähkövirralla. Näytä sijoitus ja tulos yksiköineen.
+      Kaavaeditorin käyttö:
+        guidance: Arvioi laskujen näkyvä matemaattinen ladonta. Hyväksy selkeä kaavamuoto toteutustavasta riippumatta, sillä PDF ei kerro käytettyä ohjelmaa.
+        0: Toinen tai molemmat laskut puuttuvat tai niitä ei ole esitetty kaavamuodossa.
+        1: Molempien vastusten laskut on esitetty selkeästi kaavaeditorilla tai vastaavalla tavalla.
+        feedback: Kirjoita molempien vastusten laskut kaavaeditorilla.
+    Pohdinta:
+      Vertailu nimellisarvoihin:
+        guidance: Vertaa tuloksia vastuksiin merkittyihin arvoihin. Sanallinen vertailu riittää. Älä oleta nimellisarvoja työohjeen esimerkistä.
+        0: Tuloksia ei ole verrattu nimellisarvoihin tai kumpikin vertailu on virheellinen.
+        1: Vertailu on tehty oikein vain toiselle vastukselle tai se jää osittaiseksi.
+        2: Kummankin vastuksen laskettua resistanssia on verrattu oikein sen omaan nimellisarvoon.
+        feedback: Kerro kummankin vastuksen nimellisarvo ja vertaa saamaasi tulosta siihen.
+      Toleranssien tarkastelu:
+        guidance: Tarkista kummankin vastuksen tulos sen oman nimellisarvon ja ilmoitetun toleranssin perusteella. Raja-arvo kuuluu sallittuun väliin. Hyväksy oikea päätelmä ilman toleranssin välilaskuja tai erikseen kirjoitettuja rajoja. Älä oleta esimerkin 5 prosentin toleranssia. Myös toleranssin ulkopuolelle jäävä tulos hyväksytään, jos päätelmä on oikea.
+        0: Toleranssia ei käsitellä tai molemmat päätelmät ovat virheelliset.
+        1: Toleranssia on käsitelty, mutta vain toinen päätelmä on oikein tai vertailun perusteet jäävät osittain epäselviksi.
+        2: Molemmista vastuksista on päätelty oikein, onko tulos ilmoitetun toleranssin rajoissa.
+        feedback: Kerro kummankin vastuksen toleranssi ja päättele, onko saamasi arvo sallitulla välillä. Välilaskuja ei tarvitse esittää.
+    Kirjallinen esitys:
+      Sanallinen selostaminen:
+        0: Mittausarvot ja laskut jäävät irrallisiksi eikä tuloksia selosteta.
+        1: Mittausarvoja, laskuja tai tuloksia selostetaan vain osittain.
+        2: Lukijalle kerrotaan, mitä mitattiin, miten resistanssit laskettiin ja mitä tuloksia saatiin.
+        feedback: Yhdistä mittausarvot, laskut ja tulokset toisiinsa omin sanoin.
+      Kieli:
+        0: Teksti on vaikeasti ymmärrettävää tai sanallinen esitys puuttuu.
+        1: Tekstissä on runsaasti kielivirheitä, puhekielisyyttä tai puutteellisia virkkeitä.
+        2: Pääosin asiallista yleiskieltä ja kokonaisia virkkeitä, mutta tekstissä on useita kirjoitusvirheitä tai lieviä kielellisiä epätarkkuuksia.
+        3: Asiallista, täsmällistä yleiskieltä ja kokonaisia virkkeitä. Yksittäiset vähäiset kirjoitus-, välimerkki- ja kielioppivirheet sallitaan.
+        guidance: Arvioi kieltä yläkoululaisen tasolla. Anna 3 pistettä, jos teksti on muuten täsmällistä, asiallista ja kirjakielistä ja virkkeet ovat kokonaisia, vaikka siinä olisi yksittäisiä vähäisiä kirjoitus-, välimerkki- tai kielioppivirheitä. Laske pisteitä, jos virheet toistuvat, haittaavat ymmärrettävyyttä tai teksti on selvästi puhekielistä. Jos vähennät pisteitä, perustele vähennys tekstistä löytyvällä esimerkillä tai kerro, jos sanallinen esitys puuttuu.
+        feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
+        feedback_2: Tarkista oikeinkirjoitus ja ilmausten täsmällisyys.
+      Rakenne:
+        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
+        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
+        4: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja pohdinta. Sisältö on sijoitettu oikeisiin osioihin.
+        feedback: Jäsennä työ tiivistelmään, teoriaan, mittauksen suoritukseen, mittaustuloksiin ja pohdintaan.
+      Otsikko ja nimi:
+        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
+        0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
+        1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
+      Ulkoasu ja viimeistely:
+        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu.
+        0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
+        1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja kuvia ja laskuja.
+        2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, kytkentäkaavio ja laskut on sijoitettu selkeästi.
+        feedback: Selkeytä työselostuksen rakennetta, muotoilua ja luettavuutta.
+        feedback_1: Viimeistele asettelu, poista tarpeettomat tyhjät alueet ja yhtenäistä muotoilu.
+    Valinnainen pistevähennys:
+      Kokonaisvaikutelma ja viimeistely:
+        penalty: true
+        guidance: Tarkastele koko työselostusta ja arvioi keskeneräisyyden määrää, laajuutta ja yhteisvaikutusta. Älä tyydy tunnistamaan yksittäistä puutetta. Jos muistiinpanomaisuus, irralliset vastaukset tai viimeistelemättömyys hallitsevat työtä kauttaaltaan, käytä suurinta vähennystä. Arvioi kokonaisvaikutelma itsenäisesti. Muissa kriteereissä tehdyt pistevähennykset eivät automaattisesti estä tätä vähennystä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen. Perustele vähennys konkreettisilla havainnoilla työn eri osista.
+        0: Työ muodostaa yhtenäisen, helposti seurattavan kokonaisuuden. Yksittäiset pienet virheet sallitaan.
+        -1: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin työn osa liittyy kokonaisuuteen.
+        -2: Työ on selvästi keskeneräinen. Useat muistiinpanot tai lyhyet vastaukset jäävät irrallisiksi, ja työn etenemistä on vaikea seurata.
+        -3: Työ koostuu pääosin irrallisista muistiinpanoista tai vastauksista. Niistä ei muodostu seurattavaa työselostusta.
+        feedback: Yhdistä työn vaiheet toisiinsa. Kerro, mitä teit, mitä tuloksia sait ja mitä niistä voi päätellä.
