@@ -8,6 +8,7 @@
 # Pisteet alkavat nollasta; suurin pistetaso määrää maksimipisteet.
 # feedback on valinnainen kehitysehdotus kaikille vajaiden pisteiden tasoille.
 # feedback_1 jne. voi korvata ehdotuksen tietyllä pistetasolla.
+# bonus: true merkitsee vapaaehtoista lisäpistekriteeriä, joka ei kasvata perusmaksimia.
 # Tuetun YAML-muodon arvot ovat yhdellä rivillä; lainausmerkit sallitaan.
 # Kommentit omalla rivillään; ei monirivisiä arvoja, listoja tai YAML-ankkureita.
 # Esimerkki uuden rubriikin lisäämisestä (poista #-merkit):
@@ -92,9 +93,9 @@ rubrics:
         feedback: 'Noudata annettua rakennetta: mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Ulkoasu ja viimeistely:
         0: Ulkoasu on sekava tai vaikeasti luettava.
-        1: Ulkoasu on pääosin selkeä, mutta muotoilussa tai asettelussa on puutteita.
-        2: Ulkoasu on siisti, yhtenäinen ja harkitusti viimeistelty. Taulukot, kuvaajat ja laskut ovat helposti luettavissa.
-        feedback: Selkeytä asettelua, muotoilua ja luettavuutta.
+        1: Ulkoasu on pääosin selkeä, mutta viimeistelyssä on puutteita, otsikko ei kuvaa työtä tai oma nimi puuttuu. Mallitekstit ”Tyselostuksen otsikko”, ”Työselostuksen otsikko” ja ”Malli Oppilas” eivät kelpaa.
+        2: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Ulkoasu on siisti, yhtenäinen ja viimeistelty. Taulukot, kuvaajat ja laskut ovat helposti luettavissa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että tekijätiedoissa on oma nimesi. Viimeistele asettelu ja muotoilu.
         feedback_1: Viimeistele muotoilu ja asettelu.
   Johdinlangan resistanssin ja pituuden välinen riippuvuus:
     Tiivistelmä:
@@ -128,8 +129,8 @@ rubrics:
       Akselit:
         0: Suureiden nimet puuttuvat tai ovat virheelliset.
         1: Suureiden nimet oikein, yksiköt puuttuvat tai ovat virheelliset.
-        2: Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
-        feedback: Merkitse akselien suureet ja yksiköt oikein.
+        2: Vaaka-akselilla on johdinlangan pituus ja pystyakselilla resistanssi yksiköineen. Esimerkiksi ”Johdinlangan pituus (cm)” ja ”Resistanssi (Ω)” antavat täydet pisteet.
+        feedback: Merkitse vaaka-akselille johdinlangan pituus (cm) ja pystyakselille resistanssi (Ω).
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
         0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
@@ -180,17 +181,162 @@ rubrics:
         feedback: 'Noudata annettua rakennetta: tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
       Ulkoasu ja viimeistely:
         0: Ulkoasu on sekava tai vaikeasti luettava.
-        1: Ulkoasu on pääosin selkeä, mutta muotoilussa tai asettelussa on puutteita.
-        2: Ulkoasu on siisti, yhtenäinen ja harkitusti viimeistelty. Taulukko, kuvaaja ja tulokset ovat helposti luettavissa.
-        feedback: Selkeytä asettelua, muotoilua ja luettavuutta.
+        1: Ulkoasu on pääosin selkeä, mutta viimeistelyssä on puutteita, otsikko ei kuvaa työtä tai oma nimi puuttuu. Mallitekstit ”Tyselostuksen otsikko”, ”Työselostuksen otsikko” ja ”Malli Oppilas” eivät kelpaa.
+        2: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Ulkoasu on siisti, yhtenäinen ja viimeistelty. Taulukko, kuvaaja ja tulokset ovat helposti luettavissa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että tekijätiedoissa on oma nimesi. Viimeistele asettelu ja muotoilu.
         feedback_1: Viimeistele muotoilu ja asettelu.
+  Vastuksen resistanssin määritys:
+    Tiivistelmä:
+      Tiivistelmä:
+        0: Tiivistelmä puuttuu tai sen sisältö ei vastaa työtä.
+        1: Tavoite, mittausmenetelmä tai keskeinen tulos jää puutteelliseksi.
+        2: Mittauksen tavoite, menetelmä ja keskeinen tulos esitetty tiiviisti.
+        feedback: Kerro lyhyesti, mitä tutkittiin, miten resistanssi määritettiin ja mikä oli tulos yksiköineen.
+    Teoria:
+      Resistanssi:
+        0: Resistanssin merkitys puuttuu tai on väärin.
+        1: Kerrottu, että resistanssi kuvaa komponentin kykyä vastustaa sähkövirtaa.
+        feedback: Selitä, mitä resistanssi kuvaa.
+      Ohmin laki:
+        0: Ohmin laki puuttuu, on virheellinen tai suureita ei selitetä.
+        1: Ohmin laki esitetty oikein ja suureiden merkitykset kerrottu.
+        feedback: Esitä Ohmin laki ja kerro, mitä U, I ja R tarkoittavat.
+    Mittauksen suoritus:
+      Mittauksen kuvaus:
+        0: Kuvaus puuttuu tai mittauksen toteutus ei käy ilmi.
+        1: Mittauksen välineet tai toteutus kuvattu puutteellisesti.
+        2: Kuvattu mittausvälineet sekä miten lähdejännitettä säädettiin ja vastuksen jännite ja sähkövirta mitattiin.
+        feedback: Kuvaa mittausvälineet ja miten jännitettä säädettiin sekä mitattiin sähkövirtaa ja jännitettä.
+      Kytkentäkaavio:
+        0: Kytkentäkaavio puuttuu tai ei vastaa mittauksessa käytettyä kytkentää.
+        1: Mittauksessa käytetty valmis kytkentäkaavio on mukana työselostuksessa.
+        feedback: Liitä mittauksessa käytetty valmis kytkentäkaavio työselostukseen.
+    Mittaustulokset:
+      Taulukko:
+        0: Puuttuu tai olennaisesti virheellinen.
+        1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
+        2: Tulokset, suureiden nimet ja yksiköt oikein.
+        feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
+    Kuvaaja:
+      Akselit:
+        0: Suureiden nimet puuttuvat tai ovat virheelliset.
+        1: Suureiden nimet oikein, mutta yksiköt puuttuvat tai ovat virheelliset.
+        2: Sähkövirta vaaka-akselilla ja jännite pystyakselilla. Suureiden nimet ja yksiköt oikein molemmilla akseleilla.
+        feedback: Merkitse sähkövirta vaaka-akselille ja jännite pystyakselille yksiköineen.
+        feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
+      Skaalaus:
+        0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
+        1: Tarpeettoman paljon tyhjää tilaa.
+        2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
+        feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
+      Mittauspisteet:
+        0: Puuttuvat tai virheelliset.
+        1: Kaikki mittauspisteet esitetty oikein.
+        feedback: Esitä mittauspisteet oikein kuvaajassa.
+      Sovitus:
+        0: Sovitettu suora puuttuu tai sovitus on virheellinen.
+        1: Mittauspisteisiin sovitettu asianmukainen origon kautta kulkeva suora.
+        feedback: Sovita mittauspisteisiin origon kautta kulkeva suora y = kx.
+    Johtopäätökset:
+      Kulmakertoimen arvo:
+        0: Kulmakerrointa ei määritetty tai arvo on virheellinen.
+        1: Kulmakertoimen lukuarvo on oikein, mutta yksikössä tai tuloksen esittämisessä on puutteita.
+        2: Kulmakertoimen lukuarvo ja yksikkö Ω esitetty oikein.
+        feedback: Määritä kulmakerroin sovitetulta suoralta ja ilmoita tulos ohmeina.
+      Kulmakertoimen fysikaalinen merkitys:
+        0: Kulmakertoimen fysikaalista merkitystä ei tunnisteta.
+        1: Kulmakerroin tunnistetaan resistanssiksi, mutta perustelu puuttuu.
+        2: Kulmakerroin tunnistetaan resistanssiksi vertaamalla sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI.
+        feedback: Vertaa sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI ja perustele, miksi kulmakerroin k vastaa resistanssia R.
+    Pohdinta:
+      Teorian toteutuminen:
+        0: Ei arvioitu mittaustulosten vastaavuutta Ohmin lakiin.
+        1: Arvioitu, kuinka hyvin mittaustulokset vastaavat Ohmin lakia.
+        feedback: Arvioi kuvaajan perusteella, kuinka hyvin sähkövirta ja jännite ovat suoraan verrannollisia.
+      Nimellisarvo:
+        0: Vertailu puuttuu.
+        1: Saatua resistanssia verrattu vastuksen nimellisarvoon.
+        feedback: Vertaa määrittämääsi resistanssia vastuksen ilmoitettuun nimellisarvoon.
+    Kirjallinen esitys:
+      Sanallinen selostaminen:
+        0: Kytkentäkaavio, taulukko, kuvaaja ja tulos ovat irrallisia.
+        1: Osa kytkentäkaaviosta, taulukosta, kuvaajasta tai tuloksesta selostettu.
+        2: Kytkentäkaavio, taulukko, kuvaaja ja tulos esitellään sanallisesti.
+        feedback: Esittele kytkentäkaavio, taulukko, kuvaaja ja tutkimuksen tulos sanallisesti.
+      Kieli:
+        0: Teksti on vaikeasti ymmärrettävää tai koostuu pääosin irrallisista sanoista tai ranskalaisilla viivoilla esitetyistä luetteloista kokonaisten virkkeiden sijaan.
+        1: Ymmärrettävää, mutta puhekieltä tai epätarkkoja ilmauksia.
+        2: Asiallista, täsmällistä yleiskieltä ja kokonaisia virkkeitä, mutta yksittäisiä kirjoitusvirheitä.
+        3: Asiallista, täsmällistä ja moitteetonta yleiskieltä sekä kokonaisia virkkeitä.
+        feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
+        feedback_2: Tarkista vielä oikeinkirjoitus.
+      Rakenne:
+        0: Työ ei noudata annettua rakennetta tai sisältöä on sijoitettu väärien otsikoiden alle.
+        1: Työssä on tiivistelmä, teoria, mittauksen suoritus, mittaustulokset ja johtopäätökset sekä pohdinta. Sisältö sijoitettu asianmukaisesti.
+        feedback: Noudata annettua rakennetta ja sijoita sisältö oikeiden otsikoiden alle.
+      Ulkoasu ja viimeistely:
+        0: Ulkoasu on sekava tai vaikeasti luettava.
+        1: Ulkoasu on pääosin selkeä, mutta viimeistelyssä on puutteita, otsikko ei kuvaa työtä tai oma nimi puuttuu. Mallitekstit ”Tyselostuksen otsikko”, ”Työselostuksen otsikko” ja ”Malli Oppilas” eivät kelpaa.
+        2: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Ulkoasu on siisti, yhtenäinen ja viimeistelty. Kytkentäkaavio, taulukko, kuvaaja ja tulokset ovat helposti luettavissa.
+        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että tekijätiedoissa on oma nimesi. Viimeistele asettelu ja muotoilu.
+        feedback_1: Viimeistele muotoilu ja asettelu.
+    Lisäpisteet:
+      Toleranssi:
+        bonus: true
+        0: Vapaaehtoista toleranssitehtävää ei ole tehty tai tulos on virheellinen.
+        1: Osoitettu laskemalla, onko määritetty resistanssi ilmoitetun toleranssin rajoissa. Laskua ei tarvitse esittää työselostuksessa.
 </script>
 <style>
-:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--ink:#17243a;--muted:#607089;--line:#dce3ed;--accent:#245ac4;--soft:#eaf1ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1250px;margin:32px auto;padding:0 18px}h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0 0 6px}h2{font-size:15px;margin:0}p{margin:0 0 12px}.muted,small{color:var(--muted)}header{margin-bottom:20px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.section{padding:10px 15px;background:#edf1f7;display:flex;justify-content:space-between;align-items:center}.section span{font-size:13px;font-weight:650}.criterion{padding:12px 15px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line)}.criterion:last-child{border-bottom:0}.criterion strong{display:block;font-size:15px}.criterion small{display:block;line-height:1.35;margin-top:3px}.choices{display:flex;gap:5px}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 13px;font-weight:650}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #90b4ff;outline-offset:2px}.choice{min-width:0;width:auto;height:auto;flex:1;padding:8px 9px;text-align:left;display:flex;flex-direction:column;gap:4px;line-height:1.3}.choice-number{font-size:15px;font-weight:750}.choice-desc{font-size:12px;font-weight:400}.criterion{grid-template-columns:1fr;gap:8px}.criterion small{display:none}.choices{width:100%;align-items:stretch;gap:6px}.choice[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}.choice[data-value="0"][aria-pressed=true]{background:#a53a38;border-color:#a53a38}.choice[data-partial="true"][aria-pressed=true]{background:#94601c;border-color:#94601c}.summary{position:sticky;top:15px;padding:18px}.score{font-size:42px;font-weight:750;line-height:1.1;letter-spacing:-2px}.score span{font-size:21px;color:var(--muted);letter-spacing:0}.bar{height:8px;background:#e6ebf3;border-radius:20px;overflow:hidden;margin:12px 0}.bar div{height:100%;background:var(--accent);width:0;transition:width .15s}.split{display:flex;justify-content:space-between;gap:8px}.field{display:block;font-size:13px;font-weight:650;margin:15px 0 5px}input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;background:white;color:var(--ink)}textarea{resize:vertical;min-height:84px}#output{min-height:240px;font-size:13px;line-height:1.5}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions .primary{flex:1}.status{min-height:20px;font-size:13px;color:var(--muted);margin:7px 0 0}.topactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.opt{display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0}.opt input{width:auto}.section-total{font-variant-numeric:tabular-nums}@media(max-width:740px){main{margin:18px auto}.layout{grid-template-columns:1fr}.summary{position:static}.criterion{padding:11px}.section{padding:9px 11px}.choice{width:auto;height:auto;padding:7px}.choice-desc{font-size:11px}}@media print{body{background:white}main{margin:0;max-width:none}.layout{display:block}.summary{position:static;margin-top:15px}.topactions,.actions,.opt,.status{display:none}.panel{break-inside:avoid}.choice[aria-pressed=false]{display:none}textarea{border:0}}
+:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--ink:#17243a;--muted:#607089;--line:#dce3ed;--accent:#245ac4;--soft:#eaf1ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1250px;margin:32px auto;padding:0 18px}h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0 0 6px}h2{font-size:15px;margin:0}p{margin:0 0 12px}.muted,small{color:var(--muted)}header{margin-bottom:20px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(265px,1fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.section{padding:10px 15px;background:#edf1f7;display:flex;justify-content:space-between;align-items:center}.section span{font-size:13px;font-weight:650}.criterion{padding:12px 15px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line)}.criterion:last-child{border-bottom:0}.criterion strong{display:block;font-size:15px}.criterion small{display:block;line-height:1.35;margin-top:3px}.choices{display:flex;gap:5px}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 13px;font-weight:650}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #90b4ff;outline-offset:2px}.choice{min-width:0;width:auto;height:auto;flex:1;padding:8px 9px;text-align:left;display:flex;flex-direction:column;gap:4px;line-height:1.3}.choice-number{font-size:15px;font-weight:750}.choice-desc{font-size:12px;font-weight:400}.criterion{grid-template-columns:1fr;gap:8px}.criterion small{display:none}.choices{width:100%;align-items:stretch;gap:6px}.choice[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}.choice[data-value="0"][aria-pressed=true]{background:#a53a38;border-color:#a53a38}.choice[data-bonus="true"][data-value="0"][aria-pressed=true]{background:#e6ebf3;border-color:#aeb9ca;color:var(--ink)}.choice[data-partial="true"][aria-pressed=true]{background:#94601c;border-color:#94601c}.summary{position:sticky;top:15px;padding:18px}.score{font-size:42px;font-weight:750;line-height:1.1;letter-spacing:-2px}.score span{font-size:21px;color:var(--muted);letter-spacing:0}.bar{height:8px;background:#e6ebf3;border-radius:20px;overflow:hidden;margin:12px 0}.bar div{height:100%;background:var(--accent);width:0;transition:width .15s}.split{display:flex;justify-content:space-between;gap:8px}.field{display:block;font-size:13px;font-weight:650;margin:15px 0 5px}input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;background:white;color:var(--ink)}textarea{resize:vertical;min-height:84px}#output{min-height:240px;font-size:13px;line-height:1.5}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.actions .primary{flex:1}.status{min-height:20px;font-size:13px;color:var(--muted);margin:7px 0 0}.topactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.opt{display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0}.opt input{width:auto}.section-total{font-variant-numeric:tabular-nums}@media(max-width:740px){main{margin:18px auto}.layout{grid-template-columns:1fr}.summary{position:static}.criterion{padding:11px}.section{padding:9px 11px}.choice{width:auto;height:auto;padding:7px}.choice-desc{font-size:11px}}@media print{body{background:white}main{margin:0;max-width:none}.layout{display:block}.summary{position:static;margin-top:15px}.topactions,.actions,.opt,.status{display:none}.panel{break-inside:avoid}.choice[aria-pressed=false]{display:none}textarea{border:0}}
 .emailbox{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.emailbox button{width:100%;margin-top:8px}.emailbox small{display:block;margin-top:6px}@media print{.emailbox{display:none}}
 
 .rubric-selector{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.rubric-selector label{font-size:13px;font-weight:650;color:var(--muted)}select{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 32px 8px 10px;background:white;color:var(--ink)}select:focus-visible{outline:3px solid #90b4ff;outline-offset:2px}#data-error{color:#a53a38;font-weight:650}@media print{.rubric-selector{display:none}}
-</style></head><body><main><header><div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 17 – kaksi työselostusrubriikkia</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><div class="topactions"><button id="full">Kaikki täydet pisteet</button><button id="reset">Uusi arviointi</button></div></header><div class="layout"><div class="panel" id="rubric"></div><aside class="panel summary"><div class="split"><h2>Arviointi</h2><span id="progress" class="muted"></span></div><div class="score" id="score" aria-live="polite">0 <span>/ 0 p</span></div><div class="bar"><div id="bar"></div></div><div class="split"><span id="pct" class="muted">0 %</span><span id="grade" class="muted"></span></div><label class="field" for="student">Oppilas (valinnainen)</label><input id="student" placeholder="Nimi"><label class="field" for="notes">Oma palaute (valinnainen)</label><textarea id="notes" placeholder="Täydennä palautetta tarvittaessa…"></textarea><label class="opt"><input type="checkbox" id="detail" checked> Sisällytä piste-erittely</label><label class="field" for="output">Kopioitava palaute</label><textarea id="output" readonly></textarea><div class="actions"><button class="primary" id="copy">Kopioi palaute</button><button id="print">Tulosta</button></div><div class="emailbox"><label class="field" for="email">Oppilaan sähköpostiosoite</label><input id="email" type="email" autocomplete="off" placeholder="oppilas@koulu.fi"><button type="button" id="sendGmail" class="primary">Avaa Gmail</button><button type="button" id="sendEmail">Avaa sähköpostiohjelma</button><small>Gmail-painike välittää osoitteen ja palautteen Googlen Gmail-palveluun. Tarkista vastaanottaja, tili ja viesti ennen lähettämistä. Jos luonnos ei avaudu, kopioi palaute ja liitä se sähköpostiin.</small><p class="status" id="emailStatus" role="status" aria-live="polite"></p></div><p class="status" id="status" role="status"></p><small>Arviointi toimii paikallisesti eikä tallenna tietoja. Gmail-toiminto vaatii verkkoyhteyden. Arvosanaa ei lasketa ilman sovittuja arvosanarajoja.</small></aside></div></main>
+.school-grade-box{margin-top:14px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.school-grade-box strong{font-size:30px;font-weight:750;color:var(--accent);line-height:1}
+.pdf-panel{padding:16px;margin:16px 0}
+.pdf-panel a.primary{display:block;width:fit-content;margin:10px 0;padding:9px 14px;border-radius:8px;font-weight:650;text-decoration:none}
+.pdf-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin:10px 0}
+@media(min-width:741px){.pdf-fields.local{grid-template-columns:minmax(0,1fr) auto}}
+.pdf-fields label{font-size:13px;font-weight:650;min-width:0}
+.pdf-fields input{display:block;font-weight:400;margin-top:4px;height:44px}
+.pdf-fields button{height:44px}
+button:disabled{opacity:.6;cursor:wait}
+#pdf-status{font-size:14px;color:var(--accent);margin:8px 0 0;overflow-wrap:anywhere}
+#pdf-status:empty,.ai-reason[hidden]{display:none}
+#pdf-status.error{color:#a53a38}
+.ai-reason{font-size:14px;background:var(--soft);border-left:3px solid var(--accent);padding:8px 12px;margin:0;overflow-wrap:anywhere}
+@media(max-width:740px){.pdf-fields{grid-template-columns:1fr}}
+@media print{.pdf-panel,.ai-reason{display:none}}
+#analysis-dialog{width:min(380px,calc(100% - 32px));padding:28px 24px;border:0;border-radius:18px;text-align:center;color:var(--ink);box-shadow:0 18px 60px #10244738}
+#analysis-dialog::backdrop{background:rgb(16 32 60 / 45%)}
+#analysis-dialog h2{font-size:20px;margin:14px 0 6px}
+#analysis-dialog p{font-size:14px;margin-bottom:20px}
+.analysis-spinner{width:42px;height:42px;margin:auto;border:4px solid var(--soft);border-top-color:var(--accent);border-radius:50%;animation:analysis-spin .9s linear infinite}
+#analysis-time{display:block;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;margin:0 0 16px}
+@keyframes analysis-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.analysis-spinner{animation-duration:2.4s}}
+</style></head><body>
+<dialog id="analysis-dialog" aria-labelledby="analysis-heading" aria-describedby="analysis-description">
+  <div class="analysis-spinner" aria-hidden="true"></div>
+  <h2 id="analysis-heading">Analysoidaan työselostusta…</h2>
+  <p class="muted" id="analysis-description">Pisteet ja perustelut ilmestyvät rubriikkiin, kun arviointi valmistuu.</p>
+  <span id="analysis-time" role="timer">Kulunut aika 0 s</span>
+  <form method="dialog"><button type="submit">Piilota ikkuna</button></form>
+</dialog>
+<main><header><div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 21</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
+  <h2 id="pdf-heading">Arvioi työselostus</h2>
+  <div class="pdf-fields">
+    <label>PDF-tiedosto (enintään 5 Mt)
+      <input type="file" id="pdf" accept=".pdf,application/pdf">
+    </label>
+    <label id="token-field">Arviointitunnus
+      <input type="password" id="token" autocomplete="off" placeholder="Opettajan tunnus">
+    </label>
+    <button class="primary" id="evaluate" type="button">Arvioi PDF</button>
+  </div>
+  <small>PDF ja valittu rubriikki lähetetään OpenAI:lle. Korvaa tekijän nimi merkinnällä [anonymisoitu] ja poista muut henkilötiedot ennen lähetystä. Tarkista nimi alkuperäisestä työstä.</small>
+  <p role="status" id="pdf-status"></p>
+</section>
+<div class="topactions"><button id="full">Kaikki täydet pisteet</button><button id="reset">Uusi arviointi</button></div></header><div class="layout"><div class="panel" id="rubric"></div><aside class="panel summary"><div class="split"><h2>Arviointi</h2><span id="progress" class="muted"></span></div><div class="score" id="score" aria-live="polite">0 <span>/ 0 p</span></div><div class="bar"><div id="bar"></div></div><div class="split"><span id="pct" class="muted">0 %</span><span id="grade" class="muted"></span></div><div class="school-grade-box"><div><h2>Kouluarvosana</h2><small>20 % = 5− · 100 % = 10</small></div><strong id="school-grade" aria-live="polite">–</strong></div><label class="field" for="student">Oppilas (valinnainen)</label><input id="student" placeholder="Nimi"><label class="field" for="notes">Oma palaute (valinnainen)</label><textarea id="notes" placeholder="Täydennä palautetta tarvittaessa…"></textarea><label class="opt"><input type="checkbox" id="detail" checked> Sisällytä piste-erittely</label><label class="field" for="output">Kopioitava palaute</label><textarea id="output" readonly></textarea><div class="actions"><button class="primary" id="copy">Kopioi palaute</button><button id="print">Tulosta</button></div><div class="emailbox"><label class="field" for="email">Oppilaan sähköpostiosoite</label><input id="email" type="email" autocomplete="off" placeholder="oppilas@koulu.fi"><button type="button" id="sendGmail" class="primary">Avaa Gmail</button><button type="button" id="sendEmail">Avaa sähköpostiohjelma</button><small>Gmail-painike välittää osoitteen ja palautteen Googlen Gmail-palveluun. Tarkista vastaanottaja, tili ja viesti ennen lähettämistä. Jos luonnos ei avaudu, kopioi palaute ja liitä se sähköpostiin.</small><p class="status" id="emailStatus" role="status" aria-live="polite"></p></div><p class="status" id="status" role="status"></p><small>Arviointi toimii paikallisesti eikä tallenna tietoja. Gmail-toiminto vaatii verkkoyhteyden.</small></aside></div></main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -250,32 +396,154 @@ function getRubrics(data) {
         const max = points.at(-1);
         for (const [key,value] of fields) {
           if (typeof value !== 'string' || !value.trim()) throw Error(`${label}: ${key} ei ole tekstiä.`);
-          if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && key !== 'feedback' && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
+          if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && key !== 'feedback' && key !== 'bonus' && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
+          if (key === 'bonus' && value !== 'true' && value !== 'false') throw Error(`${label}: bonus on true tai false.`);
           if (key.startsWith('feedback_') && Number(key.slice(9)) >= max) throw Error(`${label}: ${key} ei vastaa vajaata pistetasoa.`);
         }
-        return { label, max, levels: points.map(p=>def[p]), feedback: def.feedback || '', feedbackByLevel: points.map(p=>def[`feedback_${p}`] || '') };
+        return { label, max, bonus: def.bonus === 'true', levels: points.map(p=>def[p]), feedback: def.feedback || '', feedbackByLevel: points.map(p=>def[`feedback_${p}`] || '') };
       })
     }));
     return {title,groups};
   });
 }
 
-let rubrics=[], active=null, items=[], scores=[], max=0;
+let rubrics=[], active=null, items=[], scores=[], max=0, bonusMax=0;
 function make(tag, className='', text='') {
   const el=document.createElement(tag);
   if(className) el.className=className;
   if(text) el.textContent=text;
   return el;
 }
+// GitHub Pages: set the HTTPS origin printed by wrangler deploy, without /evaluate.
+const WORKER_ORIGIN='';
+const localUI=location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname);
+const localFile=location.protocol==='file:';
+if(localFile){
+  const panel=document.querySelector('.pdf-panel');
+  panel.querySelector('.pdf-fields').style.display='none';
+  panel.querySelector('small').textContent='Voit arvioida käsin tässä tiedostossa. PDF-arviointi vaatii käynnissä olevan paikallisen palvelimen.';
+  const link=make('a','primary','Avaa PDF-arviointi');
+  link.href='http://127.0.0.1:8791/';
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  panel.querySelector('small').before(link);
+}
+if(localUI || localFile){
+  $('token-field').remove();
+  document.querySelector('.pdf-fields').classList.add('local');
+}
+let suggestions=[];
+function pdfStatus(message,error=false){
+  $('pdf-status').textContent=message;
+  $('pdf-status').classList.toggle('error',error);
+}
+function showReasons(){
+  document.querySelectorAll('.ai-reason').forEach((el,i)=>{
+    const row=suggestions[i];
+    el.hidden=!row || scores[i]===items[i].max;
+    if(el.hidden){el.textContent='';return;}
+    const changed=scores[i]!==row.score;
+    el.textContent=(changed?'Alkuperäinen ehdotus ':'Ehdotus ')+row.score+' p · '+row.reason;
+  });
+}
+function validateAssessment(data){
+  const groups=active.groups.flatMap(g=>g.items.map(()=>g.name));
+  if(data.rubric!==active.title || !Array.isArray(data.criteria) || data.criteria.length!==items.length)
+    throw Error('Vastaus ei vastaa valittua rubriikkia.');
+  data.criteria.forEach((row,i)=>{
+    const item=items[i];
+    if(row.id!=='c'+i || row.group!==groups[i] || row.criterion!==item.label ||
+       row.bonus!==item.bonus || row.max_score!==item.max ||
+       !Number.isInteger(row.score) || row.score<0 || row.score>item.max ||
+       typeof row.reason!=='string' || !row.reason.trim())
+      throw Error('Virheellinen piste-ehdotus. Aiemmat pisteet säilyivät.');
+  });
+  return data.criteria;
+}
+$('pdf').onchange=()=>pdfStatus(suggestions.length?'Aiemmat pisteet näkyvät, kunnes uusi arviointi onnistuu.':'');
+$('evaluate').onclick=async()=>{
+  if(!active)return;
+  const file=$('pdf').files[0], token=$('token')?.value.trim() || '';
+  if(!file || !/\.pdf$/i.test(file.name) || !file.size)return pdfStatus('Valitse PDF-tiedosto.',true);
+  if(file.size>5*1024*1024)return pdfStatus('PDF saa olla enintään 5 Mt.',true);
+  if(!localUI && !/^https:\/\/[a-z0-9.-]+$/i.test(WORKER_ORIGIN))return pdfStatus('Arviointipalvelun osoitetta ei ole vielä asetettu.',true);
+  if(!localUI && (!token || /^sk-/i.test(token)))return pdfStatus('Anna opettajan arviointitunnus. Älä käytä OpenAI-avainta.',true);
+  if(location.protocol!=='https:' && !['localhost','127.0.0.1'].includes(location.hostname))
+    return pdfStatus('Avaa rubriikki arviointipalvelun kautta PDF-arviointia varten.',true);
+  if(scores.some((s,i)=>items[i].bonus?s>0:s!==null) &&
+     !confirm('Korvataanko nykyiset pisteet ja perustelut uusilla ehdotuksilla?'))return;
+  const form=new FormData();
+  form.set('pdf',file,'report.pdf');
+  form.set('rubric',$('rubric-data').textContent);
+  form.set('title',active.title);
+  const controls=document.querySelectorAll('#pdf,#token,#evaluate,#rubric-select,#reset,#full,.choice');
+  controls.forEach(el=>el.disabled=true);
+  pdfStatus('Työselostusta arvioidaan…');
+  const started=performance.now();
+  $('analysis-time').textContent='Kulunut aika 0 s';
+  const timer=setInterval(()=>{
+    const seconds=Math.floor((performance.now()-started)/1000);
+    $('analysis-time').textContent='Kulunut aika '+seconds+' s';
+  },1000);
+  try{
+    $('analysis-dialog').showModal();
+    const res=await fetch((localUI?'':WORKER_ORIGIN)+'/evaluate',{method:'POST',headers:localUI?{'X-Rubric-UI':'1'}:{Authorization:'Bearer '+token},
+      body:form,redirect:'error',signal:AbortSignal.timeout(110000)});
+    const errors={400:'Tarkista PDF ja rubriikin sisältö.',401:localUI?'Käynnistä paikallinen palvelu komennolla npm run dev:ui.':'Tarkista arviointitunnus.',
+      404:'Arviointipalvelua ei löydy tästä osoitteesta.',413:'Tiedosto on liian suuri.',
+      429:'Tarkista API-saldo ja käyttörajat.',503:'Arviointipalvelun tunnuksia ei ole asetettu.'};
+    if(!res.ok){
+      const {error,retry_after}=await res.json().catch(()=>({}));
+      const messages={
+        provider_auth:'OpenAI ei hyväksynyt API-avainta. Tarkista palvelimen avain.',
+        provider_forbidden:'OpenAI esti pyynnön. Tarkista projektin käyttöoikeudet.',
+        credit_balance_exhausted:'OpenAI-tilin ennakkoon maksettu saldo on loppunut. Tarkista API-laskutus.',
+        organization_spend_limit_exceeded:'Organisaation API-kuluraja täyttyi. Tarkista organisaation rajat.',
+        project_spend_limit_exceeded:'Projektin API-kuluraja täyttyi. Tarkista projektin asetukset.',
+        api_key_spend_limit_exceeded:'API-avaimen kuukausiraja täyttyi. Tarkista avaimen asetukset.',
+        organization_usage_limit_exceeded:'Organisaation API-käyttöraja täyttyi. Tarkista organisaation käyttörajat.',
+        rate_limited:retry_after>0?'Tilapäinen pyyntöraja täyttyi. Yritä uudelleen '+retry_after+' sekunnin kuluttua.':'Pyyntöjen tai tekstimäärän nopeusraja täyttyi. Odota hetki ennen uutta yritystä.',
+        unknown_limit:'OpenAI rajoitti käyttöä. Tarkista API-saldo ja käyttörajat.',
+        quota_exceeded:'OpenAI-projektin saldo tai käyttöraja on loppunut. Tarkista API-laskutus.',
+        model_not_found:'Valittu malli ei ole tämän projektin käytettävissä.',
+        provider_connection:'Yhteys OpenAI-palveluun epäonnistui.',
+        provider_timeout:'OpenAI ei vastannut ajoissa. Yritä uudelleen.',
+        provider_bad_request:'OpenAI hylkäsi arviointipyynnön. Tarkista PDF ja mallin asetukset.',
+        invalid_json_schema:'OpenAI ei hyväksynyt arvioinnin vastausmuotoa.',
+        context_length_exceeded:'Aineisto on liian pitkä mallille. Kokeile lyhyempää PDF:ää.',
+        invalid_rubric_or_title:'Rubriikin nimi tai pistetasot eivät kelpaa.',
+        invalid_pdf:'PDF-tiedostoa ei voitu lukea. Tarkista tiedosto ja sen suojaus.',
+        incomplete:'Mallin vastaus jäi kesken. Pisteitä ei muutettu.',
+        invalid_assessment:'Mallin vastaus ei vastannut rubriikkia. Pisteitä ei muutettu.'
+      };
+      const message=messages[error] || errors[res.status] || 'Arviointi epäonnistui. Pisteet säilyivät.';
+      return pdfStatus(message+' (HTTP '+res.status+')',true);
+    }
+    const rows=validateAssessment(await res.json());
+    suggestions=rows;
+    scores=rows.map(row=>row.score);
+    update();
+    pdfStatus(file.name+' · '+rows.length+' kriteeriä arvioitu. Tarkista pisteet ja muuta niitä tarvittaessa.');
+    $('rubric').scrollIntoView({block:'nearest'});
+  }catch(e){
+    pdfStatus(e.name==='TimeoutError'?'Arviointi aikakatkaistiin. Yritä uudelleen.':
+      e.name==='Error'?e.message:'Arviointipalvelusta ei saatu kelvollista vastausta. Pisteet säilyivät.',true);
+  }finally{
+    controls.forEach(el=>el.disabled=false);
+    clearInterval(timer);
+    $('analysis-dialog').close();
+  }
+};
 function renderRubric(index) {
   active=rubrics[index];
   items=active.groups.flatMap(g=>g.items);
-  scores=items.map(()=>null);
-  max=items.reduce((sum,item)=>sum+item.max,0);
+  scores=items.map(item=>item.bonus?0:null);
+  max=items.reduce((sum,item)=>sum+(item.bonus?0:item.max),0);
+  bonusMax=items.reduce((sum,item)=>sum+(item.bonus?item.max:0),0);
   $('rubric-select').value=String(index);
   $('rubric-title').textContent=active.title;
   document.title=active.title+' – arviointi';
-  $('rubric-subtitle').textContent=`Työselostuksen arviointi · ${max} pistettä · Valitse joka kohdasta kuvausta vastaava pistemäärä.`;
+  $('rubric-subtitle').textContent=`Työselostuksen arviointi · ${max} pistettä${bonusMax?' + '+bonusMax+' lisäp.':''} · Valitse joka kohdasta kuvausta vastaava pistemäärä.`;
   $('rubric').replaceChildren();
   let n=0;
   active.groups.forEach((g,gi)=>{
@@ -287,41 +555,64 @@ function renderRubric(index) {
       buttons.setAttribute('role','group'); buttons.setAttribute('aria-label',item.label);
       item.levels.forEach((level,p)=>{
         const b=make('button','choice'); b.type='button';
-        b.append(make('span','choice-number',p+' p'),make('span','choice-desc',level));
-        b.dataset.value=p; b.dataset.partial=p>0&&p<item.max; b.dataset.index=idx;
+        b.append(make('span','choice-number',(item.bonus&&p>0?'+':'')+p+' p'),make('span','choice-desc',level));
+        b.dataset.value=p; b.dataset.partial=p>0&&p<item.max; b.dataset.bonus=String(item.bonus); b.dataset.index=idx;
         b.setAttribute('aria-pressed','false');
         b.setAttribute('aria-label',`${item.label}: ${p} pistettä. ${level}`);
-        b.onclick=()=>{scores[idx]=scores[idx]===p?null:p;update()}; buttons.append(b);
+        b.onclick=()=>{scores[idx]=scores[idx]===p?(item.bonus?0:null):p;update()}; buttons.append(b);
       });
-      row.append(make('strong','',item.label),buttons); $('rubric').append(row);
+      row.append(make('strong','',item.label),buttons,make('p','ai-reason')); $('rubric').append(row);
     });
   });
   update();
 }
+// Grade scale: below 20% = 4, 20% = 4.75 (5−), 100% = 10.
+function schoolGrade(sum,max){
+  if(!Number.isFinite(sum)||!Number.isFinite(max)||max<=0)return '–';
+  const ratio=sum/max;
+  if(ratio<0.20)return '4';
+  const value=4.75+5.25*(Math.min(1,ratio)-0.20)/0.80;
+  const q=Math.min(40,Math.max(19,Math.round(value*4)));
+  const whole=Math.floor(q/4);
+  switch(q%4){
+    case 0:return String(whole);
+    case 1:return whole+'+';
+    case 2:return whole+'½';
+    case 3:return (whole+1)+'−';
+  }
+}
 function update(){
+  showReasons();
   if(!active)return;
-  const sum=scores.reduce((a,b)=>a+(b??0),0),done=scores.filter(s=>s!==null).length;
-  $('score').replaceChildren(document.createTextNode(sum+' '),make('span','',`/ ${max} p`));
-  $('bar').style.width=`${sum/max*100}%`;
-  $('pct').textContent=`${Math.round(sum/max*100)} %`;
-  $('progress').textContent=`${done}/${items.length} arvioitu`;
-  $('grade').textContent=done===items.length?'Valmis':'Kesken';
+  const sum=scores.reduce((a,b)=>a+(b??0),0),done=scores.filter((s,i)=>!items[i].bonus&&s!==null).length;
+  const required=items.filter(it=>!it.bonus).length;
+  const bonus=scores.reduce((a,s,i)=>a+(items[i].bonus?(s??0):0),0);
+  $('score').replaceChildren(document.createTextNode(sum+' '),make('span','',`/ ${max} p${bonus?' (sis. +'+bonus+' lisäp.)':''}`));
+  $('bar').style.width=`${max?Math.min(100,sum/max*100):0}%`;
+  $('pct').textContent=`${max?Math.round(sum/max*100):0} %`;
+  $('progress').textContent=`${done}/${required} arvioitu`;
+  $('grade').textContent=done===required?'Valmis':'Kesken';
+  const grade=done===required?schoolGrade(sum,max):'–';
+  $('school-grade').textContent=grade;
   document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',String(scores[Number(b.dataset.index)]===Number(b.dataset.value))));
   let idx=0; const lines=[active.title+' – työselostus'];
   if($('student').value.trim())lines.push($('student').value.trim()); lines.push('');
   active.groups.forEach((g,gi)=>{
-    let subtotal=0,groupmax=0; const detail=[];
+    let subtotal=0,groupmax=0,groupbonus=0,groupbonusmax=0; const detail=[];
     g.items.forEach(item=>{
-      const s=scores[idx++];subtotal+=s??0;groupmax+=item.max;
-      detail.push(`${item.label}: ${s??'–'}/${item.max} p${s===null?'':' – '+item.levels[s]}`);
+      const s=scores[idx++];
+      if(item.bonus){groupbonus+=s??0;groupbonusmax+=item.max;}else{subtotal+=s??0;groupmax+=item.max;}
+      detail.push(`${item.label}: ${item.bonus?'+':''}${s??'–'}/${item.bonus?'+':''}${item.max} p${s===null?'':' – '+item.levels[s]}`);
     });
-    $('group'+gi).textContent=`${subtotal}/${groupmax} p`;
-    if($('detail').checked)lines.push(`${g.name}: ${subtotal}/${groupmax} p`,...detail,'');
+    const groupScore=(groupmax?`${subtotal}/${groupmax} p`:'')+(groupbonusmax?`${groupmax?' · ':''}+${groupbonus}/+${groupbonusmax} lisäp.`:'');
+    $('group'+gi).textContent=groupScore;
+    if($('detail').checked)lines.push(`${g.name}: ${groupScore}`,...detail,'');
   });
-  lines.push(`Yhteensä: ${sum}/${max} p${done<items.length?' (arviointi kesken)':''}`);
+  lines.push(`Yhteensä: ${sum}/${max} p${bonus?' (sisältää '+bonus+' lisäp.)':''}${done<required?' (arviointi kesken)':''}`);
+  if(done===required)lines.push('Kouluarvosana: '+grade);
   const good=[], improve=[];
   items.forEach((it,i)=>{
-    const p=scores[i]; if(p===it.max)good.push(it.label);
+    const p=scores[i]; if(it.bonus){if(p>0)good.push(it.label+' (lisäpiste)');return;} if(p===it.max)good.push(it.label);
     else if(p!==null)improve.push(it.feedbackByLevel[p] || it.feedback || `${it.label}: ${it.levels[p]}`);
   });
   if(good.length)lines.push('','Kunnossa: '+good.join(', ')+'.');
@@ -329,8 +620,9 @@ function update(){
   if($('notes').value.trim())lines.push('',$('notes').value.trim());
   $('output').value=lines.join('\n'); $('status').textContent='';
 }
-function hasAssessment(){return scores.some(s=>s!==null)||$('notes').value||$('student').value||$('email').value;}
+function hasAssessment(){return scores.some((s,i)=>items[i].bonus?s>0:s!==null)||$('notes').value||$('student').value||$('email').value;}
 function clearStudent(){
+  suggestions=[]; $('pdf').value=''; pdfStatus('');
   $('student').value=''; $('notes').value=''; $('email').value=''; $('emailStatus').textContent='';
 }
 $('rubric-select').onchange=()=>{
@@ -340,8 +632,8 @@ $('rubric-select').onchange=()=>{
   }
   clearStudent(); renderRubric(index);
 };
-$('full').onclick=()=>{items.forEach((it,i)=>scores[i]=it.max);update()};
-$('reset').onclick=()=>{if(hasAssessment()&&!confirm('Tyhjennetäänkö nykyinen arviointi?'))return;scores.fill(null);clearStudent();update();$('student').focus()};
+$('full').onclick=()=>{items.forEach((it,i)=>{if(!it.bonus)scores[i]=it.max});update()};
+$('reset').onclick=()=>{if(hasAssessment()&&!confirm('Tyhjennetäänkö nykyinen arviointi?'))return;scores=items.map(it=>it.bonus?0:null);clearStudent();update();$('student').focus()};
 ['student','notes','detail'].forEach(id=>$(id).addEventListener('input',update));
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Palaute kopioitu.'}catch(e){$('output').focus();$('output').select();try{if(!document.execCommand('copy'))throw Error();$('status').textContent='Palaute kopioitu.'}catch(e){$('status').textContent='Teksti valittu – kopioi Ctrl+C.'}}};
 $('print').onclick=()=>window.print();
@@ -351,7 +643,7 @@ function openEmail(useGmail){
     const recipient=email.value.trim();
     if(!recipient){$('emailStatus').textContent='Anna oppilaan sähköpostiosoite.';email.focus();return;}
     if(!email.checkValidity() || /[\r\n,;?&#]/.test(recipient)){$('emailStatus').textContent='Tarkista sähköpostiosoite.';email.focus();return;}
-    if(scores.some(s=>s===null) && !confirm('Arviointi on kesken. Avataanko sähköpostiluonnos silti?'))return;
+    if(scores.some((s,i)=>!items[i].bonus&&s===null) && !confirm('Arviointi on kesken. Avataanko sähköpostiluonnos silti?'))return;
     const subject=active.title+' – työselostuksen arviointi';
     const body=$('output').value.replace(/\r?\n/g,'\r\n');
     const address=encodeURIComponent(recipient).replace(/%40/g,'@');
