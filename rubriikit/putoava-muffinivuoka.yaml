@@ -56,10 +56,11 @@ rubrics:
         feedback: Tarkista laskukaava, lukuarvojen sijoitus, tulos ja yksikkö.
     Pohdinta:
       Pohdinta:
+        guidance: Täysiin pisteisiin tarvitaan aina mittaustulos. Sen lisäksi riittää kahden eri olennaisen tekijän nimeäminen tai yhden tekijän perusteltu käsittely. Hyväksy myös luettelo. Esimerkiksi ajanottajan reaktioaika ja muffinivuoan heiluminen riittävät ilman vaikutusten selittämistä. Jos mittaustulos puuttuu, anna olennaisista tekijöistä enintään 1 piste. Älä vaadi palautteessa vaikutusten selittämistä, kun kaksi tekijää on nimetty.
         0: Pohdinta puuttuu tai on sisällöltään epäolennainen.
-        1: Mainittu mittaustulos tai siihen vaikuttavia tekijöitä.
-        2: Mainittu mittaustulos ja pohdittu siihen vaikuttavia tekijöitä mielekkäällä tavalla.
-        feedback: Mainitse mittaustulos ja pohdi vähintään yhtä siihen vaikuttavaa tekijää mielekkäällä tavalla.
+        1: Mainittu mittaustulos tai siihen vaikuttavia tekijöitä, mutta täysien pisteiden ehdot eivät täyty.
+        2: Mittaustulos on mainittu. Lisäksi on nimetty vähintään kaksi siihen vaikuttavaa tekijää tai käsitelty yhtä tekijää perustellusti.
+        feedback: Mainitse saamasi putoamisnopeus. Nimeä lisäksi kaksi mittaustulokseen vaikuttavaa tekijää tai käsittele yhtä tekijää perustellusti.
     Kirjallinen esitys:
       Sanallinen selostaminen:
         0: Taulukko, kuvaaja ja lasku ovat irrallisia; tulosta ei selosteta.
