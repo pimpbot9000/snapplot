@@ -415,7 +415,7 @@ function make(tag, className='', text='') {
   return el;
 }
 // GitHub Pages: set the HTTPS origin printed by wrangler deploy, without /evaluate.
-const WORKER_ORIGIN='';
+const WORKER_ORIGIN='https://rubriikki-backend.rubriikki.workers.dev';
 const localUI=location.protocol==='http:' && ['localhost','127.0.0.1'].includes(location.hostname);
 const localFile=location.protocol==='file:';
 if(localFile){
