@@ -328,8 +328,8 @@ button:disabled{opacity:.6;cursor:wait}
     <label>PDF-tiedosto (enintään 5 Mt)
       <input type="file" id="pdf" accept=".pdf,application/pdf">
     </label>
-    <label id="token-field">Arviointitunnus
-      <input type="password" id="token" autocomplete="off" placeholder="Opettajan tunnus">
+    <label id="token-field">Arvioinnin PIN-koodi
+      <input type="password" id="token" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6 numeroa">
     </label>
     <button class="primary" id="evaluate" type="button">Arvioi PDF</button>
   </div>
@@ -467,7 +467,7 @@ $('evaluate').onclick=async()=>{
   if(!file || !/\.pdf$/i.test(file.name) || !file.size)return pdfStatus('Valitse PDF-tiedosto.',true);
   if(file.size>5*1024*1024)return pdfStatus('PDF saa olla enintään 5 Mt.',true);
   if(!localUI && !/^https:\/\/[a-z0-9.-]+$/i.test(WORKER_ORIGIN))return pdfStatus('Arviointipalvelun osoitetta ei ole vielä asetettu.',true);
-  if(!localUI && (!token || /^sk-/i.test(token)))return pdfStatus('Anna opettajan arviointitunnus. Älä käytä OpenAI-avainta.',true);
+  if(!localUI && !/^[0-9]{6}$/.test(token))return pdfStatus('Syötä opettajalta saamasi kuusinumeroinen PIN-koodi.',true);
   if(location.protocol!=='https:' && !['localhost','127.0.0.1'].includes(location.hostname))
     return pdfStatus('Avaa rubriikki arviointipalvelun kautta PDF-arviointia varten.',true);
   if(scores.some((s,i)=>items[i].bonus?s>0:s!==null) &&
@@ -489,12 +489,13 @@ $('evaluate').onclick=async()=>{
     $('analysis-dialog').showModal();
     const res=await fetch((localUI?'':WORKER_ORIGIN)+'/evaluate',{method:'POST',headers:localUI?{'X-Rubric-UI':'1'}:{Authorization:'Bearer '+token},
       body:form,redirect:'error',signal:AbortSignal.timeout(110000)});
-    const errors={400:'Tarkista PDF ja rubriikin sisältö.',401:localUI?'Käynnistä paikallinen palvelu komennolla npm run dev:ui.':'Tarkista arviointitunnus.',
+    const errors={400:'Tarkista PDF ja rubriikin sisältö.',401:localUI?'Käynnistä paikallinen palvelu komennolla npm run dev:ui.':'Tarkista PIN-koodi.',
       404:'Arviointipalvelua ei löydy tästä osoitteesta.',413:'Tiedosto on liian suuri.',
       429:'Tarkista API-saldo ja käyttörajat.',503:'Arviointipalvelun tunnuksia ei ole asetettu.'};
     if(!res.ok){
       const {error,retry_after}=await res.json().catch(()=>({}));
       const messages={
+        pin_limit:'Liian monta yritystä. Odota minuutti ennen uutta arviointia.',
         provider_auth:'OpenAI ei hyväksynyt API-avainta. Tarkista palvelimen avain.',
         provider_forbidden:'OpenAI esti pyynnön. Tarkista projektin käyttöoikeudet.',
         credit_balance_exhausted:'OpenAI-tilin ennakkoon maksettu saldo on loppunut. Tarkista API-laskutus.',
