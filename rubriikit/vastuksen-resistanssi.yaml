@@ -112,3 +112,12 @@ rubrics:
         bonus: true
         0: Vapaaehtoista toleranssitehtävää ei ole tehty tai tulos on virheellinen.
         1: Osoitettu laskemalla, onko määritetty resistanssi ilmoitetun toleranssin rajoissa. Laskua ei tarvitse esittää työselostuksessa.
+    Valinnainen pistevähennys:
+      Kokonaisvaikutelma ja viimeistely:
+        penalty: true
+        guidance: Valitse lähtökohtaisesti 0. Älä vähennä uudelleen rakenteesta, kielestä tai ulkoasusta jo huomioituja puutteita. Vähennä vain, jos keskeneräisyys lisäksi haittaa työn seuraamista kokonaisuutena. Kerro, mitkä osat jäävät ilman yhteyttä toisiinsa ja miten se vaikeuttaa työn ymmärtämistä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen.
+        0: Työ muodostaa seurattavan kokonaisuuden tai puutteet on jo huomioitu muissa kohdissa.
+        -1: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin työn osa liittyy kokonaisuuteen.
+        -2: Työ on selvästi keskeneräinen. Useat muistiinpanot tai lyhyet vastaukset jäävät irrallisiksi, ja työn etenemistä on vaikea seurata.
+        -3: Työ koostuu pääosin irrallisista muistiinpanoista tai vastauksista. Niistä ei muodostu seurattavaa työselostusta.
+        feedback: Yhdistä työn vaiheet toisiinsa. Kerro, mitä teit, mitä tuloksia sait ja mitä niistä voi päätellä.

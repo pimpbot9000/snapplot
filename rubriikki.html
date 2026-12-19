@@ -29,6 +29,9 @@ button:disabled{opacity:.6;cursor:wait}
 @keyframes analysis-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.analysis-spinner{animation-duration:2.4s}}
 .loading :is(#rubric-selector,.layout,.topactions,.pdf-fields){display:none}
+.choice[data-penalty="true"][aria-pressed=true]{background:#94601c;border-color:#94601c;color:white}
+.choice[data-penalty="true"][data-value="0"][aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--ink)}
+@media(max-width:600px){.choices:has([data-penalty="true"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <dialog id="analysis-dialog" aria-labelledby="analysis-heading" aria-describedby="analysis-description">
   <div class="analysis-spinner" aria-hidden="true"></div>
@@ -41,7 +44,7 @@ button:disabled{opacity:.6;cursor:wait}
 <label id="local-rubrics" hidden>Valitse yksi tai useampi YAML-tiedosto rubriikit-kansiosta
   <input id="rubric-files" type="file" accept=".yaml,.yml" multiple>
 </label>
-<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 22</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
+<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 23</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
   <h2 id="pdf-heading">Arvioi työselostus</h2>
   <div class="pdf-fields">
     <label>PDF-tiedosto (enintään 5 Mt)
@@ -110,16 +113,19 @@ function getRubrics(data) {
       name,
       items: entries(criteria,name).map(([label,def]) => {
         const fields = entries(def,label);
-        const points = fields.filter(([key]) => /^(0|[1-9]\d*)$/.test(key)).map(([key]) => Number(key)).sort((a,b)=>a-b);
-        if (points.length < 2 || points[0] !== 0 || points.at(-1) > 20) throw Error(`${label}: anna 0 ja vähintään yksi muu pistetaso väliltä 1–20.`);
+        const penalty = def.penalty === 'true', bonus = def.bonus === 'true';
+        if (penalty && bonus) throw Error(`${label}: vähennys ei voi olla lisäpiste.`);
+        const points = fields.filter(([key]) => /^(0|-?[1-9]\d*)$/.test(key)).map(([key]) => Number(key)).sort((a,b)=>a-b);
+        if (penalty && (points.length < 2 || points.at(-1) !== 0 || points[0] < -3)) throw Error(`${label}: valitse 0 ja vähintään yksi taso väliltä −3…−1.`);
+        if (!penalty && (points.length < 2 || points[0] !== 0 || points.at(-1) > 20)) throw Error(`${label}: anna 0 ja vähintään yksi muu pistetaso väliltä 1–20.`);
         const max = points.at(-1);
         for (const [key,value] of fields) {
           if (typeof value !== 'string' || !value.trim()) throw Error(`${label}: ${key} ei ole tekstiä.`);
-          if (!(/^(0|[1-9]\d*)$/.test(key) && points.includes(Number(key))) && !['feedback','bonus','guidance','observe'].includes(key) && !/^feedback_(0|[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
-          if (key === 'bonus' && value !== 'true' && value !== 'false') throw Error(`${label}: bonus on true tai false.`);
+          if (!(/^(0|-?[1-9]\d*)$/.test(key) && points.includes(Number(key))) && !['feedback','bonus','penalty','guidance','observe'].includes(key) && !/^feedback_(0|-?[1-9]\d*)$/.test(key)) throw Error(`${label}: tuntematon avain ${key}.`);
+          if (['bonus','penalty'].includes(key) && value !== 'true' && value !== 'false') throw Error(`${label}: ${key} on true tai false.`);
           if (key.startsWith('feedback_') && !points.slice(0,-1).includes(Number(key.slice(9)))) throw Error(`${label}: ${key} ei vastaa vajaata pistetasoa.`);
         }
-        return { label, max, bonus: def.bonus === 'true', points, levels: Object.fromEntries(points.map(p=>[p,def[p]])), feedback: def.feedback || '', feedbackByLevel: Object.fromEntries(points.map(p=>[p,def[`feedback_${p}`]])) };
+        return { label, max, bonus, penalty, optional: bonus || penalty, points, levels: Object.fromEntries(points.map(p=>[p,def[p]])), feedback: def.feedback || '', feedbackByLevel: Object.fromEntries(points.map(p=>[p,def[`feedback_${p}`]])) };
       })
     }));
     return {title,groups};
@@ -172,7 +178,7 @@ function validateAssessment(data){
   data.criteria.forEach((row,i)=>{
     const item=items[i];
     if(row.id!=='c'+i || row.group!==groups[i] || row.criterion!==item.label ||
-       row.bonus!==item.bonus || row.max_score!==item.max ||
+       row.bonus!==item.bonus || row.penalty!==item.penalty || row.max_score!==item.max ||
        !Number.isInteger(row.score) || !item.points.includes(row.score) ||
        typeof row.reason!=='string' || !row.reason.trim())
       throw Error('Virheellinen piste-ehdotus. Aiemmat pisteet säilyivät.');
@@ -189,7 +195,7 @@ $('evaluate').onclick=async()=>{
   if(!localUI && !/^[0-9]{6}$/.test(token))return pdfStatus('Syötä opettajalta saamasi kuusinumeroinen PIN-koodi.',true);
   if(location.protocol!=='https:' && !['localhost','127.0.0.1'].includes(location.hostname))
     return pdfStatus('Avaa rubriikki arviointipalvelun kautta PDF-arviointia varten.',true);
-  if(scores.some((s,i)=>items[i].bonus?s>0:s!==null) &&
+  if(scores.some((s,i)=>items[i].optional?s!==0:s!==null) &&
      !confirm('Korvataanko nykyiset pisteet ja perustelut uusilla ehdotuksilla?'))return;
   const form=new FormData();
   form.set('pdf',file,'report.pdf');
@@ -257,7 +263,7 @@ $('evaluate').onclick=async()=>{
 function renderRubric(index) {
   active=rubrics[index];
   items=active.groups.flatMap(g=>g.items);
-  scores=items.map(item=>item.bonus?0:null);
+  scores=items.map(item=>item.optional?0:null);
   max=items.reduce((sum,item)=>sum+(item.bonus?0:item.max),0);
   bonusMax=items.reduce((sum,item)=>sum+(item.bonus?item.max:0),0);
   $('rubric-select').value=String(index);
@@ -273,14 +279,14 @@ function renderRubric(index) {
     g.items.forEach(item=>{
       const idx=n++, row=make('div','criterion'), buttons=make('div','choices');
       buttons.setAttribute('role','group'); buttons.setAttribute('aria-label',item.label);
-      item.points.forEach(p=>{
+      (item.penalty ? [...item.points].reverse() : item.points).forEach(p=>{
         const level=item.levels[p];
         const b=make('button','choice'); b.type='button';
         b.append(make('span','choice-number',(item.bonus&&p>0?'+':'')+p+' p'),make('span','choice-desc',level));
-        b.dataset.value=p; b.dataset.partial=p>0&&p<item.max; b.dataset.bonus=String(item.bonus); b.dataset.index=idx;
+        b.dataset.penalty=String(item.penalty); b.dataset.value=p; b.dataset.partial=p>0&&p<item.max; b.dataset.bonus=String(item.bonus); b.dataset.index=idx;
         b.setAttribute('aria-pressed','false');
         b.setAttribute('aria-label',`${item.label}: ${p} pistettä. ${level}`);
-        b.onclick=()=>{scores[idx]=scores[idx]===p?(item.bonus?0:null):p;update()}; buttons.append(b);
+        b.onclick=()=>{scores[idx]=scores[idx]===p?(item.optional?0:null):p;update()}; buttons.append(b);
       });
       row.append(make('strong','',item.label),buttons,make('p','ai-reason')); $('rubric').append(row);
     });
@@ -305,10 +311,13 @@ function schoolGrade(sum,max){
 function update(){
   showReasons();
   if(!active)return;
-  const sum=scores.reduce((a,b)=>a+(b??0),0),done=scores.filter((s,i)=>!items[i].bonus&&s!==null).length;
-  const required=items.filter(it=>!it.bonus).length;
+  const sum=Math.max(0,scores.reduce((a,b)=>a+(b??0),0)),done=scores.filter((s,i)=>!items[i].optional&&s!==null).length;
+  const required=items.filter(it=>!it.optional).length;
   const bonus=scores.reduce((a,s,i)=>a+(items[i].bonus?(s??0):0),0);
-  $('score').replaceChildren(document.createTextNode(sum+' '),make('span','',`/ ${max} p${bonus?' (sis. +'+bonus+' lisäp.)':''}`));
+  const deduction=scores.reduce((a,s,i)=>a+(items[i].penalty?s:0),0);
+  const adjustments=[bonus?'+'+bonus+' lisäp.':'',deduction?'vähennys '+deduction+' p':''].filter(Boolean).join(', ');
+  const suffix=adjustments?' ('+adjustments+')':'';
+  $('score').replaceChildren(document.createTextNode(sum+' '),make('span','',`/ ${max} p${suffix}`));
   $('bar').style.width=`${max?Math.min(100,sum/max*100):0}%`;
   $('pct').textContent=`${max?Math.round(sum/max*100):0} %`;
   $('progress').textContent=`${done}/${required} arvioitu`;
@@ -319,21 +328,27 @@ function update(){
   let idx=0; const lines=[active.title+' – työselostus'];
   if($('student').value.trim())lines.push($('student').value.trim()); lines.push('');
   active.groups.forEach((g,gi)=>{
-    let subtotal=0,groupmax=0,groupbonus=0,groupbonusmax=0; const detail=[];
+    let subtotal=0,groupmax=0,groupbonus=0,groupbonusmax=0,groupPenalty=0; const detail=[];
     g.items.forEach(item=>{
       const s=scores[idx++];
+      if(item.penalty){
+        groupPenalty+=s;
+        if(s<0)detail.push(`${item.label}: ${s} p – ${item.levels[s]}`);
+        return;
+      }
       if(item.bonus){groupbonus+=s??0;groupbonusmax+=item.max;}else{subtotal+=s??0;groupmax+=item.max;}
       detail.push(`${item.label}: ${item.bonus?'+':''}${s??'–'}/${item.bonus?'+':''}${item.max} p${s===null?'':' – '+item.levels[s]}`);
     });
     const groupScore=(groupmax?`${subtotal}/${groupmax} p`:'')+(groupbonusmax?`${groupmax?' · ':''}+${groupbonus}/+${groupbonusmax} lisäp.`:'');
-    $('group'+gi).textContent=groupScore;
-    if($('detail').checked)lines.push(`${g.name}: ${groupScore}`,...detail,'');
+    const sectionScore=[groupScore,groupPenalty?groupPenalty+' p':''].filter(Boolean).join(' · ');
+    $('group'+gi).textContent=sectionScore || 'Ei vähennystä';
+    if($('detail').checked && detail.length)lines.push(`${g.name}: ${sectionScore}`,...detail,'');
   });
-  lines.push(`Yhteensä: ${sum}/${max} p${bonus?' (sisältää '+bonus+' lisäp.)':''}${done<required?' (arviointi kesken)':''}`);
+  lines.push(`Yhteensä: ${sum}/${max} p${suffix}${done<required?' (arviointi kesken)':''}`);
   if(done===required)lines.push('Kouluarvosana: '+grade);
   const good=[], improve=[];
   items.forEach((it,i)=>{
-    const p=scores[i]; if(it.bonus){if(p>0)good.push(it.label+' (lisäpiste)');return;} if(p===it.max)good.push(it.label);
+    const p=scores[i]; if(it.penalty && p===0)return; if(it.bonus){if(p>0)good.push(it.label+' (lisäpiste)');return;} if(p===it.max)good.push(it.label);
     else if(p!==null)improve.push(it.feedbackByLevel[p] || it.feedback || `${it.label}: ${it.levels[p]}`);
   });
   if(good.length)lines.push('','Kunnossa: '+good.join(', ')+'.');
@@ -341,7 +356,7 @@ function update(){
   if($('notes').value.trim())lines.push('',$('notes').value.trim());
   $('output').value=lines.join('\n'); $('status').textContent='';
 }
-function hasAssessment(){return scores.some((s,i)=>items[i].bonus?s>0:s!==null)||$('notes').value||$('student').value||$('email').value;}
+function hasAssessment(){return scores.some((s,i)=>items[i].optional?s!==0:s!==null)||$('notes').value||$('student').value||$('email').value;}
 function clearStudent(){
   suggestions=[]; $('pdf').value=''; pdfStatus('');
   $('student').value=''; $('notes').value=''; $('email').value=''; $('emailStatus').textContent='';
@@ -354,7 +369,7 @@ $('rubric-select').onchange=()=>{
   clearStudent(); renderRubric(index);
 };
 $('full').onclick=()=>{items.forEach((it,i)=>{if(!it.bonus)scores[i]=it.max});update()};
-$('reset').onclick=()=>{if(hasAssessment()&&!confirm('Tyhjennetäänkö nykyinen arviointi?'))return;scores=items.map(it=>it.bonus?0:null);clearStudent();update();$('student').focus()};
+$('reset').onclick=()=>{if(hasAssessment()&&!confirm('Tyhjennetäänkö nykyinen arviointi?'))return;scores=items.map(it=>it.optional?0:null);clearStudent();update();$('student').focus()};
 ['student','notes','detail'].forEach(id=>$(id).addEventListener('input',update));
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('output').value);$('status').textContent='Palaute kopioitu.'}catch(e){$('output').focus();$('output').select();try{if(!document.execCommand('copy'))throw Error();$('status').textContent='Palaute kopioitu.'}catch(e){$('status').textContent='Teksti valittu – kopioi Ctrl+C.'}}};
 $('print').onclick=()=>window.print();
@@ -364,7 +379,7 @@ function openEmail(useGmail){
     const recipient=email.value.trim();
     if(!recipient){$('emailStatus').textContent='Anna oppilaan sähköpostiosoite.';email.focus();return;}
     if(!email.checkValidity() || /[\r\n,;?&#]/.test(recipient)){$('emailStatus').textContent='Tarkista sähköpostiosoite.';email.focus();return;}
-    if(scores.some((s,i)=>!items[i].bonus&&s===null) && !confirm('Arviointi on kesken. Avataanko sähköpostiluonnos silti?'))return;
+    if(scores.some((s,i)=>!items[i].optional&&s===null) && !confirm('Arviointi on kesken. Avataanko sähköpostiluonnos silti?'))return;
     const subject=active.title+' – työselostuksen arviointi';
     const body=$('output').value.replace(/\r?\n/g,'\r\n');
     const address=encodeURIComponent(recipient).replace(/%40/g,'@');
