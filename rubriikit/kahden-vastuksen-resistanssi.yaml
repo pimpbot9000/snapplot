@@ -15,12 +15,11 @@ rubrics:
         1: Kerrottu, että resistanssi kuvaa komponentin kykyä vastustaa sähkövirtaa.
         feedback: Selitä omin sanoin, mitä resistanssi kuvaa.
       Ohmin laki:
-        guidance: Hyväksy kaikki yhtäpitävät kaavamuodot, kuten U = RI, R = U/I ja I = U/R. Täysiin pisteisiin riittävät oikea kaava sekä U:n ja I:n merkitykset. Suoraa verrannollisuutta ei tarvitse selittää eikä lakia tarvitse todistaa mittauksilla.
-        0: Ohmin laki puuttuu tai kaava on virheellinen.
-        1: Kaava on oikein, mutta U:n tai I:n selitys puuttuu tai on virheellinen.
-        2: Ohmin laki on esitetty oikein ja kerrottu, että U on jännite ja I on sähkövirta.
-        feedback: Esitä Ohmin laki ja kerro, mitä U ja I tarkoittavat.
-        feedback_1: Selitä kaavan yhteydessä, että U tarkoittaa jännitettä ja I sähkövirtaa.
+        guidance: Hyväksy kaikki yhtäpitävät kaavamuodot, kuten U = RI, R = U/I ja I = U/R. Jos oikea kaava näkyy vain laskuissa ja U sekä I selitetään teoriaosiossa, anna 1 piste. Suoraa verrannollisuutta ei tarvitse selittää eikä lakia tarvitse todistaa mittauksilla.
+        0: Ohmin lakia ei ole esitetty tai se on olennaisesti virheellinen.
+        1: Ohmin laki on esitetty osittain oikein, mutta teoriaosiossa on puutteita kaavassa tai suureiden selityksissä.
+        2: Teoriaosiossa on esitetty Ohmin laki oikein ja kerrottu, että U on jännite ja I on sähkövirta.
+        feedback: Esitä teoriaosiossa Ohmin lain kaava ja kerro, mitä U ja I tarkoittavat.
     Mittauksen suoritus:
       Mittauksen kuvaus:
         guidance: Arvioi mittausjärjestelyn ja työn etenemisen kuvausta. Jos kahden eri vastuksen käyttö ilmenee vain mittausarvoista, anna enintään 1 piste. Arvioi mittareiden tehtävät ja suureiden täsmällinen nimeäminen vain kohdassa Mittareiden tehtävät. Jännitteen säätämistä tai tulosten kirjaamisen mainitsemista ei vaadita.
@@ -83,7 +82,8 @@ rubrics:
         feedback: Kerro kummankin vastuksen toleranssi ja päättele, onko saamasi arvo sallitulla välillä. Välilaskuja ei tarvitse esittää.
     Kirjallinen esitys:
       Sanallinen selostaminen:
-        0: Mittausarvot ja laskut jäävät irrallisiksi eikä tuloksia selosteta.
-        1: Mittausarvoja, laskuja tai tuloksia selostetaan vain osittain.
-        2: Lukijalle kerrotaan, mitä mitattiin, miten resistanssit laskettiin ja mitä tuloksia saatiin.
-        feedback: Yhdistä mittausarvot, laskut ja tulokset toisiinsa omin sanoin.
+        guidance: Arvioi erityisesti mittaustulosten, taulukoiden, laskujen, kuvaajien ja johtopäätösten esittämistä. Lukijan tulee pystyä seuraamaan laskujen etenemistä sanallisen selostuksen avulla. Pelkät suureiden nimet tai laskutoimitusten otsikot eivät riitä täysiin pisteisiin. Arvioi taulukoiden ja kuvaajien esittämistä vain, jos niitä on työssä.
+        0: Mittausarvot ja laskutoimitukset jäävät irrallisiksi eikä tuloksia selosteta sanallisesti.
+        1: Mittausarvoja, laskutoimituksia tai tuloksia selostetaan vain osittain.
+        2: Mittausarvot ja laskutoimitukset esitellään sanallisesti niiden yhteydessä. Lukijalle käy selväksi, mitä lasketaan, miksi ja mitä tulokseksi saadaan.
+        feedback: Esittele mittausarvot ja laskut sanallisesti niiden yhteydessä. Kerro, mitä lasket, miksi ja mitä saat tulokseksi.
