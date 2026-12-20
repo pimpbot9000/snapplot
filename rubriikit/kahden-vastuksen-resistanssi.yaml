@@ -23,11 +23,11 @@ rubrics:
         feedback_1: Selitä kaavan yhteydessä, että U tarkoittaa jännitettä ja I sähkövirtaa.
     Mittauksen suoritus:
       Mittauksen kuvaus:
-        guidance: Hyväksy jännitehäviön kuvaukseksi myös vastuksen napojen välinen jännite. Pelkkä jännite ilman tarkennusta ei riitä täysiin pisteisiin. Yksi mittauspari kummallekin vastukselle riittää. Jännitteen säätämistä, vastuksen vaihtamisen kuvausta tai tulosten kirjaamisen mainitsemista ei vaadita.
+        guidance: Täysiin pisteisiin vaaditaan, että oppilas kertoo sanallisesti tehneensä saman mittauksen kahdella eri vastuksella. Jos tämä ilmenee vain mittausarvoista, anna enintään 1 piste. Hyväksy jännitehäviön kuvaukseksi myös vastuksen napojen välinen jännite. Pelkkä jännite ilman tarkennusta ei riitä täysiin pisteisiin. Yksi mittauspari kummallekin vastukselle riittää. Jännitteen säätämistä tai tulosten kirjaamisen mainitsemista ei vaadita.
         0: Mittauksen toteutus ei käy ilmi.
-        1: Mittaus on kuvattu osittain. Jää epäselväksi, mitä mitattiin tai tehtiinkö sama mittaus molemmille vastuksille.
-        2: Kuvauksesta käy ilmi, että kummastakin vastuksesta mitattiin sen läpi kulkeva sähkövirta ja sen yli syntyvä jännitehäviö.
-        feedback: Kerro, että mittasit kummankin vastuksen läpi kulkevan sähkövirran ja vastuksen jännitehäviön.
+        1: Mittaus on kuvattu osittain. Mitattuja suureita ei ole yksilöity riittävästi tai saman mittauksen tekemistä kahdella eri vastuksella ei mainita.
+        2: Työssä kerrotaan, että mitattiin vastuksen läpi kulkeva sähkövirta ja vastuksen jännitehäviö ja että sama mittaus toistettiin toisella vastuksella.
+        feedback: Kerro, mitä mittasit ja että teit saman mittauksen kahdella eri vastuksella. Nimeä vastuksen läpi kulkeva sähkövirta ja vastuksen jännitehäviö.
       Kytkentäkaavio:
         guidance: Hyväksy työohjeesta kopioitu tai itse piirretty oikea kaavio. Yksi yhteinen kaavio riittää, koska vastukset mitataan vuorotellen.
         0: Kytkentäkaavio puuttuu tai on virheellinen.
