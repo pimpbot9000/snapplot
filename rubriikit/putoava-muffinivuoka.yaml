@@ -65,7 +65,8 @@ rubrics:
         feedback: Mainitse saamasi putoamisnopeus. Nimeä lisäksi kaksi mittaustulokseen vaikuttavaa tekijää tai käsittele yhtä tekijää perustellusti.
     Kirjallinen esitys:
       Sanallinen selostaminen:
-        0: Taulukko, kuvaaja ja lasku ovat irrallisia; tulosta ei selosteta.
-        1: Osa taulukosta, kuvaajasta, laskusta tai tuloksesta selostettu.
-        2: Taulukko, kuvaaja ja lasku pohjustettu sanallisesti ja lopputulos kerrottu.
-        feedback: Esittele taulukko, kuvaaja ja laskutoimitus sanallisesti sekä kerro lopputulos.
+        guidance: Hyväksy laskutoimituksen yhteydessä esitetty lopputulos yksiköineen. Tulosta ei tarvitse toistaa erillisessä virkkeessä. Olennaista on, että lukijalle käy ilmi, mitä lasketaan ja miksi. Arvioi tuloksen mainitseminen pohdinnassa erikseen.
+        0: Taulukko, kuvaaja ja laskutoimitus jäävät ilman sanallista selostusta.
+        1: Taulukkoa, kuvaajaa tai laskutoimitusta on selostettu vain osittain.
+        2: Taulukko, kuvaaja ja laskutoimitus on esitelty sanallisesti ja niiden tarkoitus käy ilmi.
+        feedback: Esittele taulukko, kuvaaja ja laskutoimitus sanallisesti. Kerro, mitä niistä nähdään ja mitä laskulla selvitetään.
