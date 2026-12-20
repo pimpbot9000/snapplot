@@ -23,22 +23,22 @@ rubrics:
         feedback_1: Selitä kaavan yhteydessä, että U tarkoittaa jännitettä ja I sähkövirtaa.
     Mittauksen suoritus:
       Mittauksen kuvaus:
-        guidance: Täysiin pisteisiin vaaditaan, että oppilas kertoo sanallisesti tehneensä saman mittauksen kahdella eri vastuksella. Jos tämä ilmenee vain mittausarvoista, anna enintään 1 piste. Hyväksy jännitehäviön kuvaukseksi myös vastuksen napojen välinen jännite. Pelkkä jännite ilman tarkennusta ei riitä täysiin pisteisiin. Yksi mittauspari kummallekin vastukselle riittää. Jännitteen säätämistä tai tulosten kirjaamisen mainitsemista ei vaadita.
+        guidance: Arvioi mittausjärjestelyn ja työn etenemisen kuvausta. Jos kahden eri vastuksen käyttö ilmenee vain mittausarvoista, anna enintään 1 piste. Arvioi mittareiden tehtävät ja suureiden täsmällinen nimeäminen vain kohdassa Mittareiden tehtävät. Jännitteen säätämistä tai tulosten kirjaamisen mainitsemista ei vaadita.
         0: Mittauksen toteutus ei käy ilmi.
-        1: Mittaus on kuvattu osittain. Mitattuja suureita ei ole yksilöity riittävästi tai saman mittauksen tekemistä kahdella eri vastuksella ei mainita.
-        2: Työssä kerrotaan, että mitattiin vastuksen läpi kulkeva sähkövirta ja vastuksen jännitehäviö ja että sama mittaus toistettiin toisella vastuksella.
-        feedback: Kerro, mitä mittasit ja että teit saman mittauksen kahdella eri vastuksella. Nimeä vastuksen läpi kulkeva sähkövirta ja vastuksen jännitehäviö.
+        1: Mittauksen toteutus on kuvattu osittain.
+        2: Mittausjärjestely ja mittauksen toteutus on kuvattu selkeästi. Työssä kerrotaan, että sama mittaus tehtiin kahdella eri vastuksella.
+        feedback: Kuvaile mittausjärjestelyä ja kerro, miten teit saman mittauksen kahdella eri vastuksella.
       Kytkentäkaavio:
         guidance: Hyväksy työohjeesta kopioitu tai itse piirretty oikea kaavio. Yksi yhteinen kaavio riittää, koska vastukset mitataan vuorotellen.
         0: Kytkentäkaavio puuttuu tai on virheellinen.
         1: Kaaviossa on jännitelähde, virtamittari sarjassa vastuksen kanssa ja jännitemittari vastuksen rinnalla.
         feedback: Liitä mittauskytkennän kaavio. Voit käyttää työohjeen kuvaa.
       Mittareiden tehtävät:
-        guidance: Hyväksy myös muualla työssä annettu selkeä sanallinen selitys. Pelkät A- ja V-symbolit kaaviossa eivät selitä, mitä mitataan.
+        guidance: Hyväksy myös muualla työssä annettu selkeä sanallinen selitys. Hyväksy jännitehäviön kuvaukseksi myös vastuksen napojen välinen jännite. Pelkkä jännite ilman tarkennusta ei riitä täysiin pisteisiin. Pelkät A- ja V-symbolit kaaviossa eivät selitä, mitä mitataan.
         0: Kummankaan mittarin tehtävää ei ole selitetty oikein.
         1: Toisen mittarin tehtävä on selitetty oikein tai molempien selityksissä on puutteita.
-        2: Jännitemittari mittaa vastuksen napojen välistä jännitettä ja virtamittari vastuksen läpi kulkevaa sähkövirtaa.
-        feedback: Kerro, mitä jännitemittari ja virtamittari mittaavat tässä kytkennässä.
+        2: Virtamittari mittaa vastuksen läpi kulkevaa sähkövirtaa ja jännitemittari vastuksen jännitehäviötä.
+        feedback: Kerro, millä mittarilla mittasit vastuksen läpi kulkevan sähkövirran ja millä vastuksen jännitehäviön.
     Mittaustulokset:
       Mittausarvot:
         guidance: Hyväksy selkeä esitys tekstissä, laskujen yhteydessä tai taulukossa. Otsikon yksikkö riittää. Kuvaajaa tai taulukkoa ei vaadita.
