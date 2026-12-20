@@ -55,7 +55,7 @@ rubrics:
         feedback: Merkitse sähkövirta vaaka-akselille ja jännite pystyakselille yksiköineen.
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
-        guidance: Vertaa molempien asteikkojen rajoja uloimpiin pisteisiin. Huomioi tarpeeton tyhjä tila kummallakin akselilla. Hyväksy perusteltu nollakohta ja reunavara.
+        guidance: Arvioi kumpikin akseli erikseen. Vertaa asteikon rajoja uloimpiin mittauspisteisiin. Hyväksy enintään 40 % tarpeetonta tyhjää tilaa akselin koko asteikosta. Älä laske perustellun nollakohdan vaatimaa tilaa tarpeettomaksi.
         0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
         1: Tarpeettoman paljon tyhjää tilaa.
         2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
