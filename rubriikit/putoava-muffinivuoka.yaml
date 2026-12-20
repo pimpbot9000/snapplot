@@ -25,11 +25,11 @@ rubrics:
         feedback: Merkitse akselien suureet ja yksiköt oikein.
         feedback_1: Lisää puuttuvat yksiköt tai korjaa virheelliset yksiköt akseleille.
       Skaalaus:
-        guidance: Arvioi kumpikin akseli erikseen. Vertaa asteikon rajoja uloimpiin mittauspisteisiin. Hyväksy enintään 40 % tarpeetonta tyhjää tilaa akselin koko asteikosta. Älä laske perustellun nollakohdan vaatimaa tilaa tarpeettomaksi.
-        0: Kuva-alaa hyödynnetty erittäin heikosti tai pisteitä jää ulkopuolelle.
-        1: Tarpeettoman paljon tyhjää tilaa.
-        2: Kuva-ala hyödynnetty tehokkaasti; kaikki pisteet näkyvät.
-        feedback: Paranna akselien skaalausta ja vältä tarpeetonta tyhjää kuva-alaa.
+        guidance: Arvioi kumpikin akseli erikseen. Laske yhteen asteikon molempiin päihin uloimpien mittauspisteiden ulkopuolelle jäävät tarpeettomat välit. Jaa summa akselin koko näyttöalueen pituudella ja ilmaise osuus prosentteina. Älä laske perustellun nollakohdan vaatimaa tilaa tarpeettomaksi. Huonommin skaalattu akseli määrää pisteet. Tasan 30 % ja tasan 50 % antavat kumpikin 1 pisteen. Jos yksikin mittauspiste jää kuva-alueen ulkopuolelle, anna 0 pistettä.
+        0: Ainakin yhdellä akselilla on yli 50 % tarpeetonta tyhjää tilaa tai mittauspisteitä jää kuva-alueen ulkopuolelle.
+        1: Kaikki pisteet näkyvät. Huonommin skaalatulla akselilla on 30–50 % tarpeetonta tyhjää tilaa.
+        2: Kaikki pisteet näkyvät ja kummallakin akselilla on alle 30 % tarpeetonta tyhjää tilaa.
+        feedback: Valitse asteikot niin, että kaikki mittauspisteet näkyvät ja kummallekin akselille jää alle 30 % tarpeetonta tyhjää tilaa.
       Mittauspisteet:
         guidance: Vertaa vain mittausten ja mittauspisteiden lukumääriä ja kerro molemmat. Älä vertaa yksittäisiä koordinaatteja taulukkoon. Jätä sovitussuora ja Trace-piste laskematta.
         0: Puuttuvat tai virheelliset.
