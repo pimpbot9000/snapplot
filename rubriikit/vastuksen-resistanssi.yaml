@@ -1,31 +1,42 @@
 rubrics:
   Vastuksen resistanssin määritys:
-    rakenne: Tiivistelmä, Teoria, Mittauksen suoritus, Mittaustulokset, Johtopäätökset, Pohdinta
+    rakenne: Tiivistelmä, Teoria, Mittauksen suoritus, Mittaustulokset, Pohdinta
     Tiivistelmä:
       Tiivistelmä:
-        0: Tiivistelmä puuttuu tai sen sisältö ei vastaa työtä.
-        1: Tavoite, mittausmenetelmä tai keskeinen tulos jää puutteelliseksi.
-        2: Mittauksen tavoite, menetelmä ja keskeinen tulos esitetty tiiviisti.
-        feedback: Kerro lyhyesti, mitä tutkittiin, miten resistanssi määritettiin ja mikä oli tulos yksiköineen.
+        guidance: Arvioi tiivistelmää. Mittausmenetelmän kuvausta ei vaadita. Tuloksena ilmoitetaan mittauksista määritetty resistanssi, ei pelkkää nimellisarvoa.
+        0: Tiivistelmä puuttuu tai ei vastaa tutkimusta.
+        1: Tutkimuksen tavoite tai keskeinen tulos on esitetty, mutta toinen puuttuu tai on puutteellinen.
+        2: Kerrottu lyhyesti, mitä tutkittiin ja mikä oli vastuksen resistanssi lukuarvoineen ja yksiköineen.
+        feedback: Kerro tiivistelmässä, mitä tutkit ja minkä resistanssin sait mittausten perusteella. Muista yksikkö.
     Teoria:
       Resistanssi:
         0: Resistanssin merkitys puuttuu tai on väärin.
         1: Kerrottu, että resistanssi kuvaa komponentin kykyä vastustaa sähkövirtaa.
         feedback: Selitä, mitä resistanssi kuvaa.
       Ohmin laki:
-        0: Ohmin laki puuttuu, on virheellinen tai suureita ei selitetä.
-        1: Ohmin laki esitetty oikein ja suureiden merkitykset kerrottu.
-        feedback: Esitä Ohmin laki ja kerro, mitä U, I ja R tarkoittavat.
+        guidance: Hyväksy kaikki yhtäpitävät kaavamuodot, kuten U = RI, R = U/I ja I = U/R. Täysiin pisteisiin riittävät oikea kaava sekä U:n ja I:n merkitykset. Suoraa verrannollisuutta ei tarvitse selittää eikä lakia tarvitse todistaa mittauksilla.
+        0: Ohmin laki puuttuu tai kaava on virheellinen.
+        1: Kaava on oikein, mutta U:n tai I:n selitys puuttuu tai on virheellinen.
+        2: Ohmin laki on esitetty oikein ja kerrottu, että U on jännite ja I on sähkövirta.
+        feedback: Esitä Ohmin laki ja kerro, mitä U ja I tarkoittavat.
+        feedback_1: Selitä kaavan yhteydessä, että U tarkoittaa jännitettä ja I sähkövirtaa.
     Mittauksen suoritus:
       Mittauksen kuvaus:
         0: Kuvaus puuttuu tai mittauksen toteutus ei käy ilmi.
-        1: Mittauksen välineet tai toteutus kuvattu puutteellisesti.
-        2: Kuvattu mittausvälineet sekä miten lähdejännitettä säädettiin ja vastuksen jännite ja sähkövirta mitattiin.
-        feedback: Kuvaa mittausvälineet ja miten jännitettä säädettiin sekä mitattiin sähkövirtaa ja jännitettä.
+        1: Mittauksen toteutus on kuvattu osittain tai käytetty jännitelähde jää epäselväksi.
+        2: Kerrottu, että käytettiin säädettävää jännitelähdettä ja mitattiin jännite ja sähkövirta usealla eri jänniteasetuksella.
+        feedback: Kerro, mitä käytit jännitelähteenä ja miten mittasit jännitteen ja sähkövirran eri asetuksilla.
       Kytkentäkaavio:
-        0: Kytkentäkaavio puuttuu tai ei vastaa mittauksessa käytettyä kytkentää.
-        1: Mittauksessa käytetty valmis kytkentäkaavio on mukana työselostuksessa.
-        feedback: Liitä mittauksessa käytetty valmis kytkentäkaavio työselostukseen.
+        guidance: Hyväksy työohjeesta kopioitu tai itse piirretty oikea kytkentäkaavio.
+        0: Kytkentäkaavio puuttuu tai ei vastaa mittauskytkentää.
+        1: Kaaviossa on säädettävä jännitelähde, virtamittari sarjassa vastuksen kanssa ja jännitemittari vastuksen rinnalla.
+        feedback: Liitä mittauskytkennän kaavio. Voit kopioida sen työohjeesta.
+      Mittareiden tehtävät:
+        guidance: Hyväksy myös muualla työssä annettu selkeä sanallinen selitys. Pelkät A- ja V-symbolit kaaviossa eivät selitä, mitä mitataan.
+        0: Kummankaan mittarin tehtävää ei ole selitetty oikein.
+        1: Toisen mittarin tehtävä on selitetty oikein tai molempien selityksissä on puutteita.
+        2: Jännitemittari mittaa vastuksen napojen välistä jännitettä ja virtamittari vastuksen läpi kulkevaa sähkövirtaa.
+        feedback: Kerro, mitä jännitemittari ja virtamittari mittaavat tässä kytkennässä.
     Mittaustulokset:
       Taulukko:
         guidance: Otsikon yksikkö koskee koko saraketta tai riviä. Sitä ei tarvitse toistaa mittaussoluissa tai tekstissä.
@@ -54,29 +65,33 @@ rubrics:
         1: Kaikki mittauspisteet esitetty oikein.
         feedback: Esitä mittauspisteet oikein kuvaajassa.
       Sovitus:
+        guidance: Tarkista oppilaan omasta kuvaajasta, että mittauspisteisiin on sovitettu origon kautta kulkeva suora y = kx. Työohjeen esimerkkikuva ei osoita omaa sovitusta.
         0: Sovitettu suora puuttuu tai sovitus on virheellinen.
         1: Mittauspisteisiin sovitettu asianmukainen origon kautta kulkeva suora.
         feedback: Sovita mittauspisteisiin origon kautta kulkeva suora y = kx.
-    Johtopäätökset:
+    Kulmakerroin:
       Kulmakertoimen arvo:
         0: Kulmakerrointa ei määritetty tai arvo on virheellinen.
         1: Kulmakertoimen lukuarvo on oikein, mutta yksikössä tai tuloksen esittämisessä on puutteita.
         2: Kulmakertoimen lukuarvo ja yksikkö Ω esitetty oikein.
         feedback: Määritä kulmakerroin sovitetulta suoralta ja ilmoita tulos ohmeina.
       Kulmakertoimen fysikaalinen merkitys:
+        guidance: Hyväksy työohjeen aputekstin käyttö. Täysiin pisteisiin oppilaan tulee yhdistää yhtälöt y = kx ja U = RI ja päätellä, että k vastaa resistanssia R. Hyväksy vastaava sanallinen perustelu.
         0: Kulmakertoimen fysikaalista merkitystä ei tunnisteta.
         1: Kulmakerroin tunnistetaan resistanssiksi, mutta perustelu puuttuu.
         2: Kulmakerroin tunnistetaan resistanssiksi vertaamalla sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI.
         feedback: Vertaa sovitetun suoran yhtälöä y = kx Ohmin lakiin U = RI ja perustele, miksi kulmakerroin k vastaa resistanssia R.
     Pohdinta:
       Teorian toteutuminen:
-        0: Ei arvioitu mittaustulosten vastaavuutta Ohmin lakiin.
-        1: Arvioitu, kuinka hyvin mittaustulokset vastaavat Ohmin lakia.
-        feedback: Arvioi kuvaajan perusteella, kuinka hyvin sähkövirta ja jännite ovat suoraan verrannollisia.
+        guidance: Anna 2 pistettä, jos oppilas toteaa sanallisesti, että mittauspisteet muodostavat likimain origon kautta kulkevan suoran. Hyväksy vastaavat sanamuodot. Erillistä lausetta Ohmin lain toteutumisesta ei tarvita. Pisteiden ei tarvitse sijaita täsmälleen suoralla. Pelkkä sovitussuora tai maininta sen kulkemisesta origon kautta ei ole arvio mittauspisteiden sijoittumisesta. Älä edellytä matemaattista virheanalyysiä tai korrelaatiokerrointa.
+        0: Mittaustulosten vastaavuutta Ohmin lakiin ei arvioida tai arvio on virheellinen.
+        1: Todettu, että tulokset vastaavat Ohmin lakia tai että sähkövirta ja jännite ovat suoraan verrannollisia, mutta kuvaajaan perustuva selitys puuttuu tai on puutteellinen.
+        2: Todettu, että mittauspisteet muodostavat likimain origon kautta kulkevan suoran.
+        feedback: Arvioi Ohmin lain toteutumista kuvaajan perusteella. Kerro, kuinka lähelle origon kautta kulkevaa suoraa mittauspisteet asettuvat.
       Nimellisarvo:
-        0: Vertailu puuttuu.
-        1: Saatua resistanssia verrattu vastuksen nimellisarvoon.
-        feedback: Vertaa määrittämääsi resistanssia vastuksen ilmoitettuun nimellisarvoon.
+        0: Tulos tai vertailu nimellisarvoon puuttuu tai vertailu on virheellinen.
+        1: Saatu resistanssi on ilmoitettu ja sitä on verrattu vastuksen nimellisarvoon.
+        feedback: Ilmoita mittauksista saamasi resistanssi ja vertaa sitä vastuksen nimellisarvoon.
     Kirjallinen esitys:
       Sanallinen selostaminen:
         0: Kytkentäkaavio, taulukko, kuvaaja ja tulos ovat irrallisia.
@@ -86,5 +101,6 @@ rubrics:
     Lisäpisteet:
       Toleranssi:
         bonus: true
-        0: Vapaaehtoista toleranssitehtävää ei ole tehty tai tulos on virheellinen.
-        1: Osoitettu laskemalla, onko määritetty resistanssi ilmoitetun toleranssin rajoissa. Laskua ei tarvitse esittää työselostuksessa.
+        guidance: Tarkista päätelmä vastuksen nimellisarvon ja ilmoitetun toleranssin perusteella. Raja-arvo kuuluu sallittuun väliin. Hyväksy oikea päätelmä myös silloin, kun tulos on toleranssirajojen ulkopuolella. Toleranssirajojen laskutoimituksia ei tarvitse näyttää.
+        0: Vapaaehtoista toleranssitehtävää ei ole tehty tai päätelmä on virheellinen.
+        1: Päätelty oikein, onko saatu resistanssi vastuksen toleranssirajojen sisällä.
