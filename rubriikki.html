@@ -109,7 +109,11 @@ function getRubrics(data) {
     return Object.entries(v);
   };
   return entries(data.rubrics,'rubrics').map(([title, sections]) => {
-    const groups = entries(sections,title).map(([name,criteria]) => ({
+    // Keep grade level in the YAML sent to the Worker, outside the scored groups.
+    const {luokka_aste, ...scoredSections} = sections;
+    if(luokka_aste !== undefined && (typeof luokka_aste !== 'string' || !luokka_aste.trim() || luokka_aste.length > 60))
+      throw Error(`${title}: tarkista luokka_aste.`);
+    const groups = entries(scoredSections,title).map(([name,criteria]) => ({
       name,
       items: entries(criteria,name).map(([label,def]) => {
         const fields = entries(def,label);

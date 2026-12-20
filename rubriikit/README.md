@@ -2,6 +2,10 @@
 
 Jokaisella työllä on oma YAML-tiedosto. Muokkaa sen pistekuvauksia ja palautteita suoraan. Valikon järjestys tulee tiedostosta `index.json`.
 
+## Luokka-aste
+
+Kirjoita työn nimen alle esimerkiksi `luokka_aste: yläkoulun 7. lk`. Graderi sovittaa selityksiltä vaaditun tarkkuuden ja palautteen kielen luokka-asteeseen. Ilman tätä riviä se käyttää yläkoulun yleistä tasoa. Pisteasteikko ei muutu.
+
 ## Rakenne ja yhteiset kriteerit
 
 Sivu lisää jokaiseen työhön automaattisesti tiedostosta `yhteiset.yaml` kielen, rakenteen, otsikon ja nimen, ulkoasun sekä valinnaisen pistevähennyksen. Sanallinen selostaminen säilyy työkohtaisena.
@@ -11,6 +15,7 @@ Oletuksena vaaditaan tiivistelmä, mittauksen suoritus, mittaustulokset sekä jo
 ```yaml
 rubrics:
   Putoava muffinivuoka:
+    luokka_aste: yläkoulun 8. lk
     rakenne: Mittauksen suoritus, Mittaustulokset, Johtopäätökset
 ```
 
