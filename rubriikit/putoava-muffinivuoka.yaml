@@ -57,7 +57,7 @@ rubrics:
         feedback: Tarkista laskukaava, lukuarvojen sijoitus, tulos ja yksikkö.
     Pohdinta:
       Pohdinta:
-        guidance: Täysiin pisteisiin tarvitaan aina mittaustulos. Sen lisäksi riittää kahden eri olennaisen tekijän nimeäminen tai yhden tekijän perusteltu käsittely. Hyväksy myös luettelo. Esimerkiksi ajanottajan reaktioaika ja muffinivuoan heiluminen riittävät ilman vaikutusten selittämistä. Jos mittaustulos puuttuu, anna olennaisista tekijöistä enintään 1 piste. Älä vaadi palautteessa vaikutusten selittämistä, kun kaksi tekijää on nimetty.
+        guidance: Hyväksy konkreettiset, mittaukseen liittyvät ja fysikaalisesti mielekkäät virhelähteet. Pelkät yleisluontoiset toteamukset, kuten ”mittari mittasi väärin”, ”mittausvirheet” tai ”ihminen teki virheen”, eivät sellaisenaan riitä. Virhelähteen vaikutusta mittaustulokseen ei tarvitse selittää, mutta oppilaan tulee yksilöidä mahdollinen virhelähde. Hyväksy myös luettelo. Täysiin pisteisiin tarvitaan mittaustulos ja joko kaksi eri yksilöityä virhelähdettä tai yhden virhelähteen perusteltu käsittely. Esimerkiksi ajanottajan reaktioaika ja muffinivuoan heiluminen riittävät yhdessä mittaustuloksen kanssa. Ilman mittaustulosta anna enintään 1 piste.
         0: Pohdinta puuttuu tai on sisällöltään epäolennainen.
         1: Mainittu mittaustulos tai siihen vaikuttavia tekijöitä, mutta täysien pisteiden ehdot eivät täyty.
         2: Mittaustulos on mainittu. Lisäksi on nimetty vähintään kaksi siihen vaikuttavaa tekijää tai käsitelty yhtä tekijää perustellusti.

@@ -64,7 +64,7 @@ rubrics:
         feedback: Selitä omin sanoin, mitä kulmakerroin tarkoittaa resistanssin muutoksena yhtä senttimetriä kohden.
     Pohdinta:
       Mittaustuloksen luotettavuus:
-        guidance: Hyväksy myös luettelo. Anna 2 pistettä, kun oppilas nimeää vähintään kaksi eri mittaukseen liittyvää olennaista tekijää. Esimerkiksi pituuden mittaustarkkuus ja kontaktin vaihtelu riittävät yhdessä. Älä vaadi vaikutusten selittämistä pisteissä tai palautteessa. Myös yhden tekijän perusteltu käsittely riittää täysiin pisteisiin.
+        guidance: Hyväksy konkreettiset, mittaukseen liittyvät ja fysikaalisesti mielekkäät virhelähteet. Pelkät yleisluontoiset toteamukset, kuten ”mittari mittasi väärin”, ”mittausvirheet” tai ”ihminen teki virheen”, eivät sellaisenaan riitä. Virhelähteen vaikutusta mittaustulokseen ei tarvitse selittää, mutta oppilaan tulee yksilöidä mahdollinen virhelähde. Hyväksy myös luettelo. Anna 2 pistettä kahdesta eri yksilöidystä virhelähteestä tai yhden virhelähteen perustellusta käsittelystä. Pelkkä yhden virhelähteen nimeäminen antaa 1 pisteen, vaikka sen lisäksi olisi yleisluontoisia toteamuksia. Esimerkiksi pituuden mittaustarkkuus ja kontaktin vaihtelu riittävät yhdessä.
         0: Pohdinta puuttuu tai siinä ei mainita yhtään mittaustulokseen tai sen luotettavuuteen vaikuttavaa tekijää.
         1: Mainittu yksi mittaustulokseen tai sen luotettavuuteen vaikuttava tekijä.
         2: Mainittu vähintään kaksi eri tekijää tai käsitelty yhtä tekijää perustellusti. Kahden tekijän luettelu riittää.
