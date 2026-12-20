@@ -41,10 +41,10 @@ button:disabled{opacity:.6;cursor:wait}
   <form method="dialog"><button type="submit">Piilota ikkuna</button></form>
 </dialog>
 <main class="loading"><header>
-<label id="local-rubrics" hidden>Valitse yksi tai useampi YAML-tiedosto rubriikit-kansiosta
+<label id="local-rubrics" hidden>Valitse rubriikit-kansiosta yhteiset.yaml ja haluamasi työkohtaiset YAML-tiedostot samalla kertaa.
   <input id="rubric-files" type="file" accept=".yaml,.yml" multiple>
 </label>
-<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 24</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
+<div id="rubric-selector" class="rubric-selector"><label for="rubric-select">Rubriikki</label><select id="rubric-select"></select></div><h1 id="rubric-title">Työselostuksen arviointi</h1><p class="muted">Versio 25</p><p class="muted" id="rubric-subtitle"></p><p id="data-error" role="alert" hidden></p><section class="panel pdf-panel" aria-labelledby="pdf-heading">
   <h2 id="pdf-heading">Arvioi työselostus</h2>
   <div class="pdf-fields">
     <label>PDF-tiedosto (enintään 5 Mt)
@@ -409,19 +409,61 @@ async function readAsset(name){
   return res.text();
 }
 
+// Merge defaults before rendering and sending the selected rubric to the Worker.
+function resolveCriteria(data,shared){
+  if(!shared)throw Error('Valitse mukaan myös yhteiset.yaml.');
+  const {rakenne:defaultStructure,...groups}=shared;
+  for(const sections of Object.values(data.rubrics || {})){
+    const structure=sections.rakenne ?? defaultStructure;
+    if(typeof structure!=='string' || !structure.trim())throw Error('Tarkista rakenne-rivi.');
+    delete sections.rakenne;
+    for(const [name,criteria] of Object.entries(groups)){
+      if(typeof criteria!=='object')throw Error('Virheellinen yhteinen osio: '+name);
+      const group=sections[name] ??= Object.create(null);
+      for(const [label,fields] of Object.entries(criteria)){
+        if(Object.hasOwn(group,label))continue;
+        if(typeof fields!=='object')throw Error('Virheellinen yhteinen kriteeri: '+label);
+        group[label]=Object.fromEntries(Object.entries(fields).map(([key,text])=>
+          [key,text.replaceAll('{rakenne}',()=>structure)]));
+      }
+    }
+  }
+}
+
+// Send the same resolved mapping that supplies the buttons, without file references.
+function rubricYaml(mapping,indent=''){
+  return Object.entries(mapping).map(([key,value])=>{
+    const prefix=indent+JSON.stringify(key)+':';
+    return typeof value==='string' ? prefix+' '+JSON.stringify(value) :
+      prefix+'\n'+rubricYaml(value,indent+'  ');
+  }).join('\n');
+}
+
 async function loadRubrics(files){
   const error=$('data-error');
   error.hidden=true;
   if(!active)$('rubric-subtitle').textContent='Ladataan rubriikkeja…';
   try {
-    const names=files ? files.map(file=>file.name) : JSON.parse(await readAsset('index.json'));
+    const commonName='yhteiset.yaml';
+    const commonFile=files?.find(file=>file.name===commonName);
+    const jobs=files?.filter(file=>file.name!==commonName);
+    const names=jobs ? jobs.map(file=>file.name) : JSON.parse(await readAsset('index.json'));
+    let shared;
+    try {
+      const source=files ? await commonFile?.text() : await readAsset(commonName);
+      if(source!==undefined)shared=parseRubricYaml(source);
+    } catch(e) {
+      throw Error(commonName+': '+e.message);
+    }
     if(!Array.isArray(names)||!names.length)throw Error('Rubriikkilista on tyhjä tai virheellinen.');
     const results=await Promise.allSettled(names.map(async(name,i)=>{
       if(!files && !/^[a-z0-9_-]+[.]ya?ml$/i.test(name))throw Error('Virheellinen tiedostonimi.');
-      const yaml=files ? await files[i].text() : await readAsset(name);
-      const parsed=getRubrics(parseRubricYaml(yaml));
+      const source=jobs ? await jobs[i].text() : await readAsset(name);
+      const data=parseRubricYaml(source);
+      resolveCriteria(data,shared);
+      const parsed=getRubrics(data);
       if(parsed.length!==1)throw Error('Tiedostossa pitää olla yksi rubriikki.');
-      return {...parsed[0],yaml};
+      return {...parsed[0],yaml:rubricYaml(data)};
     }));
     const errors=[];
     const loaded=[];

@@ -1,5 +1,6 @@
 rubrics:
   Putoava muffinivuoka:
+    rakenne: Mittauksen suoritus, Mittaustulokset, Johtopäätökset
     Mittauksen suoritus:
       Mittauksen kuvaus:
         0: Puuttuu tai ei käy ilmi, mitä mitattiin.
@@ -67,37 +68,3 @@ rubrics:
         1: Osa taulukosta, kuvaajasta, laskusta tai tuloksesta selostettu.
         2: Taulukko, kuvaaja ja lasku pohjustettu sanallisesti ja lopputulos kerrottu.
         feedback: Esittele taulukko, kuvaaja ja laskutoimitus sanallisesti sekä kerro lopputulos.
-      Kieli:
-        0: Teksti on vaikeasti ymmärrettävää tai sanallinen esitys puuttuu.
-        1: Tekstissä on runsaasti kielivirheitä, puhekielisyyttä tai puutteellisia virkkeitä.
-        2: Pääosin asiallista yleiskieltä ja kokonaisia virkkeitä, mutta tekstissä on useita kirjoitusvirheitä tai lieviä kielellisiä epätarkkuuksia.
-        3: Asiallista, täsmällistä yleiskieltä ja kokonaisia virkkeitä. Yksittäiset vähäiset kirjoitus-, välimerkki- ja kielioppivirheet sallitaan.
-        guidance: Arvioi kieltä yläkoululaisen tasolla. Anna 3 pistettä, jos teksti on muuten täsmällistä, asiallista ja kirjakielistä ja virkkeet ovat kokonaisia, vaikka siinä olisi yksittäisiä vähäisiä kirjoitus-, välimerkki- tai kielioppivirheitä. Laske pisteitä, jos virheet toistuvat, haittaavat ymmärrettävyyttä tai teksti on selvästi puhekielistä. Jos vähennät pisteitä, perustele vähennys tekstistä löytyvällä esimerkillä tai kerro, jos sanallinen esitys puuttuu.
-        feedback: Käytä asiallista ja täsmällistä yleiskieltä sekä kokonaisia virkkeitä.
-        feedback_2: Tarkista oikeinkirjoitus ja ilmausten täsmällisyys.
-      Rakenne:
-        0: Työstä puuttuu selkeä jaottelu tai suurin osa vaadituista osioista puuttuu.
-        2: Työ noudattaa annettua rakennetta osittain. Osa osioista puuttuu tai osa sisällöstä on väärän otsikon alla.
-        4: Työssä on osiot Mittauksen suoritus, Mittaustulokset ja Johtopäätökset, ja sisältö on sijoitettu niihin asianmukaisesti.
-        feedback: 'Noudata annettua rakennetta: mittauksen suoritus, mittaustulokset ja johtopäätökset. Sijoita sisältö oikeiden otsikoiden alle.'
-      Otsikko ja nimi:
-        guidance: Vertaa PDF:n pääotsikkoa työn aiheeseen. Hyväksy vastaava sanamuoto ja anonymisoitu nimi. Mallipohjaan jäänyt otsikko tai nimi ei kelpaa.
-        0: Otsikko puuttuu tai ei kuvaa tutkimusta, tekijän nimi puuttuu tai työssä on malliteksti ”Työselostuksen otsikko” tai ”Malli Oppilas”.
-        1: Otsikko kuvaa tutkittua aihetta ja tekijän oma nimi on merkitty. Myös [anonymisoitu] hyväksytään arviointikopiossa.
-        feedback: Tarkista, että otsikko kertoo, mitä tutkit, ja että alkuperäisessä työssä on oma nimesi.
-      Ulkoasu ja viimeistely:
-        guidance: Huomioi tarpeeton tyhjä tila myös taulukoissa. Hyväksy luettavuutta tukeva väljyys, luonnolliset sivunvaihdot ja viimeisen sivun vapaa loppu. Kuvaajan skaalaus arvioidaan erikseen.
-        0: Ulkoasu on sekava tai vaikeasti luettava. Muotoilussa ja asettelussa on merkittäviä puutteita.
-        1: Ulkoasu on pääosin selkeä mutta viimeistelyssä on puutteita, kuten suuria tyhjiä alueita, epäyhtenäistä muotoilua tai huonosti sijoitettuja taulukoita ja kuvaajia.
-        2: Ulkoasu on siisti, yhtenäinen ja huolellisesti viimeistelty. Sivutilaa on käytetty tarkoituksenmukaisesti, ja tekstit, taulukot, kuvaajat ja laskut on sijoitettu selkeästi.
-        feedback: Selkeytä työselostuksen rakennetta, muotoilua ja luettavuutta.
-        feedback_1: Viimeistele asettelu, poista tarpeettomat tyhjät alueet ja yhtenäistä muotoilu.
-    Valinnainen pistevähennys:
-      Kokonaisvaikutelma ja viimeistely:
-        penalty: true
-        guidance: Tarkastele koko työselostusta ja arvioi keskeneräisyyden määrää, laajuutta ja yhteisvaikutusta. Älä tyydy tunnistamaan yksittäistä puutetta. Jos muistiinpanomaisuus, irralliset vastaukset tai viimeistelemättömyys hallitsevat työtä kauttaaltaan, käytä suurinta vähennystä. Arvioi kokonaisvaikutelma itsenäisesti. Muissa kriteereissä tehdyt pistevähennykset eivät automaattisesti estä tätä vähennystä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen. Perustele vähennys konkreettisilla havainnoilla työn eri osista.
-        0: Työ muodostaa yhtenäisen, helposti seurattavan kokonaisuuden. Yksittäiset pienet virheet sallitaan.
-        -1: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin työn osa liittyy kokonaisuuteen.
-        -2: Työ on selvästi keskeneräinen. Useat muistiinpanot tai lyhyet vastaukset jäävät irrallisiksi, ja työn etenemistä on vaikea seurata.
-        -3: Työ koostuu pääosin irrallisista muistiinpanoista tai vastauksista. Niistä ei muodostu seurattavaa työselostusta.
-        feedback: Yhdistä työn vaiheet toisiinsa. Kerro, mitä teit, mitä tuloksia sait ja mitä niistä voi päätellä.

@@ -2,6 +2,26 @@
 
 Jokaisella työllä on oma YAML-tiedosto. Muokkaa sen pistekuvauksia ja palautteita suoraan. Valikon järjestys tulee tiedostosta `index.json`.
 
+## Rakenne ja yhteiset kriteerit
+
+Sivu lisää jokaiseen työhön automaattisesti tiedostosta `yhteiset.yaml` kielen, rakenteen, otsikon ja nimen, ulkoasun sekä valinnaisen pistevähennyksen. Sanallinen selostaminen säilyy työkohtaisena.
+
+Oletuksena vaaditaan tiivistelmä, mittauksen suoritus, mittaustulokset sekä johtopäätökset tai pohdinta. Jos tämä sopii, jätä `rakenne`-rivi pois. Muussa tapauksessa kirjoita vaaditut osiot työn nimen alle.
+
+```yaml
+rubrics:
+  Putoava muffinivuoka:
+    rakenne: Mittauksen suoritus, Mittaustulokset, Johtopäätökset
+```
+
+Pilkku erottaa pakolliset osiot. Sana ”tai” merkitsee vaihtoehtoja. Yhteisen tiedoston `{rakenne}` korvautuu osioluettelolla pistekuvauksessa, arviointiohjeessa ja palautteessa. Rivi vaikuttaa vain rakenteen arviointiin. Erilliset pisteet esimerkiksi teoriasta määritellään työn omissa kriteereissä.
+
+Jos tarvitset kokonaan oman kriteerin, kirjoita se työn tiedostoon samalla osion ja kriteerin nimellä. Se korvaa kyseisen yhteisen kriteerin.
+
+Verkkosivu hakee yhteiset kriteerit automaattisesti. Suoraan levyltä avattaessa valitse samalla kertaa `yhteiset.yaml` ja haluamasi työt.
+
+## Uusi työ
+
 Kun lisäät työn, kopioi yksi YAML-tiedosto ja vaihda työn nimi `rubrics`-avaimen alla. Lisää uuden tiedoston nimi listaan `index.json`. Käytä tiedostonimessä kirjaimia a–z, numeroita, yhdysmerkkejä tai alaviivoja ja päätettä `.yaml`. Julkaise molemmat tiedostot yhdessä.
 
 Käytä kahta välilyöntiä sisennystasoa kohti. Kirjoita kukin kuvaus yhdelle riville. Jos tekstissä on kaksoispiste ja välilyönti, käytä lainausmerkkejä.
