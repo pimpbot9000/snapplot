@@ -3,11 +3,12 @@ rubrics:
     rakenne: Tiivistelmä, Teoria, Mittauksen suoritus, Mittaustulokset, Johtopäätökset
     Tiivistelmä:
       Tiivistelmä:
-        0: Tiivistelmä puuttuu tai mikään kolmesta vaaditusta asiasta ei käy ilmi.
-        1: 'Yksi kolmesta asiasta kerrottu: tavoite ja mittaustapa, numeerinen tulos tai lineaarisuus.'
-        2: Kaksi kolmesta vaaditusta asiasta kerrottu.
-        3: Kerrottu, mitä tutkittiin ja että käytettiin yleismittaria. Kuvailtu kulmakertoimen merkitys. Mainittu että riippuvuus oli lineaarinen (tai että resistanssi kasvaa tasaisesti).
-        feedback: Kerro lyhyesti, mitä tutkittiin ja millä välineellä, kuinka monta ohmia resistanssi kasvoi senttimetriä kohden ja että riippuvuus oli lineaarinen.
+        guidance: Arvioi vain tiivistelmässä kerrotut asiat. Anna yksi piste kustakin kolmesta asiasta riippumatta niiden järjestyksestä. Ensimmäinen on tutkimuksen tavoite, toinen resistanssin lineaarinen kasvu ja kolmas kasvun lukuarvo yksiköineen sekä sen sanallinen merkitys. Hyväksy lineaarisuudeksi myös tasainen kasvu. Sanaa ”kulmakerroin” tai yleismittarin mainitsemista ei vaadita. Esimerkiksi ”resistanssi kasvoi 0,065 ohmia jokaista senttimetriä kohden” ilmaisee sekä tasaisen kasvun että kasvun määrän ymmärrettävästi. Vertaa lukua työn omaan sovitukseen, älä esimerkkilukuun. Hyväksy järkevä pyöristys ja vastaavat yksiköt. Pelkkä lukuarvo yksiköineen ilman sanallista tulkintaa ei riitä kolmanteen osapisteeseen. Jos pisteitä puuttuu, kerro, mikä tieto tiivistelmästä puuttuu.
+        0: Tiivistelmä puuttuu tai yksikään kolmesta asiasta ei käy ilmi.
+        1: Tiivistelmässä on yksi kolmesta asiasta oikein.
+        2: Tiivistelmässä on kaksi kolmesta asiasta oikein.
+        3: Kerrottu, mitä tutkittiin, että resistanssi kasvoi tasaisesti langan pidentyessä ja kuinka paljon se kasvoi pituusyksikköä kohden. Kasvun määrä on selitetty sanallisesti lukuarvoineen ja yksiköineen.
+        feedback: Kerro, mitä tutkit ja miten resistanssi riippui langan pituudesta. Ilmaise sanoin, kuinka monta ohmia resistanssi kasvoi esimerkiksi senttimetriä kohden.
     Teoria:
       Resistanssiin vaikuttavat tekijät:
         0: Teoria puuttuu tai on olennaisesti virheellinen.
