@@ -2581,7 +2581,7 @@ test('Finnish decimal comma hint follows typed and pasted values without changin
   assert.equal(hint.hidden, true);
 });
 
-test('Trace snaps only to visible x ticks regardless of pointer height and displays both coordinates', async () => {
+test('Trace snaps to y ticks above the curve and x ticks on or below it', async () => {
   const a = boot();
   await a.run('startupReady');
   a.input(0, 'x', '0'); a.input(0, 'y', '0');
@@ -2596,22 +2596,40 @@ test('Trace snaps only to visible x ticks regardless of pointer height and displ
     });
   };
   const output = a.elements.traceCoordinates;
-  click(2.04, 17);
+  click(2.04, 1);
   assert.equal(output.textContent, 'x = 2\ny = 2,5');
-  click(2.04, 4);
-  assert.equal(output.textContent, 'x = 2\ny = 2,5');
+  click(2.04, 4.1);
+  assert.equal(output.textContent, 'x = 3,2\ny = 4');
+  click(2.04, 3);
+  assert.equal(output.textContent, 'x = 2,04\ny = 2,55');
+  click(2.04, 18);
+  assert.equal(output.textContent, 'x = 2,04\ny = 2,55');
   click(1.6, 2);
   assert.equal(output.textContent, 'x = 1,6\ny = 2');
   click(2.541);
   assert.equal(output.textContent, 'x = 2,54\ny = 3,18');
   a.setting('showMinorGrid', true);
+  click(2.04, 3.1);
+  assert.equal(output.textContent, 'x = 2,4\ny = 3');
   click(2.54);
   assert.equal(output.textContent, 'x = 2,5\ny = 3,13');
   a.run('I18n.setLanguage("en")');
   assert.equal(output.textContent, 'x = 2.5\ny = 3.13');
   a.setting('showGrid', false);
-  click(2.04);
+  click(2.04, 4);
   assert.equal(output.textContent, 'x = 2.04\ny = 2.55');
   a.elements.traceBtn.emit('click');
   assert.equal(output.hidden, true);
+});
+
+test('Trace chooses the closer branch and rejects a vertical asymptote', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.run('globalThis.curve = { ...currentTraceGeometry, fitFn: x => (x - 5) ** 2 }');
+  for (const [click, expected] of [[4.4, 3], [5.6, 7]]) {
+    const x = a.run('traceClickX(curve.sx(' + click + '), curve.sy(4), curve, appState.chart)');
+    assert(Math.abs(x - expected) < 1e-10);
+  }
+  a.run('curve.fitFn = x => 1 / (x - 5)');
+  assert.equal(a.run('nearestTraceIntersection(4, 0, curve)'), null);
 });

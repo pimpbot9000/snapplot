@@ -2380,17 +2380,64 @@ traceBtn.addEventListener("click", () => {
   draw();
 });
 
-function traceGridX(x, layout, chart, tolerance) {
-  if (!chart.showGrid || layout.plotW <= 0) return null;
-  const { xMin, xMax, xStep, sx } = layout;
-  const ticks = axisTicks(xMax, xStep, AXIS_POLICY.maxIntervals, xMin).values;
+function traceGridTick(pixel, axis, layout, chart) {
+  const { min, max, step } = readAxis(layout, axis);
+  const scale = axis === "x" ? layout.sx : layout.sy;
+  const ticks = axisTicks(max, step, AXIS_POLICY.maxIntervals, min).values;
   if (chart.showMinorGrid) {
-    ticks.push(...axisTicks(xMax, xStep / chart.xMinorDivisions, AXIS_POLICY.maxMinorIntervals, xMin).values);
+    const minorStep = step / chart[axis + "MinorDivisions"];
+    ticks.push(...axisTicks(max, minorStep, AXIS_POLICY.maxMinorIntervals, min).values);
   }
-  const px = sx(x);
-  const distance = tick => Math.abs(sx(tick) - px);
+  const distance = tick => Math.abs(scale(tick) - pixel);
   const nearest = ticks.reduce((best, tick) => distance(tick) < distance(best) ? tick : best);
-  return distance(nearest) <= tolerance ? nearest : null;
+  return distance(nearest) <= 12 ? nearest : null;
+}
+
+// Search outward from the click so a curve with several branches uses the nearest crossing.
+function nearestTraceIntersection(x, target, layout) {
+  const { xMin, xMax, yMin, yMax, fitFn, plotW, sy } = layout;
+  const step = (xMax - xMin) / plotW;
+  let best = null;
+  for (const edge of [xMin, xMax]) {
+    const direction = Math.sign(edge - x);
+    let a = x;
+    let ya = fitFn(a);
+    for (let i = 1; i <= Math.ceil(plotW) && a !== edge; i++) {
+      let b = Math.max(xMin, Math.min(xMax, x + direction * i * step));
+      let yb = fitFn(b);
+      if (!Number.isFinite(yb)) break;
+      if (yb === target || (ya < target) !== (yb < target)) {
+        for (let n = 0; n < 60 && yb !== target; n++) {
+          const mid = a + (b - a) / 2;
+          if (mid === a || mid === b) break;
+          const value = fitFn(mid);
+          if (!Number.isFinite(value)) break;
+          if (value !== target && (value < target) === (ya < target)) a = mid;
+          else { b = mid; yb = value; }
+        }
+        // A sign change across a vertical asymptote is not an intersection.
+        if (yb >= yMin && yb <= yMax && Math.abs(sy(yb) - sy(target)) < 1e-6 &&
+            (best === null || Math.abs(b - x) < Math.abs(best - x))) best = b;
+        break;
+      }
+      a = b;
+      ya = yb;
+    }
+  }
+  return best;
+}
+
+function traceClickX(clickX, clickY, layout, chart) {
+  const { xMin, xMax, margin, plotW, fitFn, sy } = layout;
+  const x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
+  if (!chart.showGrid) return x;
+  const y = fitFn(x);
+  if (Number.isFinite(y) && clickY < sy(y) - 1e-6) {
+    const target = traceGridTick(clickY, "y", layout, chart);
+    if (target === null || Math.abs(sy(target) - sy(y)) < 1e-6) return x;
+    return nearestTraceIntersection(x, target, layout) ?? x;
+  }
+  return traceGridTick(clickX, "x", layout, chart) ?? x;
 }
 
 canvas.addEventListener("click", (event) => {
@@ -2400,7 +2447,7 @@ canvas.addEventListener("click", (event) => {
   const clickX = (event.clientX - rect.left) * currentTraceGeometry.cssWidth / rect.width;
   const clickY = (event.clientY - rect.top) * currentTraceGeometry.cssHeight / rect.height;
 
-  const { margin, plotW, plotH, xMin, xMax } = currentTraceGeometry;
+  const { margin, plotW, plotH } = currentTraceGeometry;
   const insidePlot =
     clickX >= margin.left &&
     clickX <= margin.left + plotW &&
@@ -2409,8 +2456,7 @@ canvas.addEventListener("click", (event) => {
 
   if (!insidePlot) return;
 
-  const x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
-  appState.trace.x = traceGridX(x, currentTraceGeometry, appState.chart, 12) ?? x;
+  appState.trace.x = traceClickX(clickX, clickY, currentTraceGeometry, appState.chart);
   draw();
 });
 
