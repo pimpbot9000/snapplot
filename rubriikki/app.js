@@ -37,8 +37,8 @@ function startRubricApp() {
         return;
       }
       const changed = scores[i] !== row.score;
-      el.textContent =
-        (changed ? 'Alkuperäinen ehdotus ' : 'Ehdotus ') + row.score + ' p · ' + row.reason;
+      const label = changed ? 'Alkuperäinen ehdotus' : 'Ehdotus';
+      el.replaceChildren(make('b', '', `${label} ${row.score} p`), ' · ' + row.reason);
     });
   }
 
