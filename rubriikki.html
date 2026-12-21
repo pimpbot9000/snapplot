@@ -128,7 +128,7 @@ function getRubrics(data) {
     return Object.entries(v);
   };
   return entries(data.rubrics,'rubrics').map(([title, sections]) => {
-    // Keep grade level in the YAML sent to the Worker, outside the scored groups.
+    // Keep grade level in the JSON sent to the Worker, outside the scored groups.
     const {luokka_aste, ...scoredSections} = sections;
     if(luokka_aste !== undefined && (typeof luokka_aste !== 'string' || !luokka_aste.trim() || luokka_aste.length > 60))
       throw Error(`${title}: tarkista luokka_aste.`);
@@ -222,7 +222,7 @@ $('evaluate').onclick=async()=>{
      !confirm('Korvataanko nykyiset pisteet ja perustelut uusilla ehdotuksilla?'))return;
   const form=new FormData();
   form.set('pdf',file,'report.pdf');
-  form.set('rubric',active.yaml);
+  form.set('rubric',JSON.stringify(active.rubric));
   form.set('title',active.title);
   const controls=document.querySelectorAll('#pdf,#token,#evaluate,#rubric-select,#reset,#full,.choice');
   controls.forEach(el=>el.disabled=true);
@@ -574,15 +574,6 @@ function resolveCriteria(data,shared){
   }
 }
 
-// Send the same resolved mapping that supplies the buttons, without file references.
-function rubricYaml(mapping,indent=''){
-  return Object.entries(mapping).map(([key,value])=>{
-    const prefix=indent+JSON.stringify(key)+':';
-    return typeof value==='string' ? prefix+' '+JSON.stringify(value) :
-      prefix+'\n'+rubricYaml(value,indent+'  ');
-  }).join('\n');
-}
-
 async function loadRubrics(files){
   const error=$('data-error');
   error.hidden=true;
@@ -607,7 +598,7 @@ async function loadRubrics(files){
       resolveCriteria(data,shared);
       const parsed=getRubrics(data);
       if(parsed.length!==1)throw Error('Tiedostossa pitää olla yksi rubriikki.');
-      return {...parsed[0],yaml:rubricYaml(data)};
+      return {...parsed[0],rubric:data};
     }));
     const errors=[];
     const loaded=[];
