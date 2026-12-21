@@ -16,12 +16,12 @@ rubrics:
         1: Tulokset esitetty, mutta otsikoissa, yksiköissä tai arvoissa puutteita.
         2: Tulokset, suureiden nimet ja yksiköt oikein.
         feedback: Tarkista taulukon mittaustulokset, suureet ja yksiköt.
+    Kuvaaja:
       Vakionopeusoletus:
         guidance: Etsi mainintaa ensisijaisesti Mittaustulokset-osiosta. Hyväksy myös muualla selostuksessa omin sanoin ilmaistu oletus, jos sen yhteys suoran sovittamiseen käy ilmi. Pelkkä kuvaajaan piirretty suora tai nopeuden laskeminen ei riitä.
         0: Selostuksesta ei käy ilmi, että suoran sovitus perustui vakionopeusoletukseen.
         1: Oppilas kertoo, että suora sovitettiin olettaen muffinivuoan putoavan vakionopeudella.
         feedback: Kerro esimerkiksi Mittaustulokset-osiossa, että suoraa sovitettaessa muffinivuoan oletettiin putoavan vakionopeudella.
-    Kuvaaja:
       Akselit:
         observe: Kopioi kuvaajan vaaka- ja pystyakselin tekstit yksiköineen suoraan kuvasta myös silloin, kun ne ovat virheellisiä.
         guidance: Toisella akselilla on aika ja toisella putoamismatka. Hyväksy molemmat akselijärjestykset tasavertaisesti. Aika voi olla joko vaaka- tai pystyakselilla. Älä vähennä pisteitä akselien järjestyksestä. Tarkista suureiden nimet ja yksiköt sekä kerro molemmat merkinnät perustelussa.
