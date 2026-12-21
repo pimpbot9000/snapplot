@@ -1,9 +1,10 @@
 rubrics:
   Putoava muffinivuoka:
     luokka_aste: yläkoulun 8. lk
-    rakenne: Mittauksen suoritus, Mittaustulokset, Johtopäätökset
-    Mittauksen suoritus:
+    rakenne: Mittauksen tavoite ja suoritus, Mittaustulokset, Johtopäätökset ja pohdinta
+    Mittauksen tavoite ja suoritus:
       Mittauksen kuvaus:
+        guidance: Työn tavoitteena on muffinivuoan putoamisnopeuden määrittäminen. Tavoitteen tulee käydä ilmi tästä osiosta. Pelkkä putoamisajan mittaamisen kuvaaminen ei riitä. Nopeuden laskeminen myöhemmin selostuksessa ei korvaa tavoitteen mainitsemista. Hyväksy myös omin sanoin ilmaistu tavoite.
         0: Puuttuu tai ei käy ilmi, mitä mitattiin.
         1: Tavoite tai mittaustapa kuvattu puutteellisesti.
         2: Tavoite ja mittaustapa kuvattu selkeästi.
@@ -56,7 +57,7 @@ rubrics:
         1: Kaavassa, sijoituksessa, tuloksessa tai yksikössä puutteita.
         2: Kaava, sijoitus, tulos ja yksikkö oikein käytetyillä lähtöarvoilla.
         feedback: Tarkista laskukaava, lukuarvojen sijoitus, tulos ja yksikkö.
-    Pohdinta:
+    Johtopäätökset ja pohdinta:
       Pohdinta:
         guidance: Hyväksy konkreettiset, mittaukseen liittyvät ja fysikaalisesti mielekkäät virhelähteet. Pelkät yleisluontoiset toteamukset, kuten ”mittari mittasi väärin”, ”mittausvirheet” tai ”ihminen teki virheen”, eivät sellaisenaan riitä. Virhelähteen vaikutusta mittaustulokseen ei tarvitse selittää, mutta oppilaan tulee yksilöidä mahdollinen virhelähde. Hyväksy myös luettelo. Täysiin pisteisiin tarvitaan mittaustulos ja joko kaksi eri yksilöityä virhelähdettä tai yhden virhelähteen perusteltu käsittely. Esimerkiksi ajanottajan reaktioaika ja muffinivuoan heiluminen riittävät yhdessä mittaustuloksen kanssa. Ilman mittaustulosta anna enintään 1 piste.
         0: Pohdinta puuttuu tai on sisällöltään epäolennainen.
