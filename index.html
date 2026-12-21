@@ -1692,7 +1692,7 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   ctx.restore();
 }
 
-function calculateChartLayout({ cssWidth, cssHeight }, chart) {
+function calculateChartLayout({ cssWidth, cssHeight, centerPlot = false }, chart) {
   // Akselirajat eivät skaalaudu automaattisesti datan perusteella.
   // Jos kenttä käy muokkauksen aikana tyhjänä/virheellisenä,
   // käytetään viimeisintä kelvollista arvoa.
@@ -1717,6 +1717,7 @@ function calculateChartLayout({ cssWidth, cssHeight }, chart) {
     top: Math.max(compact ? 12 : 20, responsiveAxisFontSize * (compact ? 1.2 : 1.7)),
     bottom: Math.max(compact ? 48 : 66, responsiveTitleFontSize * (compact ? 3.2 : 4.1))
   };
+  if (centerPlot) margin.right = margin.left;
   const plotW = cssWidth - margin.left - margin.right;
   const plotH = cssHeight - margin.top - margin.bottom;
 
@@ -2212,7 +2213,7 @@ async function createChartImage(theme = activeTheme) {
   outputContext.setTransform(output.width / viewport.cssWidth, 0, 0, output.height / viewport.cssHeight, 0, 0);
   // The export is opaque, including light mode, and never redraws the visible canvas.
   const palette = { ...CHART_PALETTES[theme], background: CHART_PALETTES[theme].background || "#ffffff" };
-  renderChart(outputContext, viewport, appState.chart, appState.series.map(prepareSeries),
+  renderChart(outputContext, { ...viewport, centerPlot: true }, appState.chart, appState.series.map(prepareSeries),
     appState.activeSeriesId, appState.trace, palette);
   const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));
   if (!blob) throw new Error(t("error.image"));

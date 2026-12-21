@@ -800,6 +800,23 @@ test('legacy position-enable flags preserve the displayed axes when restoring li
   }
 });
 
+test('copied PNG centers the grid without moving the on-screen plot', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.setting('xTitle', 'Time');
+  for (const size of [100, 160]) {
+    a.setting('axisFontSize', String(size));
+    const width = a.run('chartViewport().cssWidth');
+    for (const theme of ['light', 'dark']) {
+      a.exportCommands.length = 0;
+      await a.run('createChartImage("' + theme + '")');
+      const title = a.exportCommands.find(c => c[0] === 'fillText' && c[1] === 'Time');
+      assert(Math.abs(title[2] - width / 2) < 1e-8);
+      assert(a.run('currentTraceGeometry.margin.left > currentTraceGeometry.margin.right'));
+    }
+  }
+});
+
 test('chart copying exports PNG with the current trace and reports failed image creation', async () => {
   const a = boot();
   a.input(0, 'x', '0'); a.input(0, 'y', '1');
