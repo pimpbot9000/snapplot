@@ -306,6 +306,7 @@
           </div>
         </div>
         <span id="tableCopyStatus" class="copy-status" role="status"></span>
+        <div id="tableDecimalHint" role="status" hidden data-i18n="hint.decimalComma"></div>
       </div>
 
       <div class="table-scroll">
@@ -716,6 +717,10 @@ function renderDataRow(row, series) {
   syncIgnoredState();
   I18n.apply(tr);
   body.appendChild(tr);
+}
+
+function usesDecimalPoint(value) {
+  return /\.\d/.test(value) && Number.isFinite(parseNum(value));
 }
 
 function parseNum(v) {
@@ -1559,6 +1564,8 @@ function chartViewport() {
 }
 
 function draw() {
+  document.getElementById("tableDecimalHint").hidden = I18n.language !== "fi" ||
+    !activeSeries().rows.some(row => usesDecimalPoint(row.xText) || usesDecimalPoint(row.yText));
   const { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top } = chartViewport();
   canvas.style.width = `${cssWidth}px`;
   canvas.style.height = `${cssHeight}px`;

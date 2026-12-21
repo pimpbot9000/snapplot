@@ -456,6 +456,15 @@
 
   .copy-status:empty { display: none; }
 
+  #tableDecimalHint {
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  [data-theme-tone="dark"] #tableDecimalHint { color: #ff9090; }
+
   .grid-warning:not(:empty) {
     margin: 8px 0;
     padding: 10px;

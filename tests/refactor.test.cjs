@@ -2560,6 +2560,27 @@ test('numeric exponential exponents use normal glyphs in superscript UI and SVG'
   assert.equal(a.elements.fitEquation.children[1].textContent, '0.693x');
 });
 
+test('Finnish decimal comma hint follows typed and pasted values without changing data', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const hint = a.elements.tableDecimalHint;
+  a.input(0, 'x', '1,5');
+  assert.equal(hint.hidden, true);
+  a.input(0, 'y', '2.5');
+  assert.equal(hint.hidden, false);
+  assert.equal(a.run('parseNum(activeSeries().rows[0].yText)'), 2.5);
+  a.run('I18n.setLanguage("en")');
+  assert.equal(hint.hidden, true);
+  a.run('I18n.setLanguage("fi")');
+  assert.equal(hint.hidden, false);
+  a.input(0, 'y', '2,5');
+  assert.equal(hint.hidden, true);
+  a.cell(0, 'x').emit('paste', {clipboardData:{getData:()=> '1\t2\n3.5\t4'}});
+  assert.equal(hint.hidden, false);
+  a.input(1, 'x', '3,5');
+  assert.equal(hint.hidden, true);
+});
+
 test('Trace snaps only to visible x ticks regardless of pointer height and displays both coordinates', async () => {
   const a = boot();
   await a.run('startupReady');

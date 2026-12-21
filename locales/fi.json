@@ -58,6 +58,7 @@
     "series.color": "Väri",
     "series.unnamed": "Nimetön sarja",
     "row.ignore": "Ohita",
+    "hint.decimalComma": "Käytä desimaalipilkkua, esim. 1,5.",
     "row.ignoreFit": "Ohita sovituksessa",
     "row.delete": "Poista rivi",
     "row.add": "+ Lisää rivi",

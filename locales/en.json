@@ -58,6 +58,7 @@
     "series.color": "Color",
     "series.unnamed": "Unnamed series",
     "row.ignore": "Ignore",
+    "hint.decimalComma": "Use a decimal comma, e.g. 1,5.",
     "row.ignoreFit": "Exclude from fit",
     "row.delete": "Delete row",
     "row.add": "+ Add row",
