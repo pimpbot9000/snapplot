@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const html = read('rubriikki.html');
-const script = html.split('<script>')[1].split('</script>')[0];
+const scripts = [...html.matchAll(/<script\s+src="(rubriikki\/[^"]+)"/g)].map(match => match[1]);
 
 test('AI export uses the selected resolved rubric and exports identical text to clipboard and file', async () => {
   const elements = {};
@@ -22,7 +22,21 @@ test('AI export uses the selected resolved rubric and exports identical text to 
     document: {getElementById: get, querySelector: get,
       createElement: () => ({click() { download = this.download; }})}
   });
-  vm.runInContext(script, ctx);
+  const [, url, expected] = html.match(/<script\s+src="([^"]+)"\s+integrity="sha384-([^"]+)"/);
+  const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
+  assert.equal(response.status, 200);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(require('node:crypto').createHash('sha384').update(bytes).digest('base64'), expected);
+  for (const file of scripts) vm.runInContext(read(file), ctx, {filename: file});
+  assert.throws(() => vm.runInContext('parseRubricYaml("")', ctx), /YAML-kirjasto ei latautunut/);
+  vm.runInContext(bytes.toString('utf8'), ctx);
+  ctx.source = 'penalty: true # flag\n0: 123';
+  assert.equal(vm.runInContext('parseRubricYaml(source).penalty', ctx), 'true');
+  assert.equal(vm.runInContext('parseRubricYaml(source)[0]', ctx), '123');
+  for (const invalid of ['a: 1\na: 2', 'a: &a test\nb: *a']) {
+    ctx.source = invalid;
+    assert.throws(() => vm.runInContext('parseRubricYaml(source)', ctx), /Tarkista YAML/);
+  }
   for (const id of ['student', 'notes', 'email', 'token']) get(id).value = 'PRIVATE_INPUT';
   ctx.shared = read('rubriikit/yhteiset.yaml');
   for (const name of JSON.parse(read('rubriikit/index.json'))) {
@@ -30,7 +44,9 @@ test('AI export uses the selected resolved rubric and exports identical text to 
     const rubric = vm.runInContext(`(() => {
       const data = parseRubricYaml(source);
       resolveCriteria(data, parseRubricYaml(shared));
-      return active = getRubrics(data)[0];
+      const selected = getRubrics(data)[0];
+      bindPromptExport(() => selected);
+      return selected;
     })()`, ctx);
     get('export-prompt').onclick();
     assert.equal(get('prompt-dialog').open, true);

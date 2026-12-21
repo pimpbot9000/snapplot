@@ -29,6 +29,8 @@ Verkkosivu hakee yhteiset kriteerit automaattisesti. Suoraan levyltä avattaessa
 
 Kun lisäät työn, kopioi yksi YAML-tiedosto ja vaihda työn nimi `rubrics`-avaimen alla. Lisää uuden tiedoston nimi listaan `index.json`. Käytä tiedostonimessä kirjaimia a–z, numeroita, yhdysmerkkejä tai alaviivoja ja päätettä `.yaml`. Julkaise molemmat tiedostot yhdessä.
 
+Selain lataa js-yaml-kirjaston jsDelivristä, joten myös paikallisen HTML-tiedoston avaaminen vaatii verkkoyhteyden kirjaston lataamiseen. Arvot luetaan tekstinä. YAML-aliaksia ei tueta.
+
 Käytä kahta välilyöntiä sisennystasoa kohti. Kirjoita kukin kuvaus yhdelle riville. Jos tekstissä on kaksoispiste ja välilyönti, käytä lainausmerkkejä.
 
 - Pisteet alkavat nollasta. Esimerkiksi 0, 2 ja 4 käyvät.
