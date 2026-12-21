@@ -32,11 +32,11 @@ Kirjallinen esitys:
     feedback_1: Viimeistele asettelu, poista tarpeettomat tyhjät alueet ja yhtenäistä muotoilu.
 
 Valinnainen pistevähennys:
-  Kokonaisvaikutelma ja viimeistely:
+  Työselostuksen eheys ja johdonmukaisuus:
     penalty: true
-    guidance: Tarkastele koko työselostusta ja arvioi keskeneräisyyden määrää, laajuutta ja yhteisvaikutusta. Älä tyydy tunnistamaan yksittäistä puutetta. Jos muistiinpanomaisuus, irralliset vastaukset tai viimeistelemättömyys hallitsevat työtä kauttaaltaan, käytä suurinta vähennystä. Arvioi kokonaisvaikutelma itsenäisesti. Muissa kriteereissä tehdyt pistevähennykset eivät automaattisesti estä tätä vähennystä. Yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen. Perustele vähennys konkreettisilla havainnoilla työn eri osista.
-    0: Työ muodostaa yhtenäisen, helposti seurattavan kokonaisuuden. Yksittäiset pienet virheet sallitaan.
-    -1: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin työn osa liittyy kokonaisuuteen.
-    -2: Työ on selvästi keskeneräinen. Useat muistiinpanot tai lyhyet vastaukset jäävät irrallisiksi, ja työn etenemistä on vaikea seurata.
-    -3: Työ koostuu pääosin irrallisista muistiinpanoista tai vastauksista. Niistä ei muodostu seurattavaa työselostusta.
+    guidance: Arvioi, pystyykö lukija seuraamaan, miten mittauksesta päädytään tuloksiin ja johtopäätöksiin. Perustele vähennys konkreettisilla havainnoilla työn eri osista. Käytä suurinta vähennystä, jos työn kulkua ei voi seurata, vaikka yksittäiset vastaukset tai laskut olisivat oikein. Pelkät ulkoasun puutteet, yksittäiset pienet virheet tai tarkoituksenmukaiset luettelot eivät riitä vähennykseen.
+    0: Työ muodostaa yhtenäisen ja helposti seurattavan kokonaisuuden. Yksittäiset pienet puutteet eivät haittaa työn kulun seuraamista.
+    -2: Työ on paikoin keskeneräinen. Lukija joutuu päättelemään, miten jokin osa liittyy muihin, mutta työn kulku on ymmärrettävissä.
+    -3: Työ on selvästi hajanainen. Useiden työvaiheiden, tulosten tai päätelmien yhteydet jäävät epäselviksi. Työn kulun seuraaminen vaatii lukijalta huomattavaa päättelyä.
+    -5: Työ on kauttaaltaan sekava. Irrallisista vastauksista, laskuista ja muistiinpanoista ei muodostu johdonmukaista työselostusta.
     feedback: Yhdistä työn vaiheet toisiinsa. Kerro, mitä teit, mitä tuloksia sait ja mitä niistä voi päätellä.

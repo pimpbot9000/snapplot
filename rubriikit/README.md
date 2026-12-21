@@ -37,6 +37,6 @@ Käytä kahta välilyöntiä sisennystasoa kohti. Kirjoita kukin kuvaus yhdelle 
 - `guidance` ohjaa tekoälyn arviointia ja `observe` pyytää havaintoa ennen pisteytystä.
 - `bonus: true` merkitsee lisäpistekriteeriä.
 
-- `penalty: true` merkitsee valinnaista vähennystä. Käytä tasoa 0 ja yhtä tai useampaa tasoista −1, −2 ja −3. Kirjoita YAML-avaimet tavallisella miinusmerkillä, esimerkiksi `-2:`.
+- `penalty: true` merkitsee valinnaista vähennystä. Käytä tasoa 0 ja vähintään yhtä tasoa väliltä −5…−1. Työselostuksen eheyttä ja johdonmukaisuutta arvioidaan tasoilla 0, −2, −3 ja −5 p. Kirjoita YAML-avaimet tavallisella miinusmerkillä, esimerkiksi `-2:`.
 
 Kaikki tiedostot julkaistaan verkossa. Älä kirjoita niihin tunnuksia tai oppilastietoja.
