@@ -32,7 +32,7 @@
     <circle cx="26" cy="18" r="2.4" fill="currentColor"/></circle>
     <circle cx="38" cy="15" r="2.4" fill="currentColor"/></circle>
   </svg>
-  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="gta6-logo" src="assets/fuzzplot-gta6.webp" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.webp" alt="Plotmaxxing"> <img class="kplot-logo" src="assets/kplot-data-hunters-logo.png" alt="K-Plot Data Hunters"></h1><div class="tagline" id="slogan" lang="en">Zero Fuss. Just Plot!</div></div>
+  <div class="brand-text"><h1><span id="brandName">FuzzPlot</span><img class="jurassic-logo" src="assets/jurassic-plot.png" alt="Jurassic Plot" loading="lazy"><img class="gta6-logo" src="assets/fuzzplot-gta6.webp" alt="FuzzPlot"><img class="plotmaxxing-logo" src="assets/plotmaxxing.webp" alt="Plotmaxxing"> <img class="kplot-logo" src="assets/kplot-data-hunters-logo.png" alt="K-Plot Data Hunters"></h1><div class="tagline" id="slogan" lang="en">Zero Fuss. Just Plot!</div></div>
   <div class="header-controls">
   <label class="theme-control" for="themeSelect">
     <select id="themeSelect" aria-label="Teema" data-i18n-aria-label="theme">
@@ -48,6 +48,7 @@
       <option value="barbie" data-i18n="theme.barbie">Barbie</option>
       <option value="middle-earth" data-i18n="theme.middle-earth">Middle-Earth</option>
       <option value="plotmaxxing" data-i18n="theme.plotmaxxing">Plotmaxxing</option>
+      <option value="jurassic-plot" data-i18n="theme.jurassic-plot">Jurassic Plot</option>
       <option value="gta6" data-i18n="theme.gta6">GTA VI</option>
     </select>
   </label>
@@ -1951,6 +1952,23 @@ function drawTrace(ctx, layout, fitFn, trace, point = tracePoint(layout, fitFn, 
   ctx.restore();
 }
 
+// The pad covers the measurement. Use the same path for canvas and SVG.
+function trexFootprintPath(ctx, x, y, radius) {
+  const u = radius / 5;
+  const curve = (a, b, c, d, e, f) =>
+    ctx.bezierCurveTo(x + a*u, y + b*u, x + c*u, y + d*u, x + e*u, y + f*u);
+  ctx.moveTo(x, y - 14*u);
+  curve(3, -10, 2, -6, 3, -2);
+  curve(6, -6, 9, -8, 12, -8);
+  curve(9, -5, 10, -2, 6, 1);
+  curve(3, 4, 5, 9, 0, 9);
+  curve(-5, 9, -3, 4, -6, 1);
+  curve(-10, -2, -9, -5, -12, -8);
+  curve(-9, -8, -6, -6, -3, -2);
+  curve(-2, -6, -3, -10, 0, -14);
+  ctx.closePath();
+}
+
 function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
   // A numeral's visible height is smaller than its font size. Keep the marker
@@ -1978,7 +1996,9 @@ function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
       return;
     }
     ctx.beginPath();
-    if (layout.palette.markerShape === "heart") {
+    if (layout.palette.markerShape === "trex") {
+      trexFootprintPath(ctx, sx(p.x), sy(p.y), radius);
+    } else if (layout.palette.markerShape === "heart") {
       const x = sx(p.x), y = sy(p.y), r = radius * 2.6;
       ctx.fillStyle = layout.palette.markerColor;
       ctx.moveTo(x, y - 0.45 * r);

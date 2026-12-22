@@ -1812,6 +1812,91 @@
     object-position: left center;
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
+  .jurassic-logo { display: none; }
+  [data-theme="jurassic-plot"] body {
+    background: linear-gradient(#1b121433, #161c15aa), url("assets/jurassic-valley.png") center / cover fixed var(--bg);
+  }
+  [data-theme="jurassic-plot"] .brand-logo,
+  [data-theme="jurassic-plot"] #brandName { display: none; }
+  [data-theme="jurassic-plot"] .brand { margin-bottom: 10px; }
+  [data-theme="jurassic-plot"] .brand-text { flex-direction: row; align-items: center; gap: 8px; }
+  [data-theme="jurassic-plot"] .jurassic-logo { display: block; width: clamp(100px, 16vh, 156px); height: auto; }
+  [data-theme="jurassic-plot"] .tagline {
+    color: var(--text);
+    font: italic bold 16px Georgia, serif;
+    text-shadow: 0 1px 3px #160e08, 0 0 8px #160e08;
+  }
+  [data-theme="jurassic-plot"] .header-controls {
+    background: #211e18e6;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  [data-theme="jurassic-plot"] .panel {
+    border-color: var(--line);
+    box-shadow: 0 4px 16px #100f0aaa;
+  }
+  [data-theme="jurassic-plot"] .chart-panel {
+    background: linear-gradient(#211a2999, #17201666);
+  }
+  [data-theme="jurassic-plot"] .chart-footer { background: var(--panel); }
+  [data-theme="jurassic-plot"] :is(.controls, .table-scroll, .series-tabs) {
+    scrollbar-color: var(--line) transparent;
+  }
+  [data-theme="jurassic-plot"] :is(input:disabled, select:disabled, tr.ignored-row td, tr.ignored-row td input[type="text"]) {
+    background: var(--surface);
+  }
+  [data-theme="jurassic-plot"] canvas { background: transparent; }
+  [data-theme="jurassic-plot"] :is(.data-header-row > strong, .axis-group legend, #fitHeading) {
+    color: var(--accent);
+  }
+  [data-theme="jurassic-plot"] :is(.copy-button, #addRow, .symbol-toggle) {
+    background: #913727;
+    color: var(--text);
+    border-color: #e6af58;
+  }
+  [data-theme="jurassic-plot"] :is(.copy-button, #addRow, .symbol-toggle):hover:not(:disabled) {
+    background: #ad442d;
+  }
+  @media (max-width: 720px) {
+    [data-theme="jurassic-plot"] .jurassic-logo { width: 96px; }
+    [data-theme="jurassic-plot"] .tagline { display: none; }
+  }
+  @media screen {
+    [data-theme="jurassic-plot"] .axis-panel-shell::after {
+      content: "";
+      position: fixed;
+      right: 64.7vw;
+      bottom: 0;
+      width: var(--rex-size);
+      height: var(--rex-height);
+      background: url("assets/trex-transparent.png") center top / 100% auto no-repeat;
+      pointer-events: none;
+      z-index: 1;
+    }
+  }
+  @media screen and (min-width: 1051px) {
+    [data-theme="jurassic-plot"] .axis-panel-shell {
+      --rex-size: clamp(52vw, 110vh, 60vw);
+      --rex-height: calc(var(--rex-size) * 0.41);
+      margin-bottom: calc(var(--rex-height) - 36px);
+    }
+    [data-theme="jurassic-plot"] .controls { padding-bottom: 48px; }
+  }
+  @media screen and (max-width: 1050px) {
+    [data-theme="jurassic-plot"] .axis-panel-shell {
+      --rex-size: min(125vw, 520px);
+      padding-bottom: calc(var(--rex-size) * 0.34);
+    }
+    [data-theme="jurassic-plot"] .controls { padding-bottom: calc(var(--rex-size) * 0.07 + 16px); }
+    [data-theme="jurassic-plot"] .axis-collapse-handle { bottom: calc(var(--rex-size) * 0.34); }
+    [data-theme="jurassic-plot"] .axis-panel-shell::after {
+      position: absolute;
+      left: min(-10px, 100% - var(--rex-size));
+      right: auto;
+      width: var(--rex-size);
+      height: calc(var(--rex-size) * 0.41);
+    }
+  }
   .gta6-logo, .gta6-couple { display: none; }
   
   [data-theme="gta6"] body {

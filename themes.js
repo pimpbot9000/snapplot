@@ -87,6 +87,47 @@ const THEMES = {
     }
   }
 })),
+"jurassic-plot": defineTheme({ ...BASE_COLORS, ...DARK_COLORS,
+  "bg": "#1c2017",
+  "panel": "#22291e",
+  "surface": "#303726",
+  "button": "#474b30",
+  "button-hover": "#60613a",
+  "text": "#fff3d9",
+  "muted": "#d2c4ac",
+  "line": "#8f805c",
+  "line-soft": "#514e3b",
+  "grid": "#373d2e",
+  "accent": "#ffd16a",
+  "accent-soft": "#624224",
+  "danger": "#ff9281"
+ }, colors => ({
+  "tone": "dark",
+  "brandName": "Jurassic Plot",
+  "showCopyOptions": true,
+  "slogan": "Data finds a way.",
+  "transparentChart": true,
+  "palette": {
+    "background": colors.panel,
+    "minor": colors.grid,
+    "grid": colors["line-soft"],
+    "numbers": colors.text,
+    "axes": "#f4dfb1",
+    "markerShape": "trex",
+    "fit": colors.danger,
+    "text": colors.text,
+    "overlay": "rgba(34, 41, 30, 0.96)",
+    "trace": colors.accent,
+    "series": {
+      "#2563eb": colors.accent,
+      "#ff0000": colors.danger,
+      "#059669": "#b6dc83",
+      "#9333ea": "#cdb4ec",
+      "#dc2626": "#ffab68",
+      "#0891b2": "#87dcdc"
+    }
+  }
+})),
 "gta6": defineTheme({ ...BASE_COLORS, ...DARK_COLORS, 
   "bg": "#160f26",
   "panel": "#21172e",

@@ -2504,7 +2504,7 @@ test('SVG export retains vectors, parameters, theme and escaped user labels', as
  a.setting('fitType','linear');a.setting('showFitEquation',true);a.setting('showFitParameters',true);
  a.setting('showAxisArrows',true);a.setting('xTitle','<script>alert("x")</script> & Ω');
  const before=a.run('JSON.stringify(appState)');
- for(const theme of ['light','dark','barbie','matrix','cyberpunk','gta6','c64']){
+ for(const theme of ['light','dark','barbie','matrix','cyberpunk','gta6','jurassic-plot','c64']){
   const blob=await a.run('createChartSvg('+JSON.stringify(theme)+')');const svg=await blob.text();
   assert.equal(blob.type,'image/svg+xml;charset=utf-8');
   assert(svg.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<svg'));
@@ -2513,6 +2513,7 @@ test('SVG export retains vectors, parameters, theme and escaped user labels', as
   assert(svg.includes('y = kx + b'));assert(svg.includes('k = 2'));
   assert(svg.includes('&lt;script&gt;'));assert(!svg.includes('<script>'));
   assert(!svg.includes('NaN'));assert(!svg.includes('undefined'));
+  if(theme==='jurassic-plot') assert.equal((svg.match(/<path [^>]* C [^>]* Z"/g) || []).length, 2);
   if(theme==='c64')assert(svg.includes('data:font/woff2;base64,'));
   assert.equal(a.run('JSON.stringify(appState)'),before);
   if(process.env.SVG_PREVIEW_DIR)fs.writeFileSync(path.join(process.env.SVG_PREVIEW_DIR,theme+'.svg'),svg);
@@ -2632,4 +2633,13 @@ test('Trace chooses the closer branch and rejects a vertical asymptote', async (
   }
   a.run('curve.fitFn = x => 1 / (x - 5)');
   assert.equal(a.run('nearestTraceIntersection(4, 0, curve)'), null);
+});
+
+test('Jurassic Plot link loads the illustrated theme with an opaque export palette', async () => {
+  const a = boot('index.html', 'https://example.test/#jurassic-plot');
+  await a.run('startupReady');
+  assert.equal(a.elements.themeSelect.value, 'jurassic-plot');
+  assert.equal(a.elements.brandName.textContent, 'Jurassic Plot');
+  assert.equal(a.run('THEMES[activeTheme].transparentChart'), true);
+  assert.match(a.run('CHART_PALETTES[activeTheme].background'), /^#[0-9a-f]{6}$/i);
 });
