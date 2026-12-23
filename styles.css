@@ -747,9 +747,10 @@
     text-overflow: ellipsis;
   }
 
-  .axis-heading button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -2px;
+  .axis-heading button:focus-visible { outline: none; }
+  .axis-heading button:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   #axisDialog { padding: 16px; }
   #axisDialog::backdrop { background: transparent; }

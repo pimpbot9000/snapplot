@@ -2977,7 +2977,7 @@ function setupAxisDialog() {
   const dialog = document.getElementById("axisDialog");
   const picker = document.getElementById("axisSymbols");
   const draft = document.getElementById("axisDraft");
-  let input, trigger, original, editing;
+  let input, trigger, original, editing, openedByPointer;
 
 
   function open(axis, source, edit) {
@@ -3008,13 +3008,17 @@ function setupAxisDialog() {
     if (editing && !accept) apply(original);
     trigger.setAttribute("aria-expanded", "false");
     dialog.close();
+    if (editing && openedByPointer) trigger.blur();
   }
 
   for (const axis of ["x", "y"]) {
     const toggle = document.getElementById(axis + "TitleSymbolsBtn");
     const header = document.getElementById("table" + axis.toUpperCase() + "Header");
     toggle.addEventListener("click", () => open(axis, toggle, false));
-    header.addEventListener("click", () => open(axis, header, true));
+    header.addEventListener("click", event => {
+      openedByPointer = event.detail > 0;
+      open(axis, header, true);
+    });
   }
   draft.addEventListener("input", () => apply(draft.value));
   draft.addEventListener("keydown", event => {
