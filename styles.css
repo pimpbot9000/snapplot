@@ -170,7 +170,7 @@
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    grid-template-columns: 280px minmax(0, 1fr) 340px;
     gap: 14px;
     overflow: hidden;
     align-items: stretch;
@@ -230,7 +230,7 @@
     pointer-events: none;
   }
   .axis-toggle-button[hidden] { display: none; }
-  .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 320px; }
+  .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 340px; }
   .axis-toggle-button[aria-expanded="false"] .axis-toggle-arrow {
     transform: rotate(180deg);
     transform-origin: 15px 12px;
@@ -488,6 +488,9 @@
   }
 
   @media screen and (min-width: 1051px) {
+    .chart-footer { gap: 5px; margin-top: 2px; }
+    .chart-footer .share-button { width: 26px; height: 26px; min-height: 26px; padding: 0; }
+    .chart-footer .share-button svg { width: 14px; height: 14px; }
     .chart-wrap { left: -8px; }
   }
 
@@ -866,20 +869,10 @@
     .brand-text { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 14px; }
     h1 { font-size: 24px; flex-shrink: 0; }
     .tagline { margin-top: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .layout { grid-template-columns: 250px minmax(0, 1fr) 290px; gap: 10px; }
-    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 290px; }
+    .layout { grid-template-columns: 250px minmax(0, 1fr) 310px; gap: 10px; }
+    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 310px; }
     .panel { padding: 10px; }
     .chart-panel { position: relative; padding: 8px; }
-    .chart-footer {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      z-index: 1;
-      max-width: calc(100% - 16px);
-      margin-top: 0;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.96);
-    }
     .axis-group { margin-bottom: 16px; }
     .axis-group legend { margin-bottom: 8px; }
     .axis-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -903,9 +896,9 @@
   }
 
   @media (max-width: 1100px) {
-    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 260px; }
+    .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 276px; }
     .layout {
-      grid-template-columns: 230px minmax(0, 1fr) 260px;
+      grid-template-columns: 230px minmax(0, 1fr) 276px;
       gap: 10px;
     }
   }
