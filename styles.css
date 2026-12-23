@@ -1742,14 +1742,21 @@
   }
 
   
+  [data-theme="mordor"] body::after,
   [data-theme="mordor"] body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    inset: 0 auto 0 72%;
+    width: 100%;
     z-index: -1;
     pointer-events: none;
     background: var(--bg) url("assets/mordor.webp") center top / 100% 100% no-repeat;
-    transform: scaleX(-1);
+    transform: translateX(-72%) scaleX(-1);
+  }
+  /* Keep the landscape mirrored, but show the entire tower in its original orientation. */
+  [data-theme="mordor"] body::after {
+    transform: translateX(-28%);
+    mask-image: radial-gradient(ellipse 10% 110% at 28% 80%, black 57%, transparent);
   }
   [data-theme="mordor"] :is(h1, .tagline, .axis-group legend, .data-header-row > strong, #fitHeading) {
     font-family: Georgia, "Times New Roman", serif;
@@ -1793,13 +1800,22 @@
       transform: translateX(-26%);
       width: var(--rider-size);
       height: calc(var(--rider-size) * 0.63);
-      background: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
+      --rider: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
+      background:
+        linear-gradient(to top, #130f0ed9, transparent 30%),
+        linear-gradient(to right, #160f09cc 26%, transparent 48%),
+        radial-gradient(ellipse at 86% 0%, #ff763070, transparent 65%),
+        var(--rider);
+      background-blend-mode: normal, normal, soft-light, normal;
+      mask: var(--rider), linear-gradient(55deg, transparent 12%, black 49%);
+      mask-composite: intersect;
       pointer-events: none;
-      filter: brightness(0.7) contrast(1.09) drop-shadow(0 0 12px #0009);
+      filter: brightness(0.61) contrast(0.96) blur(0.4px);
     }
   }
   @media (max-width: 1050px) {
-    [data-theme="mordor"] body::before { background-size: auto 100vh; background-position: 28% top; }
+    [data-theme="mordor"] body::before,
+    [data-theme="mordor"] body::after { width: max(100%, calc(100vh * 1000 / 414)); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1859,7 +1875,7 @@
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
   .jurassic-logo { display: none; }
   [data-theme="jurassic-plot"] body {
-    background: linear-gradient(#1b121433, #161c15aa), url("assets/jurassic-valley.png") center / cover fixed var(--bg);
+    background: linear-gradient(#1b121433, #161c15aa), url("assets/jurassic-valley.webp") center / cover fixed var(--bg);
   }
   [data-theme="jurassic-plot"] .brand-logo,
   [data-theme="jurassic-plot"] #brandName { display: none; }
