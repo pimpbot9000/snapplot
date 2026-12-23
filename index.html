@@ -749,8 +749,11 @@ function syncTableHeaders() {
   const xTitle = appState.chart.xTitle.trim() || "x";
   const yTitle = appState.chart.yTitle.trim() || "y";
 
-  document.getElementById("tableXHeader").textContent = xTitle;
-  document.getElementById("tableYHeader").textContent = yTitle;
+  for (const [id, label] of [["tableXHeader", xTitle], ["tableYHeader", yTitle]]) {
+    const header = document.getElementById(id);
+    header.textContent = label;
+    header.title = label;
+  }
 }
 
 function syncAdvancedSettings() {

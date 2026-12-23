@@ -731,6 +731,12 @@
     color: #475569;
   }
 
+  #tableXHeader, #tableYHeader {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .data-panel .ignore-toggle {
     height: 18px !important;
     min-height: 0;
