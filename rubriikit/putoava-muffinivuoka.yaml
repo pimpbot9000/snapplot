@@ -53,7 +53,7 @@ rubrics:
       Kaavaeditori:
         guidance: Tarkista onko oppilas käyttänyt kaavaeditoria vai onko laskutoimitus kirjoitettu normaalina tekstinä esim. 6m/2s=3m/s. Jos kaavaeditoria on käytetty tarkista muotoilu.
         0: Ei käytetty kaavaeditoria
-        1: Kaavaeditoria on käytetty, mutta esitystavassa on puutteita: yksiköt on paikoin kursivoitu tai lukuarvon sekä yksikön väliltä puuttuu välilyönti.
+        1: Kaavaeditoria on käytetty, mutta esitystavassa on puutteita. Yksiköt on paikoin kursivoitu tai lukuarvon sekä yksikön väliltä puuttuu välilyönti.
         2: Kaavaeditoria käytetty ja muotoilu on oikein.
         feedback: Käytä kaavaeditoria. Muista että yksiköiden ei tule olla kursiivilla ja että lukuarvon ja yksikön välillä tulee olla välilyönti.
       Lähtöarvot:
