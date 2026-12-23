@@ -1756,7 +1756,9 @@ function calculateChartLayout({ cssWidth, cssHeight, centerPlot = false }, chart
   const axisScale = axisScalePercent / 100;
 
   const chartReference = Math.min(cssWidth, cssHeight);
-  const responsiveAxisFontSize = Math.max(10, Math.min(22, chartReference * 0.026)) * axisScale;
+  const baseSize = Math.max(10, Math.min(22, chartReference * 0.026));
+  const pointRadius = baseSize * 0.35 * ((chart.pointSize ?? 100) / 100);
+  const responsiveAxisFontSize = baseSize * axisScale;
   const responsiveTitleFontSize = responsiveAxisFontSize * 1.2;
 
   const compact = cssHeight < 540;
@@ -1782,7 +1784,7 @@ function calculateChartLayout({ cssWidth, cssHeight, centerPlot = false }, chart
   const annotationTop = margin.top + (chart.axisTitlesNearAxes && chart.yTitle.trim()
     ? responsiveTitleFontSize * 1.6 : 0);
   return { cssWidth, cssHeight, xMin, xMax, yMin, yMax, xStep, yStep, margin,
-    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize, pointSize: chart.pointSize ?? 100, palette: CHART_PALETTES.light };
+    plotW, plotH, sx, sy, xAxisY, yAxisX, annotationTop, responsiveAxisFontSize, responsiveTitleFontSize, pointRadius, palette: CHART_PALETTES.light };
 }
 
 function drawGridAndAxes(ctx, layout, chart) {
@@ -2032,9 +2034,7 @@ function trexFootprintPath(ctx, x, y, radius) {
 
 function drawDataPoints(ctx, layout, allData, color = "#2563eb") {
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
-  // A numeral's visible height is smaller than its font size. Keep the marker
-  // diameter at 70% of that font size, including the user's text-size setting.
-  const radius = layout.responsiveAxisFontSize * 0.35 * ((layout.pointSize ?? 100) / 100);
+  const radius = layout.pointRadius;
   const visible = allData.filter(p => p.x >= xMin && p.x <= xMax && p.y >= yMin && p.y <= yMax);
   const visibleIncluded = visible.filter(p => !p.ignored);
   const visibleIgnored = visible.filter(p => p.ignored);

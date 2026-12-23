@@ -1134,7 +1134,7 @@ async function baseline(file) {
   return results;
 }
 
-test('data markers scale with chart dimensions and text size, including ignored points', () => {
+test('data markers scale with chart dimensions but ignore text size, including ignored points', () => {
   const a = boot();
   let previous = 0;
   for (const height of [300, 600, 900]) {
@@ -1143,12 +1143,12 @@ test('data markers scale with chart dimensions and text size, including ignored 
       a.commands.length = 0;
       a.run('drawDataPoints(ctx,layout,[{x:1,y:2,ignored:false},{x:2,y:3,ignored:true}])');
       const point = a.commands.find(c => c[0] === 'arc');
-      const fontSize = a.run('layout.responsiveAxisFontSize');
-      assert(Math.abs(point[3] * 2 / fontSize - 0.7) < 1e-12);
+      const baseSize = Math.max(10, Math.min(22, height * 0.026));
+      assert(Math.abs(point[3] * 2 / baseSize - 0.7) < 1e-12);
       const stroke = a.commands.find(c => c[0] === 'set' && c[1] === 'lineWidth')[2];
       const start = a.commands.find(c => c[0] === 'moveTo');
       const end = a.commands.find(c => c[0] === 'lineTo');
-      assert(Math.abs(end[1] - start[1]) + stroke / Math.sqrt(2) < fontSize * 0.8);
+      assert(Math.abs(end[1] - start[1]) + stroke / Math.sqrt(2) < baseSize * 0.8);
       if (font === 100) { assert(point[3] > previous); previous = point[3]; }
     }
   }
@@ -2474,6 +2474,27 @@ test('every fitted model exposes numeric parameters, including constrained fits'
  assert(a.elements.fitEquation.textContent.startsWith('Virhe:'));
 });
 
+
+test('text size leaves marker radius unchanged on screen and in copied charts', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.input(0, 'x', '1');
+  a.input(0, 'y', '2');
+  a.setting('pointSize', 120);
+  const radius = commands => commands.find(c => c[0] === 'arc')[3];
+  a.commands.length = 0;
+  a.run('draw()');
+  const initial = radius(a.commands);
+  for (const size of [70, 160]) {
+    a.setting('axisFontSize', size);
+    a.commands.length = 0;
+    a.run('draw()');
+    assert.equal(radius(a.commands), initial);
+    a.exportCommands.length = 0;
+    await a.elements.copyChartBtn.events.click[0]();
+    assert.equal(radius(a.exportCommands), initial);
+  }
+});
 
 test('point size slider scales markers and survives export and sharing', async () => {
  const a=boot();await a.run('startupReady');
