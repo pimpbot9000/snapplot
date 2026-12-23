@@ -122,7 +122,7 @@ test('English launch, live validation, notifications and newly inserted rows are
   a.run('I18n.setLanguage("en")');
   assert.equal(row.querySelector('.delete').getAttribute('title'), 'Delete row');
   assert.equal(row.querySelector('.ignore-toggle').getAttribute('aria-label'), 'Exclude from fit');
-  assert.equal(a.elements.xTitleSymbols.children[0].getAttribute('title'), 'Ohm');
+  assert.equal(a.elements.axisSymbols.children[0].getAttribute('title'), 'Ohm');
 });
 
 test('decimal input accepts commas and points in either language; switching does not change share data', async () => {
@@ -1006,6 +1006,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
     setAttribute(name, value) { (this.attributes ||= {})[name] = String(value); }
     getAttribute(name) { return this.attributes?.[name] ?? null; }
     focus() {} select() {} blur() { this.emit('blur'); }
+    removeAttribute(name) { if (name === "style") this.style = {}; }
     showModal() { this.open = true; }
     close() { this.open = false; }
     setRangeText(text, start, end) {
@@ -1016,6 +1017,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   }
   for (const m of html.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
     const e = elements[m[1]] = new Element();
+    e.id = m[1];
     e.value = m[0].match(/\bvalue="([^"]*)"/)?.[1] || '';
     for (const attr of m[0].matchAll(/\b(href|src)="([^"]*)"/g)) e.setAttribute(attr[1], attr[2]);
     e.checked = /\bchecked\b/.test(m[0]);
@@ -1641,30 +1643,47 @@ test('symbol pickers insert at the cursor, replace selection and update headers 
   a.setting('xTitle', 'Pinta-ala (m)');
   a.elements.xTitle.selectionStart = a.elements.xTitle.selectionEnd = 12;
   a.elements.xTitleSymbolsBtn.emit('click');
-  assert.equal(a.elements.xTitleSymbolsDialog.open, true);
-  a.elements.xTitleSymbols.children.find(b => b.textContent === '²').emit('click');
-  assert.equal(a.elements.xTitleSymbolsDialog.open, false);
+  assert.equal(a.elements.axisDialog.open, true);
+  a.elements.axisSymbols.children.find(b => b.textContent === '²').emit('click');
+  assert.equal(a.elements.axisDialog.open, false);
   assert.equal(a.elements.xTitle.value, 'Pinta-ala (m²)');
   assert.equal(a.elements.tableXHeader.textContent, 'Pinta-ala (m²)');
-  assert.equal(a.elements.xTitleSymbols.hidden, true);
+  assert.equal(a.elements.axisFields.hidden, true);
   a.setting('yTitle', 'Lämpötila (K)');
   a.elements.yTitle.selectionStart = 11; a.elements.yTitle.selectionEnd = 12;
   a.elements.yTitleSymbolsBtn.emit('click');
-  a.elements.yTitleSymbols.children.find(b => b.textContent === '°C').emit('click');
+  a.elements.axisSymbols.children.find(b => b.textContent === '°C').emit('click');
   assert.equal(a.elements.yTitle.value, 'Lämpötila (°C)');
   assert((await a.payload()).text.startsWith('Pinta-ala (m²)\tLämpötila (°C)'));
-  a.elements.xTitleSymbolsBtn.emit('click');
   a.elements.yTitleSymbolsBtn.emit('click');
-  assert.equal(a.elements.xTitleSymbols.hidden, true);
-  a.elements.yTitleSymbols.emit('keydown', {key: 'Escape'});
-  assert.equal(a.elements.yTitleSymbols.hidden, true);
-  assert.equal(a.elements.yTitleSymbolsDialog.open, false);
-  a.elements.yTitleSymbolsBtn.emit('click');
-  a.elements.yTitleSymbolsClose.emit('click');
-  assert.equal(a.elements.yTitleSymbolsDialog.open, false);
-  a.elements.yTitleSymbolsBtn.emit('click');
-  a.elements.yTitleSymbolsDialog.emit('cancel');
-  assert.equal(a.elements.yTitleSymbolsDialog.open, false);
+  a.elements.axisClose.emit('click');
+  assert.equal(a.elements.axisDialog.open, false);
+});
+
+test('table title edits preview symbols, roll back on cancellation and persist on Enter', async () => {
+  const a = boot();
+  const e = a.elements;
+  a.setting('xTitle', 'Time');
+  for (const cancel of ['axisClose', 'axisCancel', 'axisDialog']) {
+    e.tableXHeader.emit('click');
+    assert.equal(e.axisDraft.value, 'Time');
+    e.axisDraft.value = 'Area (m)';
+    e.axisDraft.emit('input');
+    assert.equal(e.tableXHeader.textContent, 'Area (m)');
+    e.axisDraft.selectionStart = e.axisDraft.selectionEnd = 7;
+    e.axisSymbols.children.find(b => b.textContent === '²').emit('click');
+    assert.equal(e.xTitle.value, 'Area (m²)');
+    assert.equal(e.axisDialog.open, true);
+    e[cancel].emit(cancel === 'axisDialog' ? 'cancel' : 'click');
+    assert.equal(e.tableXHeader.textContent, 'Time');
+    assert.equal(e.xTitle.value, 'Time');
+  }
+  e.tableYHeader.emit('click');
+  e.axisDraft.value = 'Distance';
+  e.axisDraft.emit('input');
+  e.axisDraft.emit('keydown', {key: 'Enter'});
+  assert.equal(e.axisDialog.open, false);
+  assert((await a.payload()).text.startsWith('Time\tDistance'));
 });
 
 test('share URL restores complete multi-series state, Unicode, trace and editable controls on startup', async () => {
