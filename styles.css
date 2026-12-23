@@ -1742,37 +1742,70 @@
   }
 
   
-  [data-theme="middle-earth"] body { background: radial-gradient(ellipse at top, #1c3623, var(--bg) 75%); }
-  [data-theme="middle-earth"] h1,
-  [data-theme="middle-earth"] .tagline,
-  [data-theme="middle-earth"] .axis-group legend,
-  [data-theme="middle-earth"] .data-header-row > strong,
-  [data-theme="middle-earth"] #fitHeading { font-family: Georgia, "Times New Roman", serif; }
-  [data-theme="middle-earth"] h1 { color: #f3d57b; letter-spacing: -0.02em; text-shadow: 0 2px 0 #46371b; }
-  [data-theme="middle-earth"] .tagline { color: #dccb8f; font-style: italic; }
-  [data-theme="middle-earth"] .panel {
-    border-color: #ac8a3d;
-    box-shadow: inset 0 0 0 2px #1d301b, inset 0 0 0 3px var(--line);
+  [data-theme="mordor"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--bg) url("assets/mordor.webp") center top / 100% 100% no-repeat;
+    transform: scaleX(-1);
   }
-  [data-theme="middle-earth"] .chart-panel {
-    background: #f6e7be;
-    border: 2px solid #bf963b;
-    box-shadow: inset 0 0 0 2px #f4d781, inset 0 0 0 3px #8b6c31;
+  [data-theme="mordor"] :is(h1, .tagline, .axis-group legend, .data-header-row > strong, #fitHeading) {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--accent);
   }
-  [data-theme="middle-earth"] canvas { background: #f6e7be; }
-  [data-theme="middle-earth"] .chart-panel .copy-status { color: #685128; }
-  [data-theme="middle-earth"] .copy-button,
-  [data-theme="middle-earth"] .symbol-toggle { background: linear-gradient(#344126, #182b1a); border-color: #ac8a3d; color: #f3d57b; }
-  [data-theme="middle-earth"] .copy-button:hover:not(:disabled),
-  [data-theme="middle-earth"] .symbol-toggle:hover:not(:disabled) { background: var(--button-hover); }
-  [data-theme="middle-earth"] .series-tabs button[aria-pressed="true"] { background: var(--accent); color: #182b1a; border-color: #f6e7be; }
-  [data-theme="middle-earth"] input:disabled,
-  [data-theme="middle-earth"] select:disabled,
-  [data-theme="middle-earth"] tr.ignored-row td,
-  [data-theme="middle-earth"] tr.ignored-row td input[type="text"] { background: #243327; }
-  [data-theme="middle-earth"] .controls,
-  [data-theme="middle-earth"] .table-scroll,
-  [data-theme="middle-earth"] .series-tabs { scrollbar-color: var(--line) transparent; }
+  [data-theme="mordor"] .brand { text-shadow: 0 2px 4px #000; }
+  [data-theme="mordor"] .tagline { color: var(--text); font-style: italic; }
+  [data-theme="mordor"] .header-controls { background: #171414db; padding: 5px 10px; border-radius: 6px; }
+  [data-theme="mordor"] .panel {
+    background: #171414ed;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px #0006;
+  }
+  [data-theme="mordor"] .chart-panel { background: #130f1080; }
+  [data-theme="mordor"] canvas { background: transparent; }
+  [data-theme="mordor"] :is(input:disabled, select:disabled, tr.ignored-row td, tr.ignored-row td input[type="text"]) { background: var(--surface); }
+  [data-theme="mordor"] :is(.copy-button, .symbol-toggle, #addRow) {
+    background: linear-gradient(#68341d, #402117);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  [data-theme="mordor"] :is(.copy-button, .symbol-toggle, #addRow):hover { background: var(--button-hover); }
+  [data-theme="mordor"] :is(.controls, .table-scroll, .series-tabs) { scrollbar-color: var(--line) transparent; }
+  @media screen and (min-width: 1051px) {
+    [data-theme="mordor"] .axis-panel-shell {
+      --rider-size: min(73vh, 38vw, 650px);
+      --rider-overlap: calc(var(--rider-size) * 0.14);
+      margin-bottom: calc(var(--rider-size) * 0.63 - var(--rider-overlap));
+      background: #171414ed;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    [data-theme="mordor"] .controls {
+      height: calc(100% - var(--rider-overlap));
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+    [data-theme="mordor"] .axis-panel-shell::after {
+      content: "";
+      position: fixed;
+      z-index: 1;
+      bottom: 0;
+      left: 0;
+      transform: translateX(-21%);
+      width: var(--rider-size);
+      height: calc(var(--rider-size) * 0.63);
+      background: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
+      pointer-events: none;
+      filter: brightness(0.7) contrast(1.09) drop-shadow(0 0 12px #0009);
+    }
+  }
+  @media (max-width: 1050px) {
+    [data-theme="mordor"] body::before { background-size: auto 100vh; background-position: 28% top; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     button, input, select { transition: none; }

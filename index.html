@@ -46,7 +46,7 @@
       <option value="cyberpunk" data-i18n="theme.cyberpunk">Cyberpunk</option>
       <option value="kpop" data-i18n="theme.kpop">K-Plot Data Hunters</option>
       <option value="barbie" data-i18n="theme.barbie">Barbie</option>
-      <option value="middle-earth" data-i18n="theme.middle-earth">Middle-Earth</option>
+      <option value="mordor" data-i18n="theme.mordor">Mordor</option>
       <option value="plotmaxxing" data-i18n="theme.plotmaxxing">Plotmaxxing</option>
       <option value="jurassic-plot" data-i18n="theme.jurassic-plot">Jurassic Plot</option>
       <option value="gta6" data-i18n="theme.gta6">GTA VI</option>
@@ -2905,7 +2905,7 @@ const c64Terminal = (() => {
 async function initializeApp() {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
-  const requestedTheme = hash.slice(1);
+  const requestedTheme = hash === "#middle-earth" ? "mordor" : hash.slice(1);
   applyTheme(Object.hasOwn(THEMES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;

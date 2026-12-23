@@ -468,35 +468,40 @@ const THEMES = {
     }
   }
 })),
-"middle-earth": defineTheme({ ...BASE_COLORS, ...DARK_COLORS, 
-  "bg": "#08180f",
-  "panel": "#0e2117",
-  "surface": "#142b1d",
-  "button": "#29351c",
-  "button-hover": "#3e4824",
-  "text": "#f4ebcb",
-  "muted": "#bfb995",
-  "line": "#877440",
-  "line-soft": "#4a5430",
-  "accent": "#e9c35e",
-  "accent-soft": "#3e371a",
-  "danger": "#f39379"
+"mordor": defineTheme({ ...BASE_COLORS, ...DARK_COLORS,
+  "bg": "#100e0e",
+  "panel": "#171414",
+  "surface": "#211b19",
+  "button": "#432b22",
+  "button-hover": "#67402a",
+  "text": "#ffebcf",
+  "muted": "#d8bfa9",
+  "line": "#93613f",
+  "line-soft": "#66534a",
+  "accent": "#ffb456",
+  "accent-soft": "#532b1c",
+  "danger": "#ff7958"
  }, colors => ({
   "tone": "dark",
   "brandName": "FuzzPlot",
   "showCopyOptions": true,
   "slogan": "One Plot to Rule Them All.",
+  "transparentChart": true,
   "palette": {
-    "background": "#f6e7be",
-    "minor": "#eaddb9",
-    "grid": "#d7bf87",
-    "numbers": "#514027",
-    "axes": "#342a1c",
-    "fit": "#394d29",
-    "text": "#342a1c",
-    "overlay": "rgba(246, 231, 190, 0.94)",
-    "trace": "#a54c25",
-    "fontFamily": "Georgia, \"Times New Roman\", serif"
+    "background": "#171414",
+    "minor": "#362e2b",
+    "grid": "#66534a",
+    "numbers": "#edd9be",
+    "axes": "#ffebcf",
+    "fit": "#ff7958",
+    "text": "#ffebcf",
+    "overlay": "rgba(23, 20, 20, 0.94)",
+    "trace": "#ffcd77",
+    "fontFamily": "Georgia, \"Times New Roman\", serif",
+    "series": {
+      "#2563eb": colors.accent, "#ff0000": colors.danger, "#059669": "#a7d6a0",
+      "#9333ea": "#cdb4ec", "#dc2626": "#ff9387", "#0891b2": "#87dcdc"
+    }
   }
 })),
 };

@@ -265,7 +265,7 @@ test('C64 boot rejects unknown commands safely and preserves the plotting sessio
 });
 
 test('light export preserves the visible theme, pending input and chart while using original colors', async () => {
-  for (const theme of ['plotmaxxing', 'matrix', 'msdos', 'barbie', 'geoplot99', 'dark', 'cyberpunk', 'kpop', 'middle-earth']) {
+  for (const theme of ['plotmaxxing', 'matrix', 'msdos', 'barbie', 'geoplot99', 'dark', 'cyberpunk', 'kpop', 'mordor']) {
     const a = boot('index.html', `https://example.test/#${theme}`);
     await a.run('startupReady');
     a.input(0, 'x', '1'); a.input(0, 'y', '2');
@@ -326,7 +326,7 @@ test('theme selector preserves work except for Plotmaxxing exponential fitting a
   const url = a.run('window.location.href');
   const version = a.run('appInitializationVersion');
   const warning = a.elements.gridStatus.textContent;
-  for (const theme of ['plotmaxxing', 'matrix', 'msdos', 'barbie', 'geoplot99', 'dark', 'cyberpunk', 'kpop', 'middle-earth', 'light', 'cyberpunk']) {
+  for (const theme of ['plotmaxxing', 'matrix', 'msdos', 'barbie', 'geoplot99', 'dark', 'cyberpunk', 'kpop', 'mordor', 'light', 'cyberpunk']) {
     if (theme === 'plotmaxxing') {
       for (const series of expected.series) series.fit.type = 'exponentialE';
     }
@@ -525,11 +525,17 @@ test('dark theme opens from its URL and copies a dark chart without glow or data
   assert.equal(a.elements.chartCopyStatus.textContent, 'Kopioitu!');
 });
 
-test('Middle-Earth opens from its URL and exports parchment with serif labels', async () => {
+test('Legacy Middle-Earth links open Mordor', async () => {
   const a = boot('index.html', 'https://example.test/#middle-earth');
   await a.run('startupReady');
-  assert.equal(a.elements.themeSelect.value, 'middle-earth');
-  assert.equal(a.run('document.documentElement.getAttribute("data-theme")'), 'middle-earth');
+  assert.equal(a.elements.themeSelect.value, 'mordor');
+});
+
+test('Mordor opens from its URL and exports a dark chart with serif labels', async () => {
+  const a = boot('index.html', 'https://example.test/#mordor');
+  await a.run('startupReady');
+  assert.equal(a.elements.themeSelect.value, 'mordor');
+  assert.equal(a.run('document.documentElement.getAttribute("data-theme")'), 'mordor');
   assert.equal(a.elements.slogan.textContent, 'One Plot to Rule Them All.');
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
@@ -537,7 +543,7 @@ test('Middle-Earth opens from its URL and exports parchment with serif labels', 
 
   a.exportCommands.length = 0;
   await a.run('createChartImage()');
-  for (const color of ['#f6e7be', '#342a1c', '#d7bf87', '#2563eb', '#394d29']) {
+  for (const color of ['#171414', '#ffebcf', '#66534a', '#ffb456', '#ff7958']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
   const fonts = a.exportCommands.filter(c => c[0] === 'set' && c[1] === 'font');
@@ -2176,7 +2182,7 @@ test('horizontal minimum controls ticks, sampling, clipping, trace and step vali
 test('English slogans stay unchanged when switching UI languages', async () => {
   const a = boot();
   await a.run('startupReady');
-  for (const theme of ['light', 'dark', 'cyberpunk', 'kpop', 'matrix', 'plotmaxxing', 'gta6', 'msdos', 'msdos-amber', 'c64', 'barbie', 'middle-earth', 'geoplot99']) {
+  for (const theme of ['light', 'dark', 'cyberpunk', 'kpop', 'matrix', 'plotmaxxing', 'gta6', 'msdos', 'msdos-amber', 'c64', 'barbie', 'mordor', 'geoplot99']) {
     a.run(`applyTheme("${theme}"); I18n.setLanguage("en")`);
     const slogan = a.elements.slogan.textContent;
     assert(slogan.length > 0);
