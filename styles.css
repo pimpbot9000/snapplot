@@ -1777,17 +1777,12 @@
   @media screen and (min-width: 1051px) {
     [data-theme="mordor"] .axis-panel-shell {
       --rider-size: min(73vh, 38vw, 650px);
-      --rider-overlap: calc(var(--rider-size) * 0.14);
-      margin-bottom: calc(var(--rider-size) * 0.63 - var(--rider-overlap));
-      background: #171414ed;
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      margin-bottom: calc(var(--rider-size) * 0.55);
     }
-    [data-theme="mordor"] .controls {
-      height: calc(100% - var(--rider-overlap));
-      background: transparent;
-      border: 0;
-      box-shadow: none;
+    [data-theme="mordor"] .controls:is(:hover, :focus-within) {
+      position: relative;
+      z-index: 2;
+      background: var(--panel);
     }
     [data-theme="mordor"] .axis-panel-shell::after {
       content: "";
@@ -1795,7 +1790,7 @@
       z-index: 1;
       bottom: 0;
       left: 0;
-      transform: translateX(-21%);
+      transform: translateX(-26%);
       width: var(--rider-size);
       height: calc(var(--rider-size) * 0.63);
       background: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
