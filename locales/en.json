@@ -43,6 +43,8 @@
     "close": "Close",
     "trace": "Trace",
     "trace.tip": "Trace: click the fitted curve",
+    "tangent": "Tangent",
+    "tangent.tip": "Tangent: click the fitted curve",
     "copy.chart": "Copy chart",
     "copy.options": "Chart copy options",
     "copy.themed": "Copy with current theme",

@@ -2667,3 +2667,51 @@ test('Jurassic Plot link loads the illustrated theme with an opaque export palet
   assert.equal(a.run('THEMES[activeTheme].transparentChart'), true);
   assert.match(a.run('CHART_PALETTES[activeTheme].background'), /^#[0-9a-f]{6}$/i);
 });
+
+test('Tangent follows the trace point, survives sharing and switches off for straight lines', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const { tangentBtn, traceBtn, traceCoordinates } = a.elements;
+  assert.equal(tangentBtn.hidden, true);
+  a.setting('fitType', 'quadratic');
+  assert.equal(tangentBtn.hidden, true);
+  a.input(0, 'x', '2'); a.input(0, 'y', '4');
+  a.input(1, 'x', '3'); a.input(1, 'y', '9');
+  assert.equal(tangentBtn.hidden, false);
+  traceBtn.emit('click');
+  a.run('appState.trace.x = 2; draw()');
+  tangentBtn.emit('click');
+  assert.equal(traceCoordinates.textContent, 'x = 2\ny = 4\nk = 4');
+  assert.equal(a.run('validateSnapshot(createSnapshot()).trace.tangent'), true);
+  traceBtn.emit('click');
+  assert.equal(traceCoordinates.textContent, 'x = 2\ny = 4');
+  tangentBtn.emit('click');
+  a.setting('fitType', 'linear');
+  assert.equal(tangentBtn.hidden, true);
+  assert.equal(traceCoordinates.hidden, true);
+  assert.equal(a.run('appState.trace.enabled'), false);
+  a.setting('fitType', 'proportional');
+  assert.equal(tangentBtn.hidden, true);
+});
+
+test('Tangent slopes use unrounded nonlinear fits including vertical and horizontal tangents', () => {
+  const a = boot();
+  const slope = (type, f, x, options = {}) => {
+    const data = [1, 2, 3, 4].map(x => ({ x, y: f(x) }));
+    const fit = a.run('calculateFit(' + JSON.stringify(data) + ',' + JSON.stringify({ type, ...options }) + ')');
+    return fit.derivative(x, fit.evaluate(x));
+  };
+  const near = (value, expected) => assert(Math.abs(value - expected) < 1e-9);
+  near(slope('quadraticGeneral', x => (x-2)**2, 2), 0);
+  near(slope('cubic', x => x**3 - x, 2, {throughOrigin:true}), 11);
+  near(slope('sqrt', x => 2*Math.sqrt(x), 4), 0.5);
+  assert.equal(slope('sqrt', Math.sqrt, 0), Infinity);
+  near(slope('inverse', x => 4/x, 2), -1);
+  near(slope('power', x => x**3, 2), 12);
+  near(slope('power', x => x**2, 0, {fixExponent:true, exponent:'2'}), 0);
+  for (const type of ['exponentialE', 'exponentialQ']) {
+    for (const fixInitialValue of [true, false]) {
+      near(slope(type, x => 2**x, 2, {fixInitialValue}), 4*Math.log(2));
+    }
+  }
+});

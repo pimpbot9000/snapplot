@@ -229,6 +229,7 @@
     margin: auto;
     pointer-events: none;
   }
+  .trace-button[hidden],
   .axis-toggle-button[hidden] { display: none; }
   .layout.axes-collapsed { grid-template-columns: minmax(0, 1fr) 340px; }
   .axis-toggle-button[aria-expanded="false"] .axis-toggle-arrow {

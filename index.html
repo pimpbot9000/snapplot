@@ -218,6 +218,15 @@
                     fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></path>
             </svg>
           </button>
+          <button class="secondary trace-button" id="tangentBtn" type="button" hidden
+                  aria-label="Tangentti" aria-pressed="false" data-i18n-aria-label="tangent"
+                  title="Tangentti: klikkaa sovituskäyrää" data-i18n-title="tangent.tip">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round">
+              <path d="M2 16L22 6M2 22Q6 8 22 12"/>
+              <circle cx="9" cy="12.5" r="2" fill="currentColor"/>
+            </svg>
+          </button>
         </div>
 
         <div class="chart-toolbar-center"></div>
@@ -953,7 +962,11 @@ function calculatePolynomialFit(data, powers, errorMessage) {
   const names = powers[0] === 1 ? ["k", "b"] : ["a", "b", "c", "d"];
   const variable = power => ({ 0: "", 1: "x", 2: "x²", 3: "x³" })[power];
   const model = "y = " + powers.map((power, i) => names[i] + variable(power)).join(" + ");
-  return { evaluate: result.fn, equation: formatPolynomial(result.coeffs, powers), error: null,
+  const derivative = powers[0] > 1 ? x => result.coeffs.reduce((sum, coefficient, i) => {
+    const power = powers[i];
+    return power ? sum + coefficient * power * x ** (power - 1) : sum;
+  }, 0) : null;
+  return { evaluate: result.fn, derivative, equation: formatPolynomial(result.coeffs, powers), error: null,
     model, parameters: Object.fromEntries(result.coeffs.map((value, i) => [names[i], value])) };
 }
 
@@ -980,6 +993,7 @@ function calculateFixedExponential(points, type, initialValue) {
   }
   return {
     evaluate: x => x === 0 ? a : Math.exp(logA + slope * (x / scale)),
+    derivative: (x, y) => b * y,
     model: type === "exponentialE" ? "y = aeᵇˣ" : "y = a·qˣ",
     parameters: type === "exponentialE" ? { a, b } : { a, q },
     equation: type === "exponentialE" ? `y = ${fmt(a)}e${superscript(`(${fmt(b)}x)`)}` : `y = ${fmt(a)}·${fmt(q)}ˣ`,
@@ -1006,8 +1020,8 @@ function calculateExponentialFit(points, type) {
     return fitFailure(t("error.expValues"));
   }
   return type === "exponentialE"
-    ? { evaluate: x => a * Math.exp(b * x), equation: `y = ${fmt(a)}e${superscript(`(${fmt(b)}x)`)}`, model: "y = aeᵇˣ", parameters: { a, b }, error: null }
-    : { evaluate: x => a * Math.pow(q, x), equation: `y = ${fmt(a)}·${fmt(q)}ˣ`, model: "y = a·qˣ", parameters: { a, q }, error: null };
+    ? { evaluate: x => a * Math.exp(b * x), derivative: (x, y) => b * y, equation: `y = ${fmt(a)}e${superscript(`(${fmt(b)}x)`)}`, model: "y = aeᵇˣ", parameters: { a, b }, error: null }
+    : { evaluate: x => a * Math.pow(q, x), derivative: (x, y) => b * y, equation: `y = ${fmt(a)}·${fmt(q)}ˣ`, model: "y = a·qˣ", parameters: { a, q }, error: null };
 }
 
 function calculatePowerFit(points, fixed, exponent) {
@@ -1053,6 +1067,11 @@ function calculatePowerFit(points, fixed, exponent) {
       if ((x < 0 && (!fixed || !Number.isInteger(q))) || (x === 0 && q < 0)) return NaN;
       return fixed || x === 0 ? a * Math.pow(x, q) : Math.exp(logA + q * Math.log(x));
     },
+    derivative: (x, y) => {
+      if (q === 0 || a === 0) return 0;
+      if (x === 0) return q === 1 ? a : q > 1 ? 0 : Math.sign(a) * Infinity;
+      return q * (y / x);
+    },
     equation: `y = ${fmt(a)}x${superscript(`(${fmt(q)})`)}`, model: "y = axⁿ", parameters: { a, n: q },
     error: null, discontinuities: q < 0 ? [0] : []
   };
@@ -1064,7 +1083,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
   if (fixInitialValue && (fitType === "exponentialE" || fitType === "exponentialQ")) {
     return calculateFixedExponential(fitData, fitType, initialValue);
   }
-  let fitFn = null;
+  let fitFn = null, derivative = null;
   let equation = "";
   let model = "", parameters = null;
   let error = null;
@@ -1133,6 +1152,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
         const k = num / den;
         if (!Number.isFinite(k)) return fitFailure(t("error.sqrtValues"));
         fitFn = x => k * Math.sqrt(x);
+        derivative = x => k === 0 ? 0 : k / (2 * Math.sqrt(x));
         equation = `y = ${fmt(k)}√x`;
         model = "y = k√x"; parameters = { k };
       }
@@ -1158,6 +1178,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
           if (Math.abs(x) < 1e-12) return NaN;
           return k / x;
         };
+        derivative = (x, y) => -y / x;
         equation = `y = ${fmt(k)}/x`;
         model = "y = k/x"; parameters = { k };
       } else {
@@ -1172,7 +1193,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       ? t("error.sqrtPoint")
       : t("error.fitValues")));
   }
-  return { evaluate: fitFn, equation, model, parameters, error, discontinuities: fitType === "inverse" ? [0] : [] };
+  return { evaluate: fitFn, derivative, equation, model, parameters, error, discontinuities: fitType === "inverse" ? [0] : [] };
 }
 
 function updateOriginConstraintVisibility() {
@@ -1589,6 +1610,7 @@ function draw() {
 
   const seriesResults = appState.series.map(prepareSeries);
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
+  syncTraceControls(fit);
   // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
   const palette = THEMES[activeTheme].transparentChart
@@ -1601,6 +1623,9 @@ function draw() {
   const coordinates = document.getElementById("traceCoordinates");
   coordinates.hidden = !point;
   coordinates.textContent = point ? "x = " + fmt(point.x) + "\ny = " + fmt(point.y) : "";
+  if (point?.k !== undefined) {
+    coordinates.textContent += "\nk = " + (Number.isFinite(point.k) ? fmt(point.k) : "—");
+  }
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   setThemeText(document.getElementById("gridStatus"),
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
@@ -1641,12 +1666,16 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   const active = seriesResults.find(series => series.id === activeId);
   const multiple = seriesResults.length > 1;
   const point = tracePoint(layout, active?.fit.evaluate, trace);
+  if (point && trace.tangent && active.fit.derivative) {
+    point.k = active.fit.derivative(point.x, point.y);
+  }
   const drawMarks = target => {
     for (const series of seriesResults) {
       drawFitCurve(target, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
     }
-    drawTrace(target, layout, active?.fit.evaluate, trace, point);
+    if (point?.k === undefined) drawTrace(target, layout, active?.fit.evaluate, trace, point);
     for (const series of seriesResults) drawDataPoints(target, layout, series.points, series.color);
+    if (point?.k !== undefined) drawTrace(target, layout, active?.fit.evaluate, trace, point);
   };
   if (palette.pixelated) drawPixelatedMarks(ctx, viewport, drawMarks);
   else drawMarks(ctx);
@@ -1934,6 +1963,22 @@ function tracePoint(layout, fitFn, trace) {
   return Number.isFinite(y) && y >= layout.yMin && y <= layout.yMax ? { x, y } : null;
 }
 
+// Limit the line in data coordinates so canvas and SVG share the same endpoints.
+function drawTangent(ctx, { sx, sy, xMin, xMax, yMin, yMax }, { x, y, k }) {
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (!Number.isFinite(k)) {
+    ctx.moveTo(sx(x), sy(yMin));
+    ctx.lineTo(sx(x), sy(yMax));
+  } else {
+    const left = k === 0 ? xMin : Math.max(xMin, x + ((k > 0 ? yMin : yMax) - y) / k);
+    const right = k === 0 ? xMax : Math.min(xMax, x + ((k > 0 ? yMax : yMin) - y) / k);
+    ctx.moveTo(sx(left), sy(y + k * (left - x)));
+    ctx.lineTo(sx(right), sy(y + k * (right - x)));
+  }
+  ctx.stroke();
+}
+
 function drawTrace(ctx, layout, fitFn, trace, point = tracePoint(layout, fitFn, trace)) {
   if (!point) return;
   const { sx, sy, xAxisY, yAxisX } = layout;
@@ -1944,18 +1989,22 @@ function drawTrace(ctx, layout, fitFn, trace, point = tracePoint(layout, fitFn, 
   ctx.save();
   ctx.strokeStyle = layout.palette.trace;
   ctx.fillStyle = layout.palette.trace;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([6, 5]);
+  if (point.k !== undefined) {
+    drawTangent(ctx, layout, point);
+  } else {
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 5]);
 
-  // Pysty- ja vaakasuora apuviiva akseleille.
-  ctx.beginPath();
-  ctx.moveTo(px, py);
-  ctx.lineTo(px, xAxisY);
-  ctx.moveTo(px, py);
-  ctx.lineTo(yAxisX, py);
-  ctx.stroke();
+    // Pysty- ja vaakasuora apuviiva akseleille.
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px, xAxisY);
+    ctx.moveTo(px, py);
+    ctx.lineTo(yAxisX, py);
+    ctx.stroke();
 
-  ctx.setLineDash([]);
+    ctx.setLineDash([]);
+  }
   ctx.beginPath();
   ctx.arc(px, py, 3.5, 0, Math.PI * 2);
   ctx.fill();
@@ -2395,20 +2444,32 @@ function escapeHtml(str) {
 
 const traceBtn = document.getElementById("traceBtn");
 
-function syncTraceControls() {
-  traceBtn.classList.toggle("active", appState.trace.enabled);
-  traceBtn.setAttribute("aria-pressed", String(appState.trace.enabled));
-  canvas.style.cursor = appState.trace.enabled ? "crosshair" : "";
+const tangentBtn = document.getElementById("tangentBtn");
+
+function syncTraceControls(fit) {
+  tangentBtn.hidden = !fit.derivative;
+  if (tangentBtn.hidden && appState.trace.tangent) {
+    appState.trace = { enabled: false, x: null };
+  }
+  const { enabled, tangent } = appState.trace;
+  for (const button of [traceBtn, tangentBtn]) {
+    const pressed = enabled && (button === tangentBtn) === Boolean(tangent);
+    button.classList.toggle("active", pressed);
+    button.setAttribute("aria-pressed", String(pressed));
+  }
+  canvas.style.cursor = enabled ? "crosshair" : "";
 }
 
-traceBtn.addEventListener("click", () => {
-  appState.trace.enabled = !appState.trace.enabled;
-  if (!appState.trace.enabled) {
-    appState.trace.x = null;
-  }
-  syncTraceControls();
+function toggleTrace(tangent) {
+  const { enabled, x, tangent: current } = appState.trace;
+  const turnOff = enabled && Boolean(current) === tangent;
+  appState.trace = { enabled: !turnOff, x: turnOff ? null : x };
+  if (!turnOff && tangent) appState.trace.tangent = true;
   draw();
-});
+}
+
+traceBtn.addEventListener("click", () => toggleTrace(false));
+tangentBtn.addEventListener("click", () => toggleTrace(true));
 
 function traceGridTick(pixel, axis, layout, chart) {
   const { min, max, step } = readAxis(layout, axis);
@@ -2624,7 +2685,9 @@ function validateSnapshot(value) {
   });
   const trace = object(value.trace);
   return { version: 1, chart, series, active: number(value.active, 0, series.length - 1, true),
-    trace: { enabled: bool(trace.enabled), x: trace.x === null ? null : number(trace.x, -Number.MAX_VALUE) } };
+    trace: { enabled: bool(trace.enabled),
+      ...(trace.tangent !== undefined && bool(trace.tangent) ? { tangent: true } : {}),
+      x: trace.x === null ? null : number(trace.x, -Number.MAX_VALUE) } };
 }
 
 async function readBoundedStream(stream, limit) {
@@ -2695,7 +2758,6 @@ function syncAllControls() {
   syncAdvancedSettings();
   syncTableHeaders();
   syncMinorGridControls();
-  syncTraceControls();
 }
 
 function applySnapshot(snapshot) {

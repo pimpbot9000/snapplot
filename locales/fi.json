@@ -43,6 +43,8 @@
     "close": "Sulje",
     "trace": "Trace",
     "trace.tip": "Trace: klikkaa sovituskäyrää",
+    "tangent": "Tangentti",
+    "tangent.tip": "Tangentti: klikkaa sovituskäyrää",
     "copy.chart": "Kopioi kuvaaja",
     "copy.options": "Kuvan kopiointivaihtoehdot",
     "copy.themed": "Kopioi nykyisellä teemalla",
