@@ -1773,11 +1773,7 @@
       --rider-size: min(73vh, 38vw, 650px);
       margin-bottom: calc(var(--rider-size) * 0.55);
     }
-    [data-theme="mordor"] .controls:is(:hover, :focus-within) {
-      position: relative;
-      z-index: 2;
-      background: var(--panel);
-    }
+    [data-theme="mordor"] .controls { padding-bottom: calc(var(--rider-size) * 0.08 + 16px); }
     [data-theme="mordor"] .axis-panel-shell::after {
       content: "";
       position: fixed;
