@@ -1779,19 +1779,19 @@
   [data-theme="mordor"] :is(.controls, .table-scroll, .series-tabs) { scrollbar-color: var(--line) transparent; }
   @media screen and (min-width: 1051px) {
     [data-theme="mordor"] .axis-panel-shell {
-      --rider-size: min(73vh, 38vw, 650px);
-      margin-bottom: calc(var(--rider-size) * 0.55);
+      --rider-size: min(105vh, 47vw, 960px);
+      margin-bottom: calc(var(--rider-size) * 0.25);
     }
-    [data-theme="mordor"] .controls { padding-bottom: calc(var(--rider-size) * 0.08 + 16px); }
+    [data-theme="mordor"] .controls { padding-bottom: calc(var(--rider-size) * 0.18 + 16px); }
     [data-theme="mordor"] .axis-panel-shell::after {
       content: "";
       position: fixed;
       z-index: 1;
       bottom: 0;
       left: 0;
-      transform: translateX(-26%);
+      transform: translateX(-28%);
       width: var(--rider-size);
-      height: calc(var(--rider-size) * 0.63);
+      height: calc(var(--rider-size) * 0.43);
       --rider: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
       background:
         linear-gradient(to top, #130f0ed9, transparent 30%),
