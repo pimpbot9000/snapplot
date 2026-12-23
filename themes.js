@@ -485,7 +485,7 @@ const THEMES = {
   "tone": "dark",
   "brandName": "FuzzPlot",
   "showCopyOptions": true,
-  "slogan": "One Plot to Rule Them All.",
+  "slogan": "One Ring to rule them all, One Ring to find them,\nOne Ring to bring them all and in the darkness bind them\nIn the Land of Mordor where the Shadows lie.",
   "transparentChart": true,
   "palette": {
     "background": "#171414",

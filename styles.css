@@ -1751,7 +1751,15 @@
     color: var(--accent);
   }
   [data-theme="mordor"] .brand { text-shadow: 0 2px 4px #000; }
-  [data-theme="mordor"] .tagline { color: var(--text); font-style: italic; }
+  [data-theme="mordor"] .tagline { color: var(--text); font-style: italic; white-space: pre-line; }
+  @media (min-width: 640px) {
+    [data-theme="mordor"] .brand-text { flex-direction: row; align-items: center; gap: 18px; }
+    [data-theme="mordor"] .tagline { margin-top: 0; }
+  }
+  @media (max-width: 639px) {
+    [data-theme="mordor"] .brand-text { display: contents; }
+    [data-theme="mordor"] .tagline { flex-basis: 100%; margin-top: 0; font-size: 12px; }
+  }
   [data-theme="mordor"] .header-controls { background: #171414db; padding: 5px 10px; border-radius: 6px; }
   [data-theme="mordor"] .panel {
     background: #171414ed;

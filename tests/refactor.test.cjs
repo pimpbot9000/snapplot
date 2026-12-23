@@ -536,7 +536,7 @@ test('Mordor opens from its URL and exports a dark chart with serif labels', asy
   await a.run('startupReady');
   assert.equal(a.elements.themeSelect.value, 'mordor');
   assert.equal(a.run('document.documentElement.getAttribute("data-theme")'), 'mordor');
-  assert.equal(a.elements.slogan.textContent, 'One Plot to Rule Them All.');
+  assert.equal(a.elements.slogan.textContent, 'One Ring to rule them all, One Ring to find them,\nOne Ring to bring them all and in the darkness bind them\nIn the Land of Mordor where the Shadows lie.');
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear'); a.setting('showFitEquation', true);
