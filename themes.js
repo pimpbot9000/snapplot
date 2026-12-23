@@ -358,7 +358,7 @@ const THEMES = {
   "tone": "light",
   "brandName": "FuzzPlot",
   "showCopyOptions": true,
-  "slogan": "Life in plastic. Plot Fantastic!",
+  "slogan": "“Math class is tough” – Teen Talk Barbie (1992)",
   "palette": {
     "background": colors["panel"],
     "minor": "#f8e8f2",
