@@ -1875,6 +1875,14 @@
     }
   }
   @media screen and (min-width: 1051px) {
+    [data-theme="jurassic-plot"] .jurassic-logo {
+      position: relative;
+      z-index: 2;
+      width: calc(clamp(100px, 16vh, 156px) + 42px);
+      margin-bottom: -28px;
+      transform: translateX(-10.42%); /* Account for the 65px transparent inset in the 624px image. */
+      pointer-events: none;
+    }
     [data-theme="jurassic-plot"] .axis-panel-shell {
       --rex-size: clamp(52vw, 110vh, 60vw);
       --rex-height: calc(var(--rex-size) * 0.41);
