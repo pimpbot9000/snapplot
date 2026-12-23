@@ -752,8 +752,8 @@
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-  #axisDialog { padding: 16px; }
-  #axisDialog::backdrop { background: transparent; }
+  #axisDialog { padding: 16px; border-radius: 3px; }
+  #axisDialog::backdrop { background: rgba(32, 32, 32, 0.35); }
   #axisDraft { width: 100%; margin-bottom: 14px; font-size: 16px; }
   #axisActions:not([hidden]) { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
