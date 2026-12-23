@@ -1795,13 +1795,12 @@
       height: calc(var(--rider-size) * 0.43);
       --rider: url("assets/mordor-rider.webp") center top / 100% auto no-repeat;
       background:
-        linear-gradient(to top, #130f0e98, transparent 30%),
-        linear-gradient(to right, #160f098f 26%, transparent 48%),
+        linear-gradient(to top, #090706e6, transparent 36%),
+        linear-gradient(55deg, #090706bc 12%, transparent 52%),
         radial-gradient(ellipse at 86% 0%, #ff763070, transparent 65%),
         var(--rider);
       background-blend-mode: normal, normal, soft-light, normal;
-      mask: var(--rider), linear-gradient(55deg, #0000004d 12%, black 49%);
-      mask-composite: intersect;
+      mask: var(--rider);
       pointer-events: none;
       filter: brightness(0.73) contrast(0.96) blur(0.4px);
     }
