@@ -48,7 +48,7 @@
     "copy.chart": "Copy chart",
     "copy.options": "Chart copy options",
     "copy.themed": "Copy with current theme",
-    "copy.light": "Copy with light theme",
+    "copy.light": "Copy without theme",
     "share": "Share chart",
     "data": "Data",
     "clear": "Clear",

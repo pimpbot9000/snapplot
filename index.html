@@ -246,7 +246,7 @@
           </button>
           <div class="chart-copy-menu" id="chartCopyMenu" role="group" aria-label="Kuvan kopiointivaihtoehdot" hidden data-i18n-aria-label="copy.options">
             <button type="button" class="secondary" id="copyChartThemedBtn"><span data-i18n="copy.themed">Kopioi nykyisellä teemalla</span></button>
-            <button type="button" class="secondary" id="copyChartLightBtn"><span data-i18n="copy.light">Kopioi vaaleana</span></button>
+            <button type="button" class="secondary" id="copyChartLightBtn"><span data-i18n="copy.light">Kopioi ilman teemaa</span></button>
           </div>
           </div>
         </div>
@@ -2345,7 +2345,7 @@ async function downloadChartSvg() {
 }
 document.getElementById("downloadSvgBtn").addEventListener("click", downloadChartSvg);
 
-async function copyChartToClipboard(theme = activeTheme) {
+async function copyChartToClipboard(theme = "light") {
   try {
     await writeClipboardPayload({ image: await createChartImage(theme) });
     setCopyStatus("chartCopyStatus", t("status.copied"), { timeout: 1500 });

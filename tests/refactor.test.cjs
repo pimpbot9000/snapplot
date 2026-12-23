@@ -264,7 +264,7 @@ test('C64 boot rejects unknown commands safely and preserves the plotting sessio
   assert.equal(font.toString('ascii',0,4), 'wOF2');
 });
 
-test('light export preserves the visible theme, pending input and chart while using original colors', async () => {
+for (const button of ["copyChartBtn", "copyChartLightBtn"]) test(button + ' light export preserves the visible theme, pending input and chart while using original colors', async () => {
   for (const theme of ['plotmaxxing', 'matrix', 'msdos', 'barbie', 'geoplot99', 'dark', 'cyberpunk', 'kpop', 'mordor']) {
     const a = boot('index.html', `https://example.test/#${theme}`);
     await a.run('startupReady');
@@ -275,7 +275,7 @@ test('light export preserves the visible theme, pending input and chart while us
     a.run('window.devicePixelRatio=2');
     const before = a.run('JSON.stringify(appState)');
     a.commands.length = 0;
-    await a.elements.copyChartLightBtn.events.click[0]();
+    await a.elements[button].events.click[0]();
     assert.equal(a.commands.length, 0, 'export must not repaint the visible canvas');
     assert.equal(a.run('JSON.stringify(appState)'), before);
     assert.equal(a.run('activeTheme'), theme);
@@ -308,7 +308,7 @@ test('copy options only appear for other themes and close on dismissal or theme 
     assert.equal(a.elements.chartCopyMenu.hidden, true);
     assert.equal(a.elements.chartCopyOptionsBtn.getAttribute('aria-expanded'), 'false');
   }
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === '#091e29'));
   a.elements.chartCopyOptionsBtn.emit('click');
   a.elements.themeSelect.value = 'light'; a.elements.themeSelect.emit('change');
@@ -416,7 +416,7 @@ test('Matrix loads from its URL and exports green graphics with readable chart t
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear');
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   for (const color of ['#031009', '#52f58a', '#205336']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
@@ -434,7 +434,7 @@ test('MS-DOS exports its local pixel font after loading and preserves original c
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear');
-  const pending = a.elements.copyChartBtn.events.click[0]();
+  const pending = a.elements.copyChartThemedBtn.events.click[0]();
   assert.equal(a.exportCanvases.length, 0);
   a.run('finishFont([])');
   await pending;
@@ -464,7 +464,7 @@ test('MS-DOS Amber opens from its URL and shares DOS behavior while exporting am
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear');
   const before = a.run('JSON.stringify(appState)');
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   for (const color of ['#000000', '#ffb641', '#78551e']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
@@ -481,7 +481,7 @@ test('Barbie opens from its URL and exports a pink chart with unchanged data col
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear'); a.setting('showFitEquation', true);
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   for (const color of ['#fff9fd', '#622044', '#e6bfd6', '#bb126b', '#2563eb']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
@@ -497,7 +497,7 @@ test('GeoPlot 99 opens with a light color scheme and exports its retro typograph
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear');
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   for (const color of ['#ffffff', '#000000', '#000080', '#2563eb']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
@@ -516,7 +516,7 @@ test('dark theme opens from its URL and copies a dark chart without glow or data
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear'); a.setting('showFitEquation', true);
-  await a.elements.copyChartBtn.events.click[0]();
+  await a.elements.copyChartThemedBtn.events.click[0]();
   for (const color of ['#0b202b', '#b8cad7', '#304955', '#4785f5']) {
     assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
   }
