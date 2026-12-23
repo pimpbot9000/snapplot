@@ -487,6 +487,10 @@
     overflow: hidden;
   }
 
+  @media screen and (min-width: 1051px) {
+    .chart-wrap { left: -8px; }
+  }
+
   canvas {
     display: block;
     position: absolute;
