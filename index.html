@@ -2979,18 +2979,6 @@ function setupAxisDialog() {
   const draft = document.getElementById("axisDraft");
   let input, trigger, original, editing;
 
-  function positionDialog() {
-    if (!dialog.open || !editing) return;
-    const desktop = window.innerWidth > 1050;
-    const panel = desktop && document.querySelector(".data-panel").getBoundingClientRect();
-    const header = trigger.getBoundingClientRect();
-    dialog.style.width = desktop ? Math.min(panel.width, 340) + "px" : "";
-    dialog.style.right = desktop ? window.innerWidth - panel.right + "px" : "";
-    dialog.style.left = desktop ? "auto" : "";
-    dialog.style.top = desktop ? Math.max(8, Math.min(header.bottom + 10,
-      window.innerHeight - dialog.offsetHeight - 8)) + "px" : "";
-    dialog.style.bottom = desktop ? "auto" : "";
-  }
 
   function open(axis, source, edit) {
     input = document.getElementById(axis + "Title");
@@ -3004,7 +2992,6 @@ function setupAxisDialog() {
     trigger.setAttribute("aria-expanded", "true");
     dialog.showModal();
     if (edit) {
-      positionDialog();
       draft.focus();
       draft.select();
     } else {
@@ -3021,7 +3008,6 @@ function setupAxisDialog() {
     if (editing && !accept) apply(original);
     trigger.setAttribute("aria-expanded", "false");
     dialog.close();
-    dialog.removeAttribute("style");
   }
 
   for (const axis of ["x", "y"]) {
@@ -3030,7 +3016,6 @@ function setupAxisDialog() {
     toggle.addEventListener("click", () => open(axis, toggle, false));
     header.addEventListener("click", () => open(axis, header, true));
   }
-  window.addEventListener("resize", positionDialog);
   draft.addEventListener("input", () => apply(draft.value));
   draft.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.isComposing) {

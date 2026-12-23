@@ -1006,7 +1006,6 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
     setAttribute(name, value) { (this.attributes ||= {})[name] = String(value); }
     getAttribute(name) { return this.attributes?.[name] ?? null; }
     focus() {} select() {} blur() { this.emit('blur'); }
-    removeAttribute(name) { if (name === "style") this.style = {}; }
     showModal() { this.open = true; }
     close() { this.open = false; }
     setRangeText(text, start, end) {
