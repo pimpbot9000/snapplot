@@ -50,6 +50,12 @@ rubrics:
         1: Sovitetulta suoralta valittu Trace-piste näkyy kuvaajassa.
         feedback: Merkitse kuvaajaan sovitetulta suoralta valittu Trace-piste.
     Nopeuden laskeminen:
+      Kaavaeditori:
+        guidance: Tarkista onko oppilas käyttänyt kaavaeditoria vai onko laskutoimitus kirjoitettu normaalina tekstinä esim. 6m/2s=3m/s. Jos kaavaeditoria on käytetty, tarkista myös esim. että yksiköt eivät ole kursiivilla.
+        0: Ei käytetty kaavaeditoria
+        1: Kaavaeditoria käytetty, mutta esim. yksiköt on kursivoitu tai muuta huomautettavaa muotoilusta.
+        2: Kaavaeditoria käytetty ja ei huomautettavaa.
+        feedback: Käytä kaavaeditoria. Muista että yksiköiden ei tule olla kursiivilla.
       Lähtöarvot:
         guidance: Tarkista, mistä laskussa käytetty arvopari on peräisin. Pelkkä Trace-pisteen piirtäminen ei osoita sen käyttöä.
         0: Ei esitetty erikseen tai arvot on otettu taulukosta.
