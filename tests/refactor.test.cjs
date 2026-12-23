@@ -2606,7 +2606,7 @@ test('Finnish decimal comma hint follows typed and pasted values without changin
   assert.equal(hint.hidden, true);
 });
 
-test('Trace snaps to y ticks above the curve and x ticks on or below it', async () => {
+test('Touch Trace snaps to y ticks above the curve and x ticks on or below it', async () => {
   const a = boot();
   await a.run('startupReady');
   a.input(0, 'x', '0'); a.input(0, 'y', '0');
@@ -2616,6 +2616,7 @@ test('Trace snaps to y ticks above the curve and x ticks on or below it', async 
   const click = (x, y = 1.25*x) => {
     const rect = a.elements.chart.getBoundingClientRect();
     a.elements.chart.emit('click', {
+      pointerType: 'touch',
       clientX: rect.left + rect.width * a.run('currentTraceGeometry.sx(' + x + ') / currentTraceGeometry.cssWidth'),
       clientY: rect.top + rect.height * a.run('currentTraceGeometry.sy(' + y + ') / currentTraceGeometry.cssHeight')
     });
@@ -2652,7 +2653,7 @@ test('Trace chooses the closer branch and rejects a vertical asymptote', async (
   await a.run('startupReady');
   a.run('globalThis.curve = { ...currentTraceGeometry, fitFn: x => (x - 5) ** 2 }');
   for (const [click, expected] of [[4.4, 3], [5.6, 7]]) {
-    const x = a.run('traceClickX(curve.sx(' + click + '), curve.sy(4), curve, appState.chart)');
+    const x = a.run('traceClickX(curve.sx(' + click + '), curve.sy(4), curve, appState.chart, true)');
     assert(Math.abs(x - expected) < 1e-10);
   }
   a.run('curve.fitFn = x => 1 / (x - 5)');
@@ -2715,3 +2716,50 @@ test('Tangent slopes use unrounded nonlinear fits including vertical and horizon
     }
   }
 });
+
+for (const tool of ['traceBtn', 'tangentBtn']) {
+  test(tool + ' previews, pins, releases and clears the point on pointer exit', async () => {
+    const a = boot();
+    await a.run('startupReady');
+    a.run(`window.requestAnimationFrame = cb => { window.frame = cb; return 1; };
+      window.cancelAnimationFrame = () => { window.frame = null; };`);
+    a.input(0, 'x', '2'); a.input(0, 'y', '4');
+    a.setting('fitType', 'quadratic');
+    const { chart, traceCoordinates } = a.elements;
+    const rect = chart.getBoundingClientRect();
+    const at = x => ({
+      pointerType: 'mouse',
+      clientX: rect.left + rect.width * a.run('currentTraceGeometry.sx(' + x + ') / currentTraceGeometry.cssWidth'),
+      clientY: rect.top + rect.height * a.run('currentTraceGeometry.sy(1) / currentTraceGeometry.cssHeight')
+    });
+    const move = x => {
+      chart.emit('pointermove', at(x));
+      a.run('window.frame?.(); window.frame = null');
+    };
+    a.elements[tool].emit('click');
+    move(2.01);
+    assert.equal(traceCoordinates.textContent, 'x = 2\ny = 4' + (tool === 'tangentBtn' ? '\nk = 4' : ''));
+    assert.equal(a.run('createSnapshot().trace.x'), null);
+    move(3);
+    assert.equal(a.run('currentTraceGeometry.point.x'), 3);
+    chart.emit('click', at(3));
+    move(2);
+    chart.emit('pointerleave');
+    assert.equal(a.run('createSnapshot().trace.x'), 3);
+    assert.equal(a.run('currentTraceGeometry.point.x'), 3);
+    chart.emit('click', at(2));
+    assert.equal(a.run('appState.trace.x'), null);
+    move(1);
+    assert.equal(a.run('currentTraceGeometry.point.x'), 1);
+    chart.emit('pointermove', at(2));
+    chart.emit('pointerleave');
+    assert.equal(a.run('window.frame'), null);
+    assert.equal(traceCoordinates.hidden, true);
+    move(8);
+    chart.emit('click', at(8));
+    assert.equal(a.run('appState.trace.x'), null);
+    move(2);
+    a.elements[tool].emit('click');
+    assert.equal(traceCoordinates.hidden, true);
+  });
+}

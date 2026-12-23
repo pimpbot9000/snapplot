@@ -208,7 +208,7 @@
             class="secondary trace-button"
             id="traceBtn"
             type="button"
-            title="Trace: klikkaa sovituskäyrää"
+            title="Trace: Liikuta osoitinta kuvaajalla. Klikkaa lukitaksesi tai vapauttaaksesi pisteen."
             aria-label="Trace"
             aria-pressed="false"
            data-i18n-aria-label="trace">
@@ -220,7 +220,7 @@
           </button>
           <button class="secondary trace-button" id="tangentBtn" type="button" hidden
                   aria-label="Tangentti" aria-pressed="false" data-i18n-aria-label="tangent"
-                  title="Tangentti: klikkaa sovituskäyrää" data-i18n-title="tangent.tip">
+                  title="Tangentti: Liikuta osoitinta kuvaajalla. Klikkaa lukitaksesi tai vapauttaaksesi pisteen." data-i18n-title="tangent.tip">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round">
               <path d="M2 16L22 6M2 22Q6 8 22 12"/>
@@ -1595,7 +1595,7 @@ function chartViewport() {
   return { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top, dpr };
 }
 
-function draw() {
+function draw(previewX = null) {
   document.getElementById("tableDecimalHint").hidden = I18n.language !== "fi" ||
     !activeSeries().rows.some(row => usesDecimalPoint(row.xText) || usesDecimalPoint(row.yText));
   const { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top } = chartViewport();
@@ -1616,8 +1616,10 @@ function draw() {
   const palette = THEMES[activeTheme].transparentChart
     ? { ...CHART_PALETTES[activeTheme], gridBackground: CHART_PALETTES[activeTheme].background, background: null }
     : CHART_PALETTES[activeTheme];
+  // Only a pinned point belongs in shared links and exports.
+  const trace = previewX === null ? appState.trace : { ...appState.trace, x: previewX };
   const result = renderChart(ctx, { cssWidth, cssHeight }, appState.chart,
-    seriesResults, appState.activeSeriesId, appState.trace, palette);
+    seriesResults, appState.activeSeriesId, trace, palette);
   currentTraceGeometry = result.traceGeometry;
   const point = result.traceGeometry.point;
   const coordinates = document.getElementById("traceCoordinates");
@@ -2457,7 +2459,7 @@ function syncTraceControls(fit) {
     button.classList.toggle("active", pressed);
     button.setAttribute("aria-pressed", String(pressed));
   }
-  canvas.style.cursor = enabled ? "crosshair" : "";
+  canvas.style.cursor = !enabled ? "" : appState.trace.x === null ? "crosshair" : "pointer";
 }
 
 function toggleTrace(tangent) {
@@ -2471,7 +2473,7 @@ function toggleTrace(tangent) {
 traceBtn.addEventListener("click", () => toggleTrace(false));
 tangentBtn.addEventListener("click", () => toggleTrace(true));
 
-function traceGridTick(pixel, axis, layout, chart) {
+function traceGridTick(pixel, axis, layout, chart, tolerance) {
   const { min, max, step } = readAxis(layout, axis);
   const scale = axis === "x" ? layout.sx : layout.sy;
   const ticks = axisTicks(max, step, AXIS_POLICY.maxIntervals, min).values;
@@ -2481,7 +2483,7 @@ function traceGridTick(pixel, axis, layout, chart) {
   }
   const distance = tick => Math.abs(scale(tick) - pixel);
   const nearest = ticks.reduce((best, tick) => distance(tick) < distance(best) ? tick : best);
-  return distance(nearest) <= 12 ? nearest : null;
+  return distance(nearest) <= tolerance ? nearest : null;
 }
 
 // Search outward from the click so a curve with several branches uses the nearest crossing.
@@ -2518,37 +2520,76 @@ function nearestTraceIntersection(x, target, layout) {
   return best;
 }
 
-function traceClickX(clickX, clickY, layout, chart) {
+function traceClickX(clickX, clickY, layout, chart, touch) {
+  const tolerance = touch ? 12 : 4;
   const { xMin, xMax, margin, plotW, fitFn, sy } = layout;
   const x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
   if (!chart.showGrid) return x;
+  const tickX = traceGridTick(clickX, "x", layout, chart, tolerance);
+  if (!touch && tickX !== null) return tickX;
   const y = fitFn(x);
-  if (Number.isFinite(y) && clickY < sy(y) - 1e-6) {
-    const target = traceGridTick(clickY, "y", layout, chart);
+  if (Number.isFinite(y) && clickY < sy(y) - 1e-6 && (touch || sy(y) - clickY <= tolerance)) {
+    const target = traceGridTick(clickY, "y", layout, chart, tolerance);
     if (target === null || Math.abs(sy(target) - sy(y)) < 1e-6) return x;
-    return nearestTraceIntersection(x, target, layout) ?? x;
+    const crossing = nearestTraceIntersection(x, target, layout);
+    // A nearly horizontal fit can intersect a nearby grid line far from the pointer.
+    return crossing !== null && (touch || Math.abs(layout.sx(crossing) - clickX) <= tolerance) ? crossing : x;
   }
-  return traceGridTick(clickX, "x", layout, chart) ?? x;
+  return tickX ?? x;
 }
 
-canvas.addEventListener("click", (event) => {
-  if (!appState.trace.enabled || !currentTraceGeometry?.fitFn) return;
-
+function tracePointerX(event) {
+  const layout = currentTraceGeometry;
+  if (!layout?.fitFn) return null;
   const rect = canvas.getBoundingClientRect();
-  const clickX = (event.clientX - rect.left) * currentTraceGeometry.cssWidth / rect.width;
-  const clickY = (event.clientY - rect.top) * currentTraceGeometry.cssHeight / rect.height;
+  const px = (event.clientX - rect.left) * layout.cssWidth / rect.width;
+  const py = (event.clientY - rect.top) * layout.cssHeight / rect.height;
+  const { margin, plotW, plotH } = layout;
+  if (px < margin.left || px > margin.left + plotW ||
+      py < margin.top || py > margin.top + plotH) return null;
+  return traceClickX(px, py, layout, appState.chart, event.pointerType === "touch");
+}
 
-  const { margin, plotW, plotH } = currentTraceGeometry;
-  const insidePlot =
-    clickX >= margin.left &&
-    clickX <= margin.left + plotW &&
-    clickY >= margin.top &&
-    clickY <= margin.top + plotH;
+let traceFrame = null;
 
-  if (!insidePlot) return;
+function cancelTraceFrame() {
+  if (traceFrame !== null) window.cancelAnimationFrame(traceFrame);
+  traceFrame = null;
+}
 
-  appState.trace.x = traceClickX(clickX, clickY, currentTraceGeometry, appState.chart);
-  draw();
+canvas.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch" || !appState.trace.enabled || appState.trace.x !== null) return;
+  cancelTraceFrame();
+  traceFrame = window.requestAnimationFrame(() => {
+    traceFrame = null;
+    if (!appState.trace.enabled || appState.trace.x !== null) return;
+    const x = tracePointerX(event);
+    if (x !== (currentTraceGeometry?.point?.x ?? null)) draw(x);
+  });
+});
+
+function clearTracePreview() {
+  cancelTraceFrame();
+  if (appState.trace.enabled && appState.trace.x === null && currentTraceGeometry?.point) draw();
+}
+
+canvas.addEventListener("pointerleave", clearTracePreview);
+canvas.addEventListener("pointercancel", clearTracePreview);
+
+canvas.addEventListener("click", event => {
+  const trace = appState.trace;
+  if (!trace.enabled) return;
+  cancelTraceFrame();
+  const x = tracePointerX(event);
+  if (x === null) return;
+  // Touch has no hover, so each tap places the point directly.
+  if (trace.x !== null && event.pointerType !== "touch") {
+    trace.x = null;
+    draw(x);
+  } else if (tracePoint(currentTraceGeometry, currentTraceGeometry.fitFn, { enabled: true, x })) {
+    trace.x = x;
+    draw();
+  }
 });
 
 function setChartCopyMenuOpen(open) {
@@ -3135,7 +3176,7 @@ function setAxisControlsCollapsed(collapsed) {
 document.getElementById("collapseAxisControls").addEventListener("click", () => setAxisControlsCollapsed(true));
 document.getElementById("toggleAxisControls").addEventListener("click", () => setAxisControlsCollapsed(false));
 
-window.addEventListener("resize", draw);
+window.addEventListener("resize", () => draw());
 if (typeof ResizeObserver !== "undefined") {
   const chartResizeObserver = new ResizeObserver(() => draw());
   chartResizeObserver.observe(canvas.parentElement);
