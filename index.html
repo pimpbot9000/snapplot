@@ -2141,10 +2141,10 @@ function drawAxisTitles(ctx, layout, chart) {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
-  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - (cssHeight < 540 ? 12 : 20));
+  ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - (cssHeight < 540 ? 4 : 12));
 
   ctx.save();
-  ctx.translate(30, margin.top + plotH/2);
+  ctx.translate(22, margin.top + plotH/2);
   ctx.rotate(-Math.PI/2);
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
