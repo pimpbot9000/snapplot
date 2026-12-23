@@ -1738,14 +1738,14 @@ test('changing a live URL applies math, axes and full links without reloading', 
   a.input(0, 'x', '3'); a.input(0, 'y', '4');
   const fullURL = await a.run('createShareURL()');
   assert.equal(a.run('window.events.hashchange.length'), 1);
-  a.run('window.location.hash="#math=true"');
+  a.run('window.location.hash="#math"');
   await a.run('window.events.hashchange[0]()');
-  assert.equal(a.elements.xMin.value, '-10');
-  assert.equal(a.elements.yMin.value, '-10');
-  assert.equal(a.elements.xTitle.value, 'x');
+  assert.equal(a.elements.xMin.value, '-8');
+  assert.equal(a.elements.yMin.value, '-8');
+  assert.equal(a.elements.xTitle.value, '');
   assert.equal(a.elements.axisControls.hidden, true);
   assert.equal(a.cell(0, 'x').value, '');
-  a.run('window.location.hash="#math=true&tools=1"');
+  a.run('window.location.hash="#math&tools=1"');
   await a.run('window.events.hashchange[0]()');
   assert.equal(a.elements.axisControls.hidden, false);
   a.run('window.location.hash="#axes=1&xmax=80&xstep=10&tools=0"');
@@ -1770,11 +1770,11 @@ test('a delayed or failing old share link cannot overwrite a newer navigation', 
       window.location.hash="#plot=v1.pending";
       globalThis.oldLoad=window.events.hashchange[0]();`);
     assert.equal(a.elements.appShell.inert, true);
-    a.run('window.location.hash="#math=true"');
+    a.run('window.location.hash="#math"');
     await a.run('window.events.hashchange[0]()');
     a.run('finishOldLoad()');
     await a.run('oldLoad');
-    assert.equal(a.elements.xMin.value, '-10');
+    assert.equal(a.elements.xMin.value, '-8');
     assert.equal(a.elements.axisControls.hidden, true);
     assert.equal(a.elements.appShell.inert, false);
     assert.equal(a.elements.shareStatus.textContent, 'Jaettu koordinaatisto avattu.');
@@ -1783,10 +1783,11 @@ test('a delayed or failing old share link cannot overwrite a newer navigation', 
 
 test('math shortcut opens a blank centered coordinate system and copies back as the same short link', async () => {
   for (const base of ['https://example.test/fuzzplot/', 'file:///C:/fuzzplot/index.html']) {
-    const a = boot('index.html', base + '#math=true');
+    const a = boot('index.html', base + '#math');
     await a.run('startupReady');
     for (const [field, value] of Object.entries({
-      xTitle:'x', yTitle:'y', xMin:-10, xMax:10, yMin:-10, yMax:10, xStep:1, yStep:1,
+      xTitle:'', yTitle:'', xMin:-8, xMax:8, yMin:-8, yMax:8, xStep:1, yStep:1,
+      axisFontSize:85, showXZero:false, showYZero:false, showAxisArrows:true,
       xAxisPosition:'zero', yAxisPosition:'zero', axisTitlesNearAxes:true, showAdvancedSettings:true
     })) assert.equal(a.run(`appState.chart.${field}`), value);
     assert.equal(a.elements.axisControls.hidden, true);
@@ -1796,7 +1797,7 @@ test('math shortcut opens a blank centered coordinate system and copies back as 
     assert.equal(a.run('activeSeries().rows.every(r=>r.xText==="" && r.yText==="")'), true);
     assert.equal(a.run('activeSeries().fit.type'), 'none');
     assert.equal(a.elements.appShell.inert, false);
-    assert.equal(await a.run('createShareURL("axes")'), base + '#math=true');
+    assert.equal(await a.run('createShareURL("axes")'), base + '#math');
     a.elements.toggleAxisControls.emit('click');
     assert.equal(a.elements.xMinField.hidden, false);
     assert.equal(a.elements.yMinField.hidden, false);
@@ -1812,18 +1813,21 @@ test('math shortcut opens a blank centered coordinate system and copies back as 
     const changed = boot('index.html', changedURL);
     await changed.run('startupReady');
     assert.equal(changed.elements.xTitle.value, 't');
-    assert.equal(changed.elements.xMin.value, '-10');
+    assert.equal(changed.elements.xMin.value, '-8');
   }
 });
 
 test('math shortcut accepts explicit tool visibility and rejects ambiguous or invalid presets', async () => {
   for (const tools of ['0', '1']) {
-    const a = boot('index.html', 'https://example.test/#math=true&tools=' + tools);
+    const a = boot('index.html', 'https://example.test/#math&tools=' + tools);
     await a.run('startupReady');
     assert.equal(a.elements.axisControls.hidden, tools === '0');
-    assert.equal(a.elements.xMin.value, '-10');
+    assert.equal(a.elements.xMin.value, '-8');
   }
-  for (const hash of ['math=false', 'math=true&math=true', 'math=true&tools=2',
+  const legacy = boot('index.html', 'https://example.test/#math=true');
+  await legacy.run('startupReady');
+  assert.equal(await legacy.run('createShareURL("axes")'), 'https://example.test/#math');
+  for (const hash of ['math&math', 'math&tools=2', 'math=', 'math=false', 'math=true&math=true', 'math=true&tools=2',
     'math=true&tools=0&tools=1', 'math=true&plot=bad', 'math=true&xmin=-20']) {
     const a = boot('index.html', 'https://example.test/#' + hash);
     await a.run('startupReady');

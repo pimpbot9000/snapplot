@@ -2826,7 +2826,8 @@ function finishAxisEdits() {
 const AXES_LINK_DEFAULTS = Object.freeze({ ...DEFAULT_CHART, xTitle: "aika (s)", yTitle: "matka (m)" });
 const MATH_CHART = Object.freeze({
   ...AXES_LINK_DEFAULTS,
-  xTitle: "x", yTitle: "y", xMin: -10, xMax: 10, yMin: -9, yMax: 9, xStep: 1, yStep: 1,
+  xTitle: "", yTitle: "", xMin: -8, xMax: 8, yMin: -8, yMax: 8, xStep: 1, yStep: 1,
+  axisFontSize: 85, showXZero: false, showYZero: false, showAxisArrows: true,
   xAxisPosition: "zero", yAxisPosition: "zero", axisTitlesNearAxes: true, showAdvancedSettings: true, showMinValues: true
 });
 const AXES_LINK_FIELDS = Object.freeze({
@@ -2844,7 +2845,7 @@ function createAxesSnapshot(chart) {
 
 function encodeAxesLink(chart) {
   const validated = createAxesSnapshot(chart).chart;
-  if (sharedChartKeys.every(key => validated[key] === MATH_CHART[key])) return "math=true";
+  if (sharedChartKeys.every(key => validated[key] === MATH_CHART[key])) return "math";
   const params = new URLSearchParams({ axes: "1" });
   for (const [key, field] of Object.entries(AXES_LINK_FIELDS)) {
     const value = validated[field];
@@ -2882,7 +2883,7 @@ function decodeAxesLink(payload) {
 
 function decodeMathLink(payload) {
   const params = new URLSearchParams(payload);
-  if (params.getAll("math").length !== 1 || params.get("math") !== "true" ||
+  if (params.getAll("math").length !== 1 || !["math", "math=true"].includes(payload.split("&", 1)[0]) ||
       [...params.keys()].some(key => key !== "math" && key !== "tools")) {
     throw new Error(t("error.mathInvalid"));
   }
@@ -2910,8 +2911,10 @@ async function createShareURL(scope = "chart") {
   }
   const params = new URLSearchParams(url.hash.slice(1));
   const hideAxes = scope === "axes" || document.getElementById("axisControls").hidden;
-  if (!(params.has("math") && hideAxes)) params.set("tools", hideAxes ? "0" : "1");
-  url.hash = params.toString();
+  if (url.hash !== "#math") {
+    params.set("tools", hideAxes ? "0" : "1");
+    url.hash = params.toString();
+  }
   if (url.href.length > SHARE_LIMITS.url) throw new Error(t("error.linkTooLong"));
   return url.href;
 }
@@ -3011,10 +3014,10 @@ async function initializeApp() {
   shell.inert = false;
   c64Terminal.show(hash === "#c64");
   if (hash === "#c64") return;
-  if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || hash.startsWith("#math=")) {
+  const mathPreset = /^#math(?:$|&|=)/.test(hash);
+  if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || mathPreset) {
     shell.inert = true;
     try {
-      const mathPreset = hash.startsWith("#math=");
       const axesOnly = hash.startsWith("#axes=") || mathPreset;
       const params = new URLSearchParams(hash.slice(1));
       const hideAxes = sharedAxesHidden(params, axesOnly);
