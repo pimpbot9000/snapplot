@@ -801,7 +801,7 @@
   }
 
   .ignore-col {
-    width: 52px;
+    width: 32px;
   }
 
   .ignore-cell {
@@ -1082,7 +1082,7 @@
     }
 
     .ignore-col {
-      width: 58px;
+      width: 36px;
     }
 
     th {
