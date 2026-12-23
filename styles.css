@@ -1853,7 +1853,7 @@
   [data-theme="jurassic-plot"] .jurassic-logo { display: block; width: clamp(100px, 16vh, 156px); height: auto; }
   [data-theme="jurassic-plot"] .tagline {
     color: var(--text);
-    font: italic bold 16px Georgia, serif;
+    font: bold 16px Georgia, serif;
     text-shadow: 0 1px 3px #160e08, 0 0 8px #160e08;
   }
   [data-theme="jurassic-plot"] .header-controls {
