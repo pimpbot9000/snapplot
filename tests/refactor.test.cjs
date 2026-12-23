@@ -2627,7 +2627,7 @@ test('Touch Trace snaps to y ticks above the curve and x ticks on or below it', 
   click(2.04, 4.1);
   assert.equal(output.textContent, 'x = 3,2\ny = 4');
   click(2.04, 3);
-  assert.equal(output.textContent, 'x = 2,04\ny = 2,55');
+  assert.equal(output.textContent, 'x = 2,4\ny = 3');
   click(2.04, 18);
   assert.equal(output.textContent, 'x = 2,04\ny = 2,55');
   click(1.6, 2);
@@ -2643,7 +2643,7 @@ test('Touch Trace snaps to y ticks above the curve and x ticks on or below it', 
   assert.equal(output.textContent, 'x = 2.5\ny = 3.13');
   a.setting('showGrid', false);
   click(2.04, 4);
-  assert.equal(output.textContent, 'x = 2.04\ny = 2.55');
+  assert.equal(output.textContent, 'x = 3.2\ny = 4');
   a.elements.traceBtn.emit('click');
   assert.equal(output.hidden, true);
 });
@@ -2727,22 +2727,30 @@ for (const tool of ['traceBtn', 'tangentBtn']) {
     a.setting('fitType', 'quadratic');
     const { chart, traceCoordinates } = a.elements;
     const rect = chart.getBoundingClientRect();
-    const at = x => ({
+    const at = (x, y = 1) => ({
       pointerType: 'mouse',
       clientX: rect.left + rect.width * a.run('currentTraceGeometry.sx(' + x + ') / currentTraceGeometry.cssWidth'),
-      clientY: rect.top + rect.height * a.run('currentTraceGeometry.sy(1) / currentTraceGeometry.cssHeight')
+      clientY: rect.top + rect.height * a.run('currentTraceGeometry.sy(' + y + ') / currentTraceGeometry.cssHeight')
     });
-    const move = x => {
-      chart.emit('pointermove', at(x));
+    const move = (x, y) => {
+      chart.emit('pointermove', at(x, y));
       a.run('window.frame?.(); window.frame = null');
     };
     a.elements[tool].emit('click');
     move(2.01);
     assert.equal(traceCoordinates.textContent, 'x = 2\ny = 4' + (tool === 'tangentBtn' ? '\nk = 4' : ''));
     assert.equal(a.run('createSnapshot().trace.x'), null);
+    move(2, 9);
+    assert.equal(traceCoordinates.textContent, 'x = 3\ny = 9' + (tool === 'tangentBtn' ? '\nk = 6' : ''));
+    move(2, 16.03);
+    assert.equal(a.run('currentTraceGeometry.point.y'), 16);
+    a.setting('showGrid', false);
+    move(2, 12.25);
+    assert.equal(traceCoordinates.textContent, 'x = 3,5\ny = 12,3' + (tool === 'tangentBtn' ? '\nk = 7' : ''));
+    a.setting('showGrid', true);
     move(3);
     assert.equal(a.run('currentTraceGeometry.point.x'), 3);
-    chart.emit('click', at(3));
+    chart.emit('click', at(2, 9));
     move(2);
     chart.emit('pointerleave');
     assert.equal(a.run('createSnapshot().trace.x'), 3);

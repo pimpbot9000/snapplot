@@ -2522,20 +2522,17 @@ function nearestTraceIntersection(x, target, layout) {
 
 function traceClickX(clickX, clickY, layout, chart, touch) {
   const tolerance = touch ? 12 : 4;
-  const { xMin, xMax, margin, plotW, fitFn, sy } = layout;
+  const { xMin, xMax, yMin, yMax, margin, plotW, plotH, fitFn, sy } = layout;
   const x = xMin + ((clickX - margin.left) / plotW) * (xMax - xMin);
-  if (!chart.showGrid) return x;
-  const tickX = traceGridTick(clickX, "x", layout, chart, tolerance);
-  if (!touch && tickX !== null) return tickX;
   const y = fitFn(x);
-  if (Number.isFinite(y) && clickY < sy(y) - 1e-6 && (touch || sy(y) - clickY <= tolerance)) {
-    const target = traceGridTick(clickY, "y", layout, chart, tolerance);
-    if (target === null || Math.abs(sy(target) - sy(y)) < 1e-6) return x;
-    const crossing = nearestTraceIntersection(x, target, layout);
-    // A nearly horizontal fit can intersect a nearby grid line far from the pointer.
-    return crossing !== null && (touch || Math.abs(layout.sx(crossing) - clickX) <= tolerance) ? crossing : x;
+  // Choose the tracking axis before snapping, even directly over a vertical grid line.
+  if (Number.isFinite(y) && clickY < sy(y) - 1e-6) {
+    const pointerY = yMin + ((margin.top + plotH - clickY) / plotH) * (yMax - yMin);
+    const target = chart.showGrid ? traceGridTick(clickY, "y", layout, chart, tolerance) ?? pointerY : pointerY;
+    if (Math.abs(sy(target) - sy(y)) < 1e-6) return x;
+    return nearestTraceIntersection(x, target, layout) ?? x;
   }
-  return tickX ?? x;
+  return chart.showGrid ? traceGridTick(clickX, "x", layout, chart, tolerance) ?? x : x;
 }
 
 function tracePointerX(event) {
