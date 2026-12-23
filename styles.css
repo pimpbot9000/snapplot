@@ -1869,7 +1869,7 @@
       bottom: 0;
       width: var(--rex-size);
       height: var(--rex-height);
-      background: url("assets/trex-transparent.png") center top / 100% auto no-repeat;
+      background: url("assets/trex-transparent.webp") center top / 100% auto no-repeat;
       pointer-events: none;
       z-index: 1;
     }
