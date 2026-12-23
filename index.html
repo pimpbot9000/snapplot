@@ -2993,7 +2993,7 @@ function setupAxisDialog() {
     dialog.showModal();
     if (edit) {
       draft.focus();
-      draft.select();
+      draft.selectionStart = draft.selectionEnd = draft.value.length;
     } else {
       picker.children[0].focus();
     }
