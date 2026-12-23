@@ -173,7 +173,8 @@
     display: grid;
     --axis-width: 280px;
     --data-width: 340px;
-    --data-column: calc(var(--data-width) + var(--page-gutter) / 2);
+    --data-extra: 12px;
+    --data-column: calc(var(--data-width) + var(--page-gutter) / 2 + var(--data-extra));
     grid-template-columns: var(--axis-width) minmax(0, 1fr) var(--data-column);
     gap: 14px;
     overflow: hidden;
@@ -504,6 +505,11 @@
     .chart-panel { container-type: size; }
     .chart-toolbar, .chart-footer { z-index: 1; }
     .chart-wrap { left: -8px; margin-block: -8px -12px; }
+
+    /* Take the extra space from the plot's left gutter when it fits. */
+    @container (min-aspect-ratio: 11/10) {
+      .chart-wrap { width: calc(100% - var(--data-extra)); }
+    }
 
     /* Wide panels have room for the corner controls beside the plot. */
     @container (min-aspect-ratio: 13/10) {
