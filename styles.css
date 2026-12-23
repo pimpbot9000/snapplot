@@ -1780,9 +1780,10 @@
   @media screen and (min-width: 1051px) {
     [data-theme="mordor"] .axis-panel-shell {
       --rider-size: min(105vh, 47vw, 960px);
-      margin-bottom: calc(var(--rider-size) * 0.25);
+      margin-bottom: calc(var(--rider-size) * 0.19);
     }
-    [data-theme="mordor"] .controls { padding-bottom: calc(var(--rider-size) * 0.18 + 16px); }
+    [data-theme="mordor"] .controls { padding-bottom: calc(var(--rider-size) * 0.24 + 16px); }
+    [data-theme="mordor"] .axis-collapse-handle { z-index: 0; }
     [data-theme="mordor"] .axis-panel-shell::after {
       content: "";
       position: fixed;
