@@ -408,7 +408,7 @@ const THEMES = {
   "tone": "dark",
   "brandName": "FuzzPlot",
   "showCopyOptions": true,
-  "slogan": "A system of plots interlinked within plots interlinked.",
+  "slogan": "Do androids dream of electric sheep?",
   "palette": {
     "background": colors["panel"],
     "minor": "#102f3e",
