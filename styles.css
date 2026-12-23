@@ -1742,21 +1742,8 @@
   }
 
   
-  [data-theme="mordor"] body::after,
-  [data-theme="mordor"] body::before {
-    content: "";
-    position: fixed;
-    inset: 0 auto 0 72%;
-    width: 100%;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--bg) url("assets/mordor.webp") center top / 100% 100% no-repeat;
-    transform: translateX(-72%) scaleX(-1);
-  }
-  /* Keep the landscape mirrored, but show the entire tower in its original orientation. */
-  [data-theme="mordor"] body::after {
-    transform: translateX(-28%);
-    mask-image: radial-gradient(ellipse 10% 110% at 28% 80%, black 57%, transparent);
+  [data-theme="mordor"] body {
+    background: var(--bg) url("assets/mordor.webp") 72% top / 100% 100% no-repeat fixed;
   }
   [data-theme="mordor"] :is(h1, .tagline, .axis-group legend, .data-header-row > strong, #fitHeading) {
     font-family: Georgia, "Times New Roman", serif;
@@ -1814,8 +1801,7 @@
     }
   }
   @media (max-width: 1050px) {
-    [data-theme="mordor"] body::before,
-    [data-theme="mordor"] body::after { width: max(100%, calc(100vh * 1000 / 414)); }
+    [data-theme="mordor"] body { background-size: cover; }
   }
 
   @media (prefers-reduced-motion: reduce) {
