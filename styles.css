@@ -488,6 +488,10 @@
   }
 
   @media screen and (min-width: 1051px) {
+    .table-scroll { display: flex; flex-direction: column; }
+    .table-scroll > * { flex-shrink: 0; }
+    .series-fit-controls { flex-grow: 1; }
+    .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
     .chart-footer .share-button { width: 26px; height: 26px; min-height: 26px; padding: 0; }
     .chart-footer .share-button svg { width: 14px; height: 14px; }
