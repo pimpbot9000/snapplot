@@ -173,8 +173,8 @@
     display: grid;
     --axis-width: 280px;
     --data-width: 340px;
-    --data-extra: 12px;
-    --data-column: calc(var(--data-width) + var(--page-gutter) / 2 + var(--data-extra));
+    --data-extra: calc(12px + var(--page-gutter) / 2);
+    --data-column: calc(var(--data-width) + var(--data-extra));
     grid-template-columns: var(--axis-width) minmax(0, 1fr) var(--data-column);
     gap: 14px;
     overflow: hidden;
@@ -494,7 +494,6 @@
   }
 
   @media screen and (min-width: 1051px) {
-    .wrap { padding-right: calc(var(--page-gutter) / 2); }
     .table-scroll { display: flex; flex-direction: column; }
     .table-scroll > * { flex-shrink: 0; }
     .series-fit-controls { flex-grow: 1; }
