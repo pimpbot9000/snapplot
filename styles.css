@@ -1191,7 +1191,6 @@
   }
   [data-theme="barbie"] .chart-panel { background: var(--panel); }
   [data-theme="barbie"] canvas { background: var(--panel); }
-  [data-theme="barbie"] .chart-footer { background: rgba(255, 249, 253, 0.96); }
   [data-theme="barbie"] .copy-button,
   [data-theme="barbie"] .symbol-toggle {
     color: #ffffff;
@@ -1289,7 +1288,6 @@
   [data-theme="geoplot99"] .data-panel thead th { background: #dddddd; color: var(--text); }
   [data-theme="geoplot99"] .data-panel tbody .delete { color: var(--danger); }
   [data-theme="geoplot99"] canvas { background: #ffffff; }
-  [data-theme="geoplot99"] .chart-footer { background: var(--button); }
   [data-theme="geoplot99"] :where(button, input, select, textarea):focus-visible {
     outline: 1px dotted var(--text);
     outline-offset: -4px;
@@ -1336,7 +1334,6 @@
   [data-theme-tone="dark"] .add-series-extra:hover,
   [data-theme-tone="dark"] .data-panel input.data-input:focus { background: var(--button-hover); }
   [data-theme-tone="dark"] .trace-button.active { background: var(--accent-soft); color: var(--accent); outline-color: var(--accent); }
-  [data-theme-tone="dark"] .chart-footer { background: rgba(9, 30, 41, 0.96); }
   [data-theme-tone="dark"] .grid-warning:not(:empty),
   [data-theme-tone="dark"] .delete,
   [data-theme-tone="dark"] .data-panel tbody .delete:hover,
@@ -1424,7 +1421,6 @@
   [data-theme="matrix"] .data-panel { background: rgba(3, 16, 9, 0.70); }
   [data-theme="matrix"] .chart-panel { background: rgba(3, 16, 9, 0.8); }
   [data-theme="matrix"] canvas { background: transparent; }
-  [data-theme="matrix"] .chart-footer { background: transparent; }
   [data-theme="matrix"] .axis-group legend,
   [data-theme="matrix"] .data-header-row > strong,
   [data-theme="matrix"] #fitHeading {
@@ -1449,7 +1445,6 @@
   [data-theme="c64"] .tagline { color: var(--line); font-size: 11px; }
   [data-theme="c64"] .panel { border: 4px solid var(--line); border-radius: 0; box-shadow: none; }
   [data-theme="c64"] .chart-panel { border-color: var(--line); }
-  [data-theme="c64"] .chart-footer { background: var(--surface); }
   [data-theme="c64"] .axis-group legend,
   [data-theme="c64"] .data-header-row > strong,
   [data-theme="c64"] #fitHeading {
@@ -1569,7 +1564,6 @@
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) select:disabled,
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) tr.ignored-row td,
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) tr.ignored-row td input[type="text"] { background: var(--dos-disabled); color: var(--dos-muted); }
-  :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-footer { background: var(--bg); }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-panel { border-color: var(--dos-border); }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .grid-warning:not(:empty),
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .delete,
@@ -1590,7 +1584,6 @@
   [data-theme="dark"] .brand-logo { color: var(--accent); }
   [data-theme="dark"] .tagline { color: var(--muted); }
   [data-theme="dark"] .chart-panel { border-color: var(--line); }
-  [data-theme="dark"] .chart-footer { background: rgba(11, 32, 43, 0.96); }
   [data-theme="dark"] input:disabled,
   [data-theme="dark"] select:disabled,
   [data-theme="dark"] tr.ignored-row td,
@@ -1630,7 +1623,6 @@
     box-shadow: inset 0 0 16px #d887f13d, 0 0 9px #8ddfff4d;
   }
   [data-theme="kpop"] canvas { background: #fbf2ff; }
-  [data-theme="kpop"] .chart-footer { background: rgba(251, 242, 255, 0.96); }
   [data-theme="kpop"] .chart-panel .copy-status { color: #684981; }
   [data-theme="kpop"] .copy-button,
   [data-theme="kpop"] .symbol-toggle {
@@ -1691,7 +1683,6 @@
     border-radius: 3px;
     padding: 6px;
   }
-  [data-theme="plotmaxxing"] .chart-footer { background: transparent; }
   [data-theme="plotmaxxing"] .axis-group legend,
   [data-theme="plotmaxxing"] .data-header-row > strong {
     color: #f3f5f7;
@@ -1765,7 +1756,6 @@
     box-shadow: inset 0 0 0 2px #f4d781, inset 0 0 0 3px #8b6c31;
   }
   [data-theme="middle-earth"] canvas { background: #f6e7be; }
-  [data-theme="middle-earth"] .chart-footer { background: rgba(246, 231, 190, 0.96); }
   [data-theme="middle-earth"] .chart-panel .copy-status { color: #685128; }
   [data-theme="middle-earth"] .copy-button,
   [data-theme="middle-earth"] .symbol-toggle { background: linear-gradient(#344126, #182b1a); border-color: #ac8a3d; color: #f3d57b; }
@@ -1861,7 +1851,6 @@
   [data-theme="jurassic-plot"] .chart-panel {
     background: linear-gradient(#211a2999, #17201666);
   }
-  [data-theme="jurassic-plot"] .chart-footer { background: var(--panel); }
   [data-theme="jurassic-plot"] :is(.controls, .table-scroll, .series-tabs) {
     scrollbar-color: var(--line) transparent;
   }
@@ -2018,7 +2007,6 @@
   [data-theme="gta6"] .axis-collapse-handle { bottom: var(--gta-panel-reserve); }
   [data-theme="gta6"] .axis-group legend,
   [data-theme="gta6"] #fitHeading { color: #73ded0; }
-  [data-theme="gta6"] .chart-footer { background: #21172ef5; }
   [data-theme="gta6"] input:disabled,
   [data-theme="gta6"] select:disabled,
   [data-theme="gta6"] tr.ignored-row td,
