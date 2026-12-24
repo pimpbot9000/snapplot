@@ -105,7 +105,7 @@ const THEMES = {
   "tone": "dark",
   "brandName": "Jurassic Plot",
   "showCopyOptions": true,
-  "slogan": "“ROAR!” – T.Rex, Jurassic Park (1993)",
+  "slogan": "“ROAR!”\n– T.Rex, Jurassic Park (1993)",
   "transparentChart": true,
   "palette": {
     "background": colors.panel,
