@@ -1892,8 +1892,8 @@
   [data-theme="barbie"] .axis-panel-shell {
     --doll-page-inset: clamp(16px, 2.5vw, 48px);
     --doll-bottom-inset: 18px;
-    --doll-height: clamp(200px, min(38vh, 24vw), 380px);
-    --doll-panel-reserve: calc(var(--doll-height) * 0.8);
+    --doll-height: clamp(200px, min(36vh, 24vw), 390px);
+    --doll-panel-reserve: calc(var(--doll-height) - var(--doll-bottom-inset));
     display: flex;
     flex-direction: column;
     padding-bottom: var(--doll-panel-reserve);
@@ -1919,14 +1919,14 @@
     left: calc(-1 * var(--doll-page-inset));
     bottom: calc(-1 * var(--doll-bottom-inset));
     height: var(--doll-height);
-    aspect-ratio: 875 / 735;
-    background: url("assets/barbie-doll.webp?v=2") left bottom / contain no-repeat;
+    aspect-ratio: 783 / 1000;
+    background: url("assets/barbie-doll.webp?v=3") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
-    filter: drop-shadow(0 0 8px #ffe3f2aa) drop-shadow(0 4px 10px #7a174640);
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ff5fb8) drop-shadow(0 0 20px #ff2fa3b3);
   }
-  [data-theme="barbie"] .controls { height: auto; flex: 1 1 0; padding-bottom: 48px; }
-  /* Keep the button above the hat. */
+  [data-theme="barbie"] .controls { height: auto; flex: 1 1 0; padding-bottom: 12px; }
+  /* Keep the button above the speech bubble. */
   [data-theme="barbie"] .axis-collapse-handle { bottom: calc(var(--doll-height) - var(--doll-bottom-inset) + 6px); }
   @media screen and (min-width: 1051px) and (max-height: 800px) {
     [data-theme="barbie"] .axis-panel-shell { --doll-page-inset: clamp(12px, 2vw, 28px); --doll-bottom-inset: 8px; }
