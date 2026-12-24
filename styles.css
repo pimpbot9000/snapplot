@@ -1214,7 +1214,6 @@
     content: "♡ ";
     color: var(--accent);
   }
-  [data-theme="barbie"] .tagline { color: #95416d; }
   [data-theme="barbie"] .tagline::after { content: " ♡"; color: var(--accent); }
   [data-theme="barbie"] .panel {
     border-color: #e681bb;
@@ -1879,7 +1878,7 @@
   }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-header-row button { font-size: 14px; }
 
-  [data-theme="barbie"] :is(.brand-logo, .tagline),
+  [data-theme="barbie"] .brand-logo,
   [data-theme="barbie"] h1::after { display: none; }
   [data-theme="barbie"] .theme-logo {
     height: 64px;
@@ -1889,6 +1888,8 @@
     object-position: left center;
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
+  [data-theme="barbie"] .brand-text { flex-direction: row; align-items: center; gap: 14px; }
+  [data-theme="barbie"] .tagline { color: #7a1746; font: italic bold 16px Georgia, serif; white-space: pre-line; }
   [data-theme="barbie"] .axis-panel-shell {
     --doll-page-inset: clamp(16px, 2.5vw, 48px);
     --doll-bottom-inset: 18px;
