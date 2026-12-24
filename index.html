@@ -2376,18 +2376,25 @@ async function writeClipboardPayload({ plainText, htmlTable, image }) {
   return "text";
 }
 
+// Wide enough to stay sharp across a document page; SVG covers print quality.
+const COPY_IMAGE_MIN_WIDTH = 1400;
+
 async function createChartImage(theme = activeTheme) {
   await ensureThemeFont(theme);
   await ensureThemeMarker(theme);
   if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error(t("error.theme"));
   const viewport = chartViewport();
   const output = document.createElement("canvas");
-  output.width = viewport.pixelWidth;
-  output.height = viewport.pixelHeight;
+  // Same layout as on screen, drawn with more pixels when the screen has few.
+  const enlarge = Math.max(1, COPY_IMAGE_MIN_WIDTH / viewport.pixelWidth);
+  output.width = Math.round(viewport.pixelWidth * enlarge);
+  output.height = Math.round(viewport.pixelHeight * enlarge);
   const outputContext = output.getContext("2d");
   outputContext.setTransform(output.width / viewport.cssWidth, 0, 0, output.height / viewport.cssHeight, 0, 0);
   // The export is opaque, including light mode, and never redraws the visible canvas.
   const palette = { ...CHART_PALETTES[theme], background: CHART_PALETTES[theme].background || "#ffffff" };
+  // Canvas shadows ignore the transform, so enlarge the glow separately.
+  if (palette.glow) palette.glow *= enlarge;
   renderChart(outputContext, { ...viewport, centerPlot: true }, appState.chart, appState.series.map(prepareSeries),
     appState.activeSeriesId, appState.trace, palette);
   const blob = await new Promise(resolve => output.toBlob(resolve, "image/png"));

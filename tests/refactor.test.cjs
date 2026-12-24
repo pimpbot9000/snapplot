@@ -281,8 +281,8 @@ for (const button of ["copyChartBtn", "copyChartLightBtn"]) test(button + ' ligh
     assert.equal(a.run('activeTheme'), theme);
     assert.equal(a.elements.xStep.value, '0.001');
     assert.equal(a.elements.chartCopyStatus.textContent, 'Kopioitu!');
-    assert.equal(a.exportCanvases[0].width, 1320);
-    assert.equal(a.exportCanvases[0].height, 1200);
+    assert.equal(a.exportCanvases[0].width, 1400);
+    assert.equal(a.exportCanvases[0].height, 1273);
     for (const color of ['#ffffff', '#2563eb', '#111827']) {
       assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
     }
@@ -2860,4 +2860,15 @@ test('fitted curves reach the edges of the plot', () => {
   const flat = draw('x => 20 + (x > 5 ? 1e-13 : 0)');
   assert.equal(flat.length, 401);
   assert(flat.every(c => c[2] <= 20));
+});
+
+test('copied image is enlarged on small screens and never reduced on sharp ones', async () => {
+  for (const [ratio, width] of [[1, 1400], [3, null]]) {
+    const a = boot();
+    a.run(`window.devicePixelRatio = ${ratio}`);
+    const screen = a.run('chartViewport().pixelWidth');
+    await a.run('createChartImage("cyberpunk")');
+    assert.equal(a.exportCanvases.at(-1).width, width ?? screen);
+    assert(width ? screen < width : screen > 1400);
+  }
 });
