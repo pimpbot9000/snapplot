@@ -1883,6 +1883,7 @@
     object-position: left center;
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
+  /* Hides the former <img> on cached copies of the page. */
   .barbie-doll { display: none; }
   [data-theme="barbie"] .axis-panel-shell {
     --doll-page-inset: clamp(16px, 2.5vw, 48px);
@@ -1907,14 +1908,15 @@
     pointer-events: none;
   }
   [data-theme="barbie"] .axis-panel-shell[hidden] :is(.controls, .axis-collapse-handle) { display: none; }
-  [data-theme="barbie"] .barbie-doll {
-    display: block;
+  /* A CSS background, so a cached older stylesheet cannot show the picture unstyled. */
+  [data-theme="barbie"] .axis-panel-shell::before {
+    content: "";
     position: absolute;
     left: calc(-1 * var(--doll-page-inset));
     bottom: calc(-1 * var(--doll-bottom-inset));
-    width: auto;
-    max-width: none;
     height: var(--doll-height);
+    aspect-ratio: 875 / 735;
+    background: url("assets/barbie-doll.webp") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
     filter: drop-shadow(0 4px 8px #7a174655);
