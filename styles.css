@@ -1914,10 +1914,10 @@
     bottom: calc(-1 * var(--doll-bottom-inset));
     height: var(--doll-height);
     aspect-ratio: 875 / 735;
-    background: url("assets/barbie-doll.webp") left bottom / contain no-repeat;
+    background: url("assets/barbie-doll.webp?v=2") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
-    filter: drop-shadow(0 4px 8px #7a174655);
+    filter: drop-shadow(0 0 8px #ffe3f2aa) drop-shadow(0 4px 10px #7a174640);
   }
   [data-theme="barbie"] .controls { height: auto; flex: 1 1 0; padding-bottom: 48px; }
   /* Keep the button above the hat. */
