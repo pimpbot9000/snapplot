@@ -589,7 +589,7 @@ test('cyberpunk activates from the URL and changing themes preserves data and se
   const a = boot('index.html', 'https://example.test/#cyberpunk');
   await a.run('startupReady');
   assert.equal(a.run('document.documentElement.getAttribute("data-theme")'), 'cyberpunk');
-  assert.equal(a.elements.slogan.textContent, "A system of plots interlinked within plots interlinked.");
+  assert.equal(a.elements.slogan.textContent, "Do androids dream of electric sheep?");
   a.input(0, 'x', '1'); a.input(0, 'y', '2');
   a.input(1, 'x', '2'); a.input(1, 'y', '4');
   a.setting('fitType', 'linear');
@@ -1103,14 +1103,11 @@ async function baseline(file) {
   const a = boot(file), results = {};
   const snapshot = name => {
     a.commands.length = 0; a.run('draw()');
-    // Titles intentionally moved 8px toward the axes. Validate that change,
-    // then normalize their coordinates for the original rendering comparison.
+    // Check the title positions directly; the drawing hash alone would not show what moved.
     const xTitle = a.commands.filter(c => c[0] === 'fillText').at(-2);
     const yTitlePosition = a.commands.filter(c => c[0] === 'translate').at(-1);
-    assert.equal(xTitle[3], 580);
-    assert.equal(yTitlePosition[1], 30);
-    xTitle[3] += 8;
-    yTitlePosition[1] -= 8;
+    assert.equal(xTitle[3], 588);
+    assert.equal(yTitlePosition[1], 22);
     results[name] = {
       drawing: createHash('sha256').update(JSON.stringify(a.commands)).digest('hex'),
       equation: a.elements.fitEquation.textContent,

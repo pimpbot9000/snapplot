@@ -1,86 +1,86 @@
 {
   "empty": {
-    "drawing": "1cdeda758bea514eec2aa0277a6f82dfab16c171978b1f5d5776e224aabefd6a",
+    "drawing": "aad4efa500668f25bf7f672a71cdc9f08d1c51f5cb6418a38db23fb349e73bd1",
     "equation": "",
     "warning": ""
   },
   "none": {
-    "drawing": "403dae9194c1f7095941fcb129461dfe784be8448256a96a6a6827a4fd27ac64",
+    "drawing": "13f872312447a797f1431e4f03fa381fcbbbc1d60d43586db44994022b30b39c",
     "equation": "",
     "warning": ""
   },
   "linear": {
-    "drawing": "276b424af280b7994c0ab5d6a0b13ab0226542c67617f64300672180941751dd",
+    "drawing": "03a5d86e65a4284212a96ce3a1ee8f25e3e6c88d23cdcc79e61598c7d8fc6ec8",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "proportional": {
-    "drawing": "857b383c5e4e44035211e329d123799fe72409996c9e52c78e72fbfa880eaee4",
+    "drawing": "72d1134cf4e3c66e16dc1aee9825f20cccd540e7d234803d08466acb479bd285",
     "equation": "y = 2,27x",
     "warning": ""
   },
   "quadratic": {
-    "drawing": "c61d69d7dcb2f46ef880dd7001e8044b3bd16a3c8cbb389ab1f54580265a506b",
+    "drawing": "6e80200721de9cac9de75dae6b68f8fbb0e6000c65cae8721e63bce1556d4042",
     "equation": "y = 0,516x²",
     "warning": ""
   },
   "quadraticGeneral": {
-    "drawing": "94d1fdb19005c7d0e16763d5eb402df379c2200fc56bb2bca8453b982270b389",
+    "drawing": "94259c73a7d2c588e8334ee7bcb942bf1ffcac6aa06943ccf8f6a39edb8c90f0",
     "equation": "y = 2,07e-15x² + 2x + 1",
     "warning": ""
   },
   "cubic": {
-    "drawing": "901faa246c0f236dd5fdabcd557577c0b90aa1b7051d0e37165e4b789dcfbcd1",
+    "drawing": "31768529bde2e5225edce1e9f3adfa6aa32839e1aaa70db32372234efc58de11",
     "equation": "y = −8,6e-15x³ + 8,09e-14x² + 2x + 1",
     "warning": ""
   },
   "exponentialE": {
-    "drawing": "51ffec5d756c3fdbeae382f04b11056c0542bb10586cab0d361f92131ac68305",
-    "equation": "y = 2,44e^(0,319x)",
+    "drawing": "1ec9d139a82694bfbc8570c6c988ea3ebb86730dd7ccc53bad32b90de28083d2",
+    "equation": "y = 2,44e⁽⁰˒³¹⁹ˣ⁾",
     "warning": ""
   },
   "exponentialQ": {
-    "drawing": "54601c3b911378bd8460f9551fd0e1f759a9070938bedf4f95b8c410335e72c2",
-    "equation": "y = 2,44·1,38^x",
+    "drawing": "877f840c9c997f027c242d5a3613a46b2a408b6bb86c7f47feeb6bb6ce0a7ea5",
+    "equation": "y = 2,44·1,38ˣ",
     "warning": ""
   },
   "sqrt": {
-    "drawing": "cd90ba92587ab8b89c5af5ea2d9c68b221d1cc58c0d0959b3483303172e35797",
+    "drawing": "655e12e5426b8b880281f11ac49409d3a0250982d7cf729148062eed9a34e9de",
     "equation": "y = 4,32√x",
     "warning": ""
   },
   "inverse": {
-    "drawing": "42c3366cd3916008b02b627b99ee0421bbd0dcf34ebd3f56464716eb4db1baf5",
+    "drawing": "bcd75db70f3046245740b1d0996ac7037bf71af367871a8b22efa6361e4c7c12",
     "equation": "y = 8,39/x",
     "warning": ""
   },
   "quadratic-origin": {
-    "drawing": "fe6e5a882aa57a9e9c124f68f922c08706425b0b19cd51fab2d8d0ca2807dac2",
+    "drawing": "e3ceacb5b295cfe2fd2f624698350ea954d59c757499c28bacf3a6122b5827a2",
     "equation": "y = −0,109x² + 2,72x",
     "warning": ""
   },
   "cubic-origin": {
-    "drawing": "0e2b78827194de90597d7c6531deb5a16d1d96daaa36ac4228454be37bf9a644",
+    "drawing": "4a02389a7838979fb628fb16992aa25867091425566c0854bcd6d49eff3748e0",
     "equation": "y = 0,0482x³ − 0,455x² + 3,27x",
     "warning": ""
   },
   "equation": {
-    "drawing": "dc4358c7c079791d3afedcfb6047688ca3cd37693d1dc4cbcaedb7c65db24d6f",
+    "drawing": "09785642748cfd81fd5355563e1e1df2952f4c0789204e1f63fe39f312659f04",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "ignored": {
-    "drawing": "327e0278bfd73fad91e34f22b55d67f03f95e317d17f1d7ff93760416bb9e120",
+    "drawing": "c0f687c851a3f2f9055f7fc1ba2bb20409f18caba064692977d709951a90fd57",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "trace": {
-    "drawing": "962780192ca352bf33ab5bb29876a45a319ce0d996e6b0f84c700cbca70ba85c",
+    "drawing": "fd9fb57b634d3f6d77358024225830a3651c277b56758d35f7b0844f82641708",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "minor-grid": {
-    "drawing": "15eb879bba72450951aaa15d04e4e7df1dc2483d0af64194d11c32d1877c18fa",
+    "drawing": "8dc2f9d8e3eb8b9b802a5459261f88ff5a74867ce298e5ce36dd129847432855",
     "equation": "y = 2x + 1",
     "warning": ""
   },
