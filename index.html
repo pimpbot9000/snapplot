@@ -7,8 +7,8 @@
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=4"></script>
-<link rel="stylesheet" href="styles.css?v=4">
+<script src="themes.js?v=5"></script>
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 
 <body>
@@ -426,10 +426,10 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=4"></script>
-<script src="i18n.js?v=4"></script>
-<script src="slogans.js?v=4"></script>
-<script src="svg-export.js?v=4"></script>
+<script src="locales/catalog.js?v=5"></script>
+<script src="i18n.js?v=5"></script>
+<script src="slogans.js?v=5"></script>
+<script src="svg-export.js?v=5"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -676,7 +676,9 @@ function pasteDataCells(event, row, column, series) {
     renderDataTable(series);
     refreshAfterEdit();
     focusDataCell(rowIndex + cells.length - 1, column + cells[cells.length - 1].length - 1);
-    setCopyStatus("tableCopyStatus", t("status.pasted"), { timeout: 1800 });
+    if (cells.some(values => values.some(unreadableNumber))) {
+      setCopyStatus("tableCopyStatus", t("status.pastedUnreadable"), { error: true });
+    } else setCopyStatus("tableCopyStatus", t("status.pasted"), { timeout: 1800 });
   } catch (error) {
     setCopyStatus("tableCopyStatus", error.message, { error: true });
   }
@@ -716,8 +718,12 @@ function renderDataRow(row, series) {
     inp.addEventListener("input", () => {
       row.xText = xInput.value;
       row.yText = yInput.value;
+      // Do not flag a half-typed number such as "-"; blur checks the finished text.
+      if (!unreadableNumber(inp.value)) markUnreadableCell(inp);
       refreshAfterEdit();
     });
+    inp.addEventListener("blur", () => markUnreadableCell(inp));
+    markUnreadableCell(inp);
 
     inp.addEventListener("keydown", event => navigateDataCell(event, row, column, series));
     inp.addEventListener("paste", event => pasteDataCells(event, row, column, series));
@@ -734,6 +740,21 @@ function renderDataRow(row, series) {
   body.appendChild(tr);
 }
 
+function unreadableNumber(text) {
+  return text.trim() !== "" && !Number.isFinite(parseNum(text));
+}
+
+function markUnreadableCell(input) {
+  const unreadable = unreadableNumber(input.value);
+  if (unreadable === (input.getAttribute("aria-invalid") === "true")) return;
+  if (unreadable) {
+    input.setAttribute("aria-invalid", "true");
+    I18n.bind(input, "row.unreadable", {}, "title");
+  } else {
+    for (const name of ["aria-invalid", "title", "data-i18n-title"]) input.removeAttribute(name);
+  }
+}
+
 function usesDecimalPoint(value) {
   return /\.\d/.test(value) && Number.isFinite(parseNum(value));
 }
@@ -741,7 +762,10 @@ function usesDecimalPoint(value) {
 function parseNum(v) {
   if (v == null) return NaN;
 
-  const s = String(v).trim();
+  // Spreadsheets and Word use a real minus sign and spaces between thousands.
+  const s = String(v).trim().replace(/[\u2212\u2013]/g, "-")
+    .replace(/^([+-]?)\s+(?=[\d.,])/, "$1")
+    .replace(/^[+-]?\d{1,3}(?:\s\d{3})+(?!\d)/, digits => digits.replace(/\s/g, ""));
   if (s === "") return NaN;
 
   return Number(s.replace(",", "."));
@@ -796,33 +820,38 @@ function fmt(n, significantDigits = 3) {
 
 
 
-function solveLinearSystem(A, b) {
-  const n = A.length;
-  const M = A.map((row, i) => [...row, b[i]]);
-
-  for (let col = 0; col < n; col++) {
-    let pivot = col;
-    for (let r = col + 1; r < n; r++) {
-      if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
-    }
-
-    if (Math.abs(M[pivot][col]) < 1e-12) return null;
-
-    [M[col], M[pivot]] = [M[pivot], M[col]];
-
-    const p = M[col][col];
-    for (let c = col; c <= n; c++) M[col][c] /= p;
-
-    for (let r = 0; r < n; r++) {
-      if (r === col) continue;
-      const factor = M[r][col];
-      for (let c = col; c <= n; c++) {
-        M[r][c] -= factor * M[col][c];
+// Least squares by orthogonalizing the basis columns. Unlike normal equations,
+// this keeps its accuracy when the columns are nearly parallel.
+function solveLeastSquares(columns, values) {
+  const n = columns.length;
+  const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+  const Q = [], R = Array.from({ length: n }, () => Array(n).fill(0));
+  let residual = [...values];
+  const projected = [];
+  for (let j = 0; j < n; j++) {
+    let column = [...columns[j]];
+    const originalNorm = Math.sqrt(dot(column, column));
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < j; i++) {
+        const amount = dot(Q[i], column);
+        R[i][j] += amount;
+        column = column.map((value, k) => value - amount * Q[i][k]);
       }
     }
+    const norm = Math.sqrt(dot(column, column));
+    if (!(norm > originalNorm * 1e-12)) return null;
+    R[j][j] = norm;
+    Q.push(column.map(value => value / norm));
+    projected[j] = dot(Q[j], residual);
+    residual = residual.map((value, k) => value - projected[j] * Q[j][k]);
   }
-
-  return M.map(row => row[n]);
+  const result = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    let value = projected[i];
+    for (let j = i + 1; j < n; j++) value -= R[i][j] * result[j];
+    result[i] = value / R[i][i];
+  }
+  return result;
 }
 
 
@@ -882,33 +911,45 @@ function setFitMessage(element, text) {
   element.style.color = text.startsWith(t("error.prefix")) ? "#dc2626" : "";
 }
 
+// Fit in t = (x - center) / scale, where |t| <= 1, so the size of the x values
+// (years, micrometres) does not affect accuracy. Shifting needs a constant term.
 function fitPolynomialPowers(data, powers) {
   if (data.length < powers.length) return null;
 
-  const size = powers.length;
-  const A = Array.from({ length: size }, () => Array(size).fill(0));
-  const b = Array(size).fill(0);
+  // Scaling by a power of two adds no rounding error of its own.
+  const powerOfTwo = value => 2 ** Math.ceil(Math.log2(value));
+  const center = powers.includes(0) ? data.reduce((sum, p) => sum + p.x, 0) / data.length : 0;
+  const scale = powerOfTwo(data.reduce((max, p) => Math.max(max, Math.abs(p.x - center)), 0));
+  const yScale = powerOfTwo(data.reduce((max, p) => Math.max(max, Math.abs(p.y)), 0)) || 1;
+  if (!scale || !Number.isFinite(scale) || !Number.isFinite(yScale)) return null;
 
-  for (const point of data) {
-    for (let i = 0; i < size; i++) {
-      const pi = powers[i];
-      b[i] += point.y * point.x ** pi;
+  const scaled = solveLeastSquares(
+    powers.map(power => data.map(p => ((p.x - center) / scale) ** power)),
+    data.map(p => p.y / yScale)
+  // Remove rounding noise, so 3.125 stays 3.125 and a missing term is exactly zero.
+  )?.map(value => Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(15)));
+  if (!scaled) return null;
 
-      for (let j = 0; j < size; j++) {
-        A[i][j] += point.x ** (pi + powers[j]);
-      }
-    }
-  }
-
-  const coeffs = solveLinearSystem(A, b);
-  if (!coeffs || !coeffs.every(Number.isFinite)) return null;
+  // Expand back to powers of x for the equation.
+  const coeffs = powers.map(power => {
+    let sum = 0, size = 0;
+    powers.forEach((from, i) => {
+      if (from < power) return;
+      let binomial = 1;
+      for (let k = 0; k < power; k++) binomial = binomial * (from - k) / (k + 1);
+      const term = scaled[i] * binomial * (-center / scale) ** (from - power);
+      sum += term;
+      size += Math.abs(term);
+    });
+    return Math.abs(sum) <= size * 1e-12 ? 0 : sum * yScale / scale ** power;
+  });
+  if (!coeffs.every(Number.isFinite)) return null;
 
   return {
     coeffs,
-    fn: x => coeffs.reduce(
-      (sum, coefficient, i) => sum + coefficient * x ** powers[i],
-      0
-    )
+    fn: x => yScale * scaled.reduce((sum, value, i) => sum + value * ((x - center) / scale) ** powers[i], 0),
+    derivative: x => yScale / scale * scaled.reduce((sum, value, i) =>
+      powers[i] ? sum + value * powers[i] * ((x - center) / scale) ** (powers[i] - 1) : sum, 0)
   };
 }
 
@@ -960,10 +1001,7 @@ function calculatePolynomialFit(data, powers, errorMessage) {
   const names = powers[0] === 1 ? ["k", "b"] : ["a", "b", "c", "d"];
   const variable = power => ({ 0: "", 1: "x", 2: "x²", 3: "x³" })[power];
   const model = "y = " + powers.map((power, i) => names[i] + variable(power)).join(" + ");
-  const derivative = powers[0] > 1 ? x => result.coeffs.reduce((sum, coefficient, i) => {
-    const power = powers[i];
-    return power ? sum + coefficient * power * x ** (power - 1) : sum;
-  }, 0) : null;
+  const derivative = powers[0] > 1 ? result.derivative : null;
   return { evaluate: result.fn, derivative, equation: formatPolynomial(result.coeffs, powers), error: null,
     model, parameters: Object.fromEntries(result.coeffs.map((value, i) => [names[i], value])) };
 }
@@ -1003,15 +1041,18 @@ function calculateExponentialFit(points, type) {
   const data = points.filter(p => p.y > 0);
   const failure = t("error.expDistinct");
   if (data.length < 2) return fitFailure(failure);
-  const n = data.length;
-  const sx = data.reduce((s, p) => s + p.x, 0);
-  const slny = data.reduce((s, p) => s + Math.log(p.y), 0);
-  const sxx = data.reduce((s, p) => s + p.x * p.x, 0);
-  const sxlny = data.reduce((s, p) => s + p.x * Math.log(p.y), 0);
-  const den = n * sxx - sx * sx;
-  if (!Number.isFinite(den) || Math.abs(den) <= 1e-12) return fitFailure(failure);
-  const b = (n * sxlny - sx * slny) / den;
-  const a = Math.exp((slny - b * sx) / n);
+  const meanX = data.reduce((sum, p) => sum + p.x / data.length, 0);
+  const meanLogY = data.reduce((sum, p) => sum + Math.log(p.y) / data.length, 0);
+  const scale = data.reduce((max, p) => Math.max(max, Math.abs(p.x - meanX)), 0);
+  if (data.every(p => p.x === data[0].x) || !Number.isFinite(scale)) return fitFailure(failure);
+  let numerator = 0, denominator = 0;
+  for (const p of data) {
+    const z = (p.x - meanX) / scale;
+    numerator += z * (Math.log(p.y) - meanLogY);
+    denominator += z * z;
+  }
+  const b = numerator / denominator / scale;
+  const a = Math.exp(meanLogY - b * meanX);
   const q = Math.exp(b);
   if (!Number.isFinite(a) || a <= 0 || !Number.isFinite(b) ||
       (type === "exponentialQ" && (!Number.isFinite(q) || q <= 0))) {
@@ -1146,7 +1187,7 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
       const num = sqrtData.reduce((s,p) => s + Math.sqrt(p.x)*p.y, 0);
       const den = sqrtData.reduce((s,p) => s + p.x, 0);
 
-      if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
+      if (den > 0 && Number.isFinite(num) && Number.isFinite(den)) {
         const k = num / den;
         if (!Number.isFinite(k)) return fitFailure(t("error.sqrtValues"));
         fitFn = x => k * Math.sqrt(x);
@@ -1160,20 +1201,22 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
   if (fitType === "inverse") {
     // y = k/x  ->  least squares in y = k*(1/x)
     // Any x = 0 makes the model undefined, so do not attempt the fit.
-    const hasZeroX = fitData.some(p => Math.abs(p.x) < 1e-12);
+    const hasZeroX = fitData.some(p => p.x === 0);
 
     if (hasZeroX) {
       fitFn = null;
       error = t("error.inverseZero");
     } else if (fitData.length >= 1) {
-      const num = fitData.reduce((s,p) => s + (1 / p.x) * p.y, 0);
-      const den = fitData.reduce((s,p) => s + 1 / (p.x * p.x), 0);
+      // Scale by the smallest |x| so very large and very small x values both work.
+      const unit = fitData.reduce((min, p) => Math.min(min, Math.abs(p.x)), Infinity);
+      const num = fitData.reduce((s,p) => s + (unit / p.x) * p.y, 0);
+      const den = fitData.reduce((s,p) => s + (unit / p.x) ** 2, 0);
 
-      if (den > 1e-12 && Number.isFinite(num) && Number.isFinite(den)) {
-        const k = num / den;
+      if (Number.isFinite(num) && Number.isFinite(den)) {
+        const k = num / den * unit;
         if (!Number.isFinite(k)) return fitFailure(t("error.inverseValues"));
         fitFn = x => {
-          if (Math.abs(x) < 1e-12) return NaN;
+          if (x === 0) return NaN;
           return k / x;
         };
         derivative = (x, y) => -y / x;
@@ -1928,55 +1971,87 @@ function drawAxisArrows(ctx, layout) {
   ctx.restore();
 }
 
+// A fit through values exactly on the axis limit may differ from it by rounding.
+function insideYRange({ yMin, yMax }, y) {
+  const tolerance = (yMax - yMin) * 1e-9;
+  return Number.isFinite(y) && y >= yMin - tolerance && y <= yMax + tolerance;
+}
+
 function drawFitCurve(ctx, layout, fitFn, color = "#111827", discontinuities = []) {
+  if (!fitFn) return;
   const { xMin, xMax, yMin, yMax, sx, sy } = layout;
-  if (fitFn) {
-    if (layout.palette?.glow) {
-      ctx.save();
-      ctx.shadowColor = color;
-      ctx.shadowBlur = layout.palette.glow;
+  const evaluate = x => {
+    try { return fitFn(x); } catch { return NaN; }
+  };
+  const inside = y => insideYRange(layout, y);
+  const plot = (method, { x, y }) => ctx[method](sx(x), sy(Math.max(yMin, Math.min(yMax, y))));
+  // Last visible point on the way from a visible point to one that is not.
+  const edge = (visible, hidden) => {
+    let a = visible, b = hidden.x;
+    for (let i = 0; i < 60; i++) {
+      const x = a.x + (b - a.x) / 2;
+      if (x === a.x || x === b) break;
+      const y = evaluate(x);
+      if (inside(y)) a = { x, y }; else b = x;
     }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    let started = false;
-    let previousX = xMin;
-    const samples = 400;
-    for (let i = 0; i <= samples; i++) {
-      const x = xMin + (xMax - xMin) * i / samples;
-      if (discontinuities.some(point => previousX < point && x >= point)) started = false;
-      previousX = x;
-
-      let y = NaN;
-      try {
-        y = fitFn(x);
-      } catch {
-        y = NaN;
-      }
-
-      if (Number.isFinite(y) && y >= yMin && y <= yMax) {
-        const px = sx(x), py = sy(y);
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else {
-          ctx.lineTo(px, py);
-        }
-      } else {
-        started = false;
-      }
+    return a;
+  };
+  // A steep curve can cross the whole plot between two samples.
+  const crossing = (from, to) => {
+    const rising = from.y < yMin && to.y > yMax;
+    if (!rising && !(from.y > yMax && to.y < yMin)) return null;
+    let a = from.x, b = to.x;
+    for (let i = 0; i < 60; i++) {
+      const x = a + (b - a) / 2;
+      const y = evaluate(x);
+      if (inside(y)) return { x, y };
+      if (!Number.isFinite(y) || x === a || x === b) return null;
+      if ((y < yMin) === rising) a = x; else b = x;
     }
-    ctx.stroke();
-    if (layout.palette?.glow) ctx.restore();
+    return null;
+  };
+
+  const samples = 400;
+  const xs = Array.from({ length: samples + 1 }, (_, i) => xMin + (xMax - xMin) * i / samples);
+  const breaks = discontinuities.filter(x => x >= xMin && x <= xMax);
+  const points = [...new Set([...xs, ...breaks])].sort((a, b) => a - b)
+    .map(x => ({ x, y: breaks.includes(x) ? NaN : evaluate(x) }));
+
+  if (layout.palette?.glow) {
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = layout.palette.glow;
   }
-
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  points.forEach((point, i) => {
+    const previous = points[i - 1];
+    if (inside(point.y)) {
+      if (!previous) plot("moveTo", point);
+      else {
+        if (!inside(previous.y)) plot("moveTo", edge(point, previous));
+        plot("lineTo", point);
+      }
+    } else if (previous && inside(previous.y)) {
+      plot("lineTo", edge(previous, point));
+    } else if (previous) {
+      const middle = crossing(previous, point);
+      if (middle) {
+        plot("moveTo", edge(middle, previous));
+        plot("lineTo", edge(middle, point));
+      }
+    }
+  });
+  ctx.stroke();
+  if (layout.palette?.glow) ctx.restore();
 }
 
 function tracePoint(layout, fitFn, trace) {
   if (!trace.enabled || trace.x == null || !fitFn) return null;
   const x = Math.max(layout.xMin, Math.min(layout.xMax, trace.x));
   const y = fitFn(x);
-  return Number.isFinite(y) && y >= layout.yMin && y <= layout.yMax ? { x, y } : null;
+  return insideYRange(layout, y) ? { x, y } : null;
 }
 
 // Limit the line in data coordinates so canvas and SVG share the same endpoints.

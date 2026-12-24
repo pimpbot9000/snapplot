@@ -10,37 +10,37 @@
     "warning": ""
   },
   "linear": {
-    "drawing": "03a5d86e65a4284212a96ce3a1ee8f25e3e6c88d23cdcc79e61598c7d8fc6ec8",
+    "drawing": "b82a2d9bb12eae525d359924a7e8f81b419aeaeee14d9c1a8d314f1224fda65f",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "proportional": {
-    "drawing": "72d1134cf4e3c66e16dc1aee9825f20cccd540e7d234803d08466acb479bd285",
+    "drawing": "a746f08e85d4223bf1c6f371d647a0cc667e81cae32690c4eb6aff8f27962de5",
     "equation": "y = 2,27x",
     "warning": ""
   },
   "quadratic": {
-    "drawing": "6e80200721de9cac9de75dae6b68f8fbb0e6000c65cae8721e63bce1556d4042",
+    "drawing": "341f346106c5b894eda36ff3014853a7c1586c30224a25f8c554804a33b5cd8f",
     "equation": "y = 0,516x²",
     "warning": ""
   },
   "quadraticGeneral": {
-    "drawing": "94259c73a7d2c588e8334ee7bcb942bf1ffcac6aa06943ccf8f6a39edb8c90f0",
-    "equation": "y = 2,07e-15x² + 2x + 1",
+    "drawing": "b82a2d9bb12eae525d359924a7e8f81b419aeaeee14d9c1a8d314f1224fda65f",
+    "equation": "y = 0x² + 2x + 1",
     "warning": ""
   },
   "cubic": {
-    "drawing": "31768529bde2e5225edce1e9f3adfa6aa32839e1aaa70db32372234efc58de11",
-    "equation": "y = −8,6e-15x³ + 8,09e-14x² + 2x + 1",
+    "drawing": "b82a2d9bb12eae525d359924a7e8f81b419aeaeee14d9c1a8d314f1224fda65f",
+    "equation": "y = 0x³ + 0x² + 2x + 1",
     "warning": ""
   },
   "exponentialE": {
-    "drawing": "1ec9d139a82694bfbc8570c6c988ea3ebb86730dd7ccc53bad32b90de28083d2",
+    "drawing": "86699e764d1babd55d403343e74143312f21624c35bf2a7e459d36b42d7edd16",
     "equation": "y = 2,44e⁽⁰˒³¹⁹ˣ⁾",
     "warning": ""
   },
   "exponentialQ": {
-    "drawing": "877f840c9c997f027c242d5a3613a46b2a408b6bb86c7f47feeb6bb6ce0a7ea5",
+    "drawing": "336b811a18d10191a439ad58021b558e109bce5ecbbc87e75430f755690f205c",
     "equation": "y = 2,44·1,38ˣ",
     "warning": ""
   },
@@ -50,37 +50,37 @@
     "warning": ""
   },
   "inverse": {
-    "drawing": "bcd75db70f3046245740b1d0996ac7037bf71af367871a8b22efa6361e4c7c12",
+    "drawing": "8e2dea7c7056d811a0792b81ef677cc56c0a357891d7f14dca2442ad615c741a",
     "equation": "y = 8,39/x",
     "warning": ""
   },
   "quadratic-origin": {
-    "drawing": "e3ceacb5b295cfe2fd2f624698350ea954d59c757499c28bacf3a6122b5827a2",
+    "drawing": "706506c17d0fb67c4ba6a6cb6865d08c5162bb429cb78064343435e18cf8cf9f",
     "equation": "y = −0,109x² + 2,72x",
     "warning": ""
   },
   "cubic-origin": {
-    "drawing": "4a02389a7838979fb628fb16992aa25867091425566c0854bcd6d49eff3748e0",
+    "drawing": "54f9249b55d15ce5d97911b591edd3a90e7f8492d4616ced45a1b50809da6226",
     "equation": "y = 0,0482x³ − 0,455x² + 3,27x",
     "warning": ""
   },
   "equation": {
-    "drawing": "09785642748cfd81fd5355563e1e1df2952f4c0789204e1f63fe39f312659f04",
+    "drawing": "1f3ebcf1088c978a58281333f2aab9331034a8d14c64d0a00a75a9fee4ae224c",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "ignored": {
-    "drawing": "c0f687c851a3f2f9055f7fc1ba2bb20409f18caba064692977d709951a90fd57",
+    "drawing": "a9bd066e046c3fff388ee87695d648210cf0d262704686fdf28f89fc48d4f58d",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "trace": {
-    "drawing": "fd9fb57b634d3f6d77358024225830a3651c277b56758d35f7b0844f82641708",
+    "drawing": "89ac6ca4d968137ff74e550ea4a52a95761105675c815f7e4f1ae955377b2ce0",
     "equation": "y = 2x + 1",
     "warning": ""
   },
   "minor-grid": {
-    "drawing": "8dc2f9d8e3eb8b9b802a5459261f88ff5a74867ce298e5ce36dd129847432855",
+    "drawing": "4d868d5b151e4b8ab6068f46fa6ce134b314844f26e53fe1e1ecf3ae3abede43",
     "equation": "y = 2x + 1",
     "warning": ""
   },

@@ -878,6 +878,12 @@
     accent-color: var(--accent);
   }
 
+  /* The same readable colors in every theme. */
+  .data-panel input.data-input[aria-invalid="true"] {
+    background: #fee2e2 !important;
+    color: #991b1b !important;
+  }
+
   tr.ignored-row td {
     background: #f3f4f6;
   }

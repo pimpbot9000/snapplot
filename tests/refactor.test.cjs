@@ -2811,3 +2811,53 @@ test('one logo image follows the theme and the page itself names no theme pictur
     assert(fs.existsSync(path.join(root, decodeURIComponent(logo.src))), logo.src);
   }
 });
+
+test('numbers accept a real minus sign and spaces between thousands, but nothing ambiguous', () => {
+  const a = boot();
+  const read = text => a.run(`parseNum(${JSON.stringify(text)})`);
+  for (const [text, value] of [['\u22125', -5], ['\u2212 1,5', -1.5], ['1 000', 1000], ['1\u00a0234\u202f567,5', 1234567.5],
+    ['1,5e\u22123', 0.0015], ['-12 000.25', -12000.25], ['7', 7]]) assert.equal(read(text), value, text);
+  for (const text of ['1 5', '1 0000', '12 34 567', '5\u20136', '5 m', '1.000,5', '-']) assert(Number.isNaN(read(text)), text);
+});
+
+test('pasted cells that are not numbers are marked and reported', () => {
+  const a = boot();
+  a.cell(0, 'x').emit('paste', {clipboardData:{getData:()=> '1\t5 m\n\u22122\t1 000'}});
+  assert.equal(a.cell(0, 'y').getAttribute('aria-invalid'), 'true');
+  assert.notEqual(a.cell(1, 'x').getAttribute('aria-invalid'), 'true');
+  assert(a.elements.tableCopyStatus.classList.contains('grid-warning'));
+  assert.equal(a.run('prepareSeries(activeSeries()).points.length'), 1);
+});
+
+test('fits stay accurate for years, tiny and huge x values', () => {
+  const a = boot();
+  const worst = (xs, f, type, extra = {}) => a.run(`{
+    const f = ${f}; const points = ${JSON.stringify(xs)}.map(x => ({x, y: f(x)}));
+    const fit = calculateFit(points, ${JSON.stringify({ type, ...extra })});
+    fit.error || Math.max(...points.map(p => Math.abs(fit.evaluate(p.x) - p.y) / (Math.abs(p.y) + 1)));
+  }`);
+  const years = [2000, 2005, 2010, 2015, 2020], tiny = [1e-7, 2e-7, 3e-7, 4e-7];
+  for (const result of [worst(years, 'x => (x - 2010) ** 3', 'cubic'), worst(years, 'x => (x - 2010) ** 2', 'quadraticGeneral'),
+    worst(years, 'x => 2 * x * x - 3 * x', 'quadraticGeneral', { throughOrigin: true }),
+    worst(tiny, 'x => 2e6 * x', 'proportional'), worst(tiny, 'x => Math.exp(1e6 * x)', 'exponentialE'),
+    worst([1e7, 2e7, 3e7], 'x => 3e7 / x', 'inverse')]) assert(result < 1e-9, String(result));
+  assert.equal(a.run('calculateFit([1,2,3,4,5].map(x => ({x, y: 2*x+1})), {type:"cubic"}).equation'), 'y = 0x³ + 0x² + 2x + 1');
+  assert(a.run('calculateFit([{x:1,y:1},{x:1,y:2},{x:2,y:3}], {type:"quadraticGeneral"}).error'));
+  assert(a.run('calculateFit([{x:0.1,y:1},{x:0.1,y:2},{x:0.1,y:3}], {type:"linear"}).error'));
+});
+
+test('fitted curves reach the edges of the plot', () => {
+  const a = boot();
+  const draw = (f, yMin = 0) => {
+    a.commands.length = 0;
+    a.run(`drawFitCurve(ctx, {xMin:0,xMax:10,yMin:${yMin},yMax:20,sx:x=>x,sy:y=>y}, ${f})`);
+    return a.commands.filter(c => c[0] === 'moveTo' || c[0] === 'lineTo');
+  };
+  assert(Math.abs(draw('x => 500 * x').at(-1)[2] - 20) < 1e-6);
+  const steep = draw('x => 1e4 * (x - 5.01)');
+  assert(Math.abs(steep[0][2]) < 1e-6 && Math.abs(steep.at(-1)[2] - 20) < 1e-6);
+  assert.equal(draw('x => x > 5 ? NaN : 3').at(-1)[1], 5);
+  const flat = draw('x => 20 + (x > 5 ? 1e-13 : 0)');
+  assert.equal(flat.length, 401);
+  assert(flat.every(c => c[2] <= 20));
+});
