@@ -2258,7 +2258,7 @@
     bottom: calc(-1 * var(--kplot-bottom-inset));
     width: calc(120% + 120px + var(--kplot-page-inset));
     height: var(--kplot-art-height);
-    background: url("assets/kplot-data-hunters-characters-v3.png") left bottom / contain no-repeat;
+    background: url("assets/kplot-data-hunters-characters.webp") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
     filter: drop-shadow(0 5px 8px #09051055);

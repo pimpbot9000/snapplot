@@ -450,7 +450,7 @@ const THEMES = {
  }, colors => ({
   "tone": "dark",
   "brandName": "K-Plot Data Hunters",
-  "logo": { "src": "assets/kplot-data-hunters-logo.png", "alt": "K-Plot Data Hunters" },
+  "logo": { "src": "assets/kplot-data-hunters-logo.webp", "alt": "K-Plot Data Hunters" },
   "showCopyOptions": true,
   "slogan": "They sing. They dance. They plot data. ♡",
   "palette": {
