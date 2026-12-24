@@ -2793,3 +2793,21 @@ for (const tool of ['traceBtn', 'tangentBtn']) {
     assert.equal(traceCoordinates.hidden, true);
   });
 }
+
+test('one logo image follows the theme and the page itself names no theme pictures', async () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /<img[^>]+src=/);
+  const a = boot();
+  await a.run('startupReady');
+  const themes = JSON.parse(a.run('JSON.stringify(Object.entries(THEMES).map(([id, theme]) => [id, theme.logo]))'));
+  assert(themes.some(([, logo]) => logo) && themes.some(([, logo]) => !logo));
+  for (const [id, logo] of [...themes, ...themes.reverse()]) {
+    a.run(`applyTheme("${id}")`);
+    assert.equal(a.elements.themeLogo.hidden, !logo, id);
+    assert.equal(a.elements.brandName.hidden, !!logo, id);
+    if (!logo) continue;
+    assert.equal(a.elements.themeLogo.getAttribute('src'), logo.src, id);
+    assert.equal(a.elements.themeLogo.alt, logo.alt, id);
+    assert(fs.existsSync(path.join(root, decodeURIComponent(logo.src))), logo.src);
+  }
+});

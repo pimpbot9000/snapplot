@@ -124,6 +124,11 @@
     flex-wrap: wrap;
   }
 
+  .theme-logo { display: block; }
+  .theme-logo[hidden] { display: none; }
+  /* Hides the per-theme <img> tags of older cached copies of the page. */
+  .brand img:not(.theme-logo),
+  .axis-panel-shell > img { display: none; }
   .brand-logo {
     width: 48px;
     height: 48px;
@@ -1676,10 +1681,7 @@
     background: radial-gradient(ellipse at 50% 0, #16435b66, transparent 55%), repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 5px), #0c1013;
     background-attachment: fixed;
   }
-  .plotmaxxing-logo { display: none; }
-  [data-theme="plotmaxxing"] #brandName { display: none; }
-  [data-theme="plotmaxxing"] .plotmaxxing-logo {
-    display: block;
+  [data-theme="plotmaxxing"] .theme-logo {
     width: 10em;
     max-width: 45vw;
     aspect-ratio: 5 / 1;
@@ -1871,11 +1873,9 @@
   }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .data-header-row button { font-size: 14px; }
 
-  .barbie-logo { display: none; }
-  [data-theme="barbie"] .brand-logo,
-  [data-theme="barbie"] .brand-text { display: none; }
-  [data-theme="barbie"] .barbie-logo {
-    display: block;
+  [data-theme="barbie"] :is(.brand-logo, .tagline),
+  [data-theme="barbie"] h1::after { display: none; }
+  [data-theme="barbie"] .theme-logo {
     height: 64px;
     width: auto;
     max-width: 45vw;
@@ -1883,8 +1883,6 @@
     object-position: left center;
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
-  /* Hides the former <img> on cached copies of the page. */
-  .barbie-doll { display: none; }
   [data-theme="barbie"] .axis-panel-shell {
     --doll-page-inset: clamp(16px, 2.5vw, 48px);
     --doll-bottom-inset: 18px;
@@ -1936,15 +1934,13 @@
   @media print {
     [data-theme="barbie"] .axis-panel-shell { display: none; }
   }
-  .jurassic-logo { display: none; }
   [data-theme="jurassic-plot"] body {
     background: linear-gradient(#1b121433, #161c15aa), url("assets/jurassic-valley.webp") center / cover fixed var(--bg);
   }
-  [data-theme="jurassic-plot"] .brand-logo,
-  [data-theme="jurassic-plot"] #brandName { display: none; }
+  [data-theme="jurassic-plot"] .brand-logo { display: none; }
   [data-theme="jurassic-plot"] .brand { margin-bottom: 10px; }
   [data-theme="jurassic-plot"] .brand-text { flex-direction: row; align-items: center; gap: 8px; }
-  [data-theme="jurassic-plot"] .jurassic-logo { display: block; width: clamp(100px, 16vh, 156px); height: auto; }
+  [data-theme="jurassic-plot"] .theme-logo { width: clamp(100px, 16vh, 156px); height: auto; }
   [data-theme="jurassic-plot"] .tagline {
     color: var(--text);
     font: bold 16px Georgia, serif;
@@ -1982,7 +1978,7 @@
     background: #ad442d;
   }
   @media (max-width: 720px) {
-    [data-theme="jurassic-plot"] .jurassic-logo { width: 96px; }
+    [data-theme="jurassic-plot"] .theme-logo { width: 96px; }
     [data-theme="jurassic-plot"] .tagline { display: none; }
   }
   @media screen {
@@ -1999,7 +1995,7 @@
     }
   }
   @media screen and (min-width: 1051px) {
-    [data-theme="jurassic-plot"] .jurassic-logo {
+    [data-theme="jurassic-plot"] .theme-logo {
       position: relative;
       z-index: 2;
       width: calc(clamp(100px, 16vh, 156px) + 42px);
@@ -2029,15 +2025,13 @@
       height: calc(var(--rex-size) * 0.41);
     }
   }
-  .gta6-logo, .gta6-couple { display: none; }
   
   [data-theme="gta6"] body {
     background: linear-gradient(180deg, #f34c9433, #160f26cc 38%, #160f26ee),
       url("assets/gta6-sunset.webp") center 80% / cover fixed;
   }
-  [data-theme="gta6"] .brand-logo,
-  [data-theme="gta6"] #brandName { display: none; }
-  [data-theme="gta6"] .gta6-logo { display: block; width: 126px; height: 84px; object-fit: contain; }
+  [data-theme="gta6"] .brand-logo { display: none; }
+  [data-theme="gta6"] .theme-logo { width: 126px; height: 84px; object-fit: contain; }
   [data-theme="gta6"] .brand-text { flex-direction: row; align-items: center; gap: 18px; }
   [data-theme="gta6"] .tagline { color: #ffcca7; font-style: italic; }
   [data-theme="gta6"] .brand { margin-bottom: 10px; }
@@ -2068,7 +2062,7 @@
   [data-theme="gta6"] .data-header-row > strong,
   [data-theme="gta6"] .axis-group legend,
   [data-theme="gta6"] #fitHeading { font-style: italic; text-shadow: 0 0 12px #fa4aa777; }
-  [data-theme="gta6"] .gta6-logo { filter: drop-shadow(0 3px 8px #ff2db577); }
+  [data-theme="gta6"] .theme-logo { filter: drop-shadow(0 3px 8px #ff2db577); }
   @keyframes gta-neon-breathe {
     0%, 100% { box-shadow: 0 0 4px #fff0fb, 0 0 12px #ff20aa88, inset 0 0 14px #ff20aa22; }
     50% { box-shadow: 0 0 5px #fff0fb, 0 0 20px #ff20aabb, inset 0 0 18px #ff20aa33; }
@@ -2100,15 +2094,14 @@
   }
   [data-theme="gta6"] .axis-panel-shell[hidden] .controls,
   [data-theme="gta6"] .axis-panel-shell[hidden] .axis-collapse-handle { display: none; }
-  [data-theme="gta6"] .gta6-couple {
-    display: block;
+  [data-theme="gta6"] .axis-panel-shell::before {
+    content: "";
     position: absolute;
     left: calc(-1 * var(--gta-page-inset));
     bottom: calc(-1 * var(--gta-bottom-inset));
     width: calc(120% + 120px + var(--gta-page-inset) * 1.2);
     height: var(--gta-art-height);
-    object-fit: contain;
-    object-position: left bottom;
+    background: url("assets/gta6%20couple.webp") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
     filter: drop-shadow(0 5px 8px #09051055);
@@ -2135,9 +2128,9 @@
   }
   @media (max-width: 1050px) {
     [data-theme="gta6"] .axis-panel-shell { --gta-page-inset: 10px; --gta-bottom-inset: 10px; --gta-art-height: 276px; margin-right: 14px; }
-    [data-theme="gta6"] .gta6-couple { width: min(360px, calc(100% + 14px)); }
+    [data-theme="gta6"] .axis-panel-shell::before { width: min(360px, calc(100% + 14px)); }
     [data-theme="gta6"] .controls { flex: auto; }
-    [data-theme="gta6"] .gta6-logo { width: 96px; height: 64px; }
+    [data-theme="gta6"] .theme-logo { width: 96px; height: 64px; }
     [data-theme="gta6"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
     [data-theme="gta6"] .tagline { font-size: 11px; }
   }
@@ -2225,11 +2218,8 @@
   #fitEquation sup { font-size: 0.72em; line-height: 0; vertical-align: 0.45em; }
 
   /* K-Plot Data Hunters: dedicated wordmark and transparent character artwork. */
-  .kplot-logo, .kplot-characters { display: none; }
-  [data-theme="kpop"] .brand-logo,
-  [data-theme="kpop"] #brandName { display: none; }
-  [data-theme="kpop"] .kplot-logo {
-    display: block;
+  [data-theme="kpop"] .brand-logo { display: none; }
+  [data-theme="kpop"] .theme-logo {
     width: 210px;
     height: 84px;
     object-fit: contain;
@@ -2261,15 +2251,14 @@
   }
   [data-theme="kpop"] .axis-panel-shell[hidden] .controls,
   [data-theme="kpop"] .axis-panel-shell[hidden] .axis-collapse-handle { display: none; }
-  [data-theme="kpop"] .kplot-characters {
-    display: block;
+  [data-theme="kpop"] .axis-panel-shell::before {
+    content: "";
     position: absolute;
     left: calc(-1 * var(--kplot-page-inset));
     bottom: calc(-1 * var(--kplot-bottom-inset));
     width: calc(120% + 120px + var(--kplot-page-inset));
     height: var(--kplot-art-height);
-    object-fit: contain;
-    object-position: left bottom;
+    background: url("assets/kplot-data-hunters-characters-v3.png") left bottom / contain no-repeat;
     pointer-events: none;
     z-index: 3;
     filter: drop-shadow(0 5px 8px #09051055);
@@ -2288,9 +2277,9 @@
   }
   @media (max-width: 1050px) {
     [data-theme="kpop"] .axis-panel-shell { --kplot-page-inset: 10px; --kplot-bottom-inset: 10px; --kplot-art-height: 276px; margin-right: 14px; }
-    [data-theme="kpop"] .kplot-characters { width: min(360px, calc(100% + 14px)); }
+    [data-theme="kpop"] .axis-panel-shell::before { width: min(360px, calc(100% + 14px)); }
     [data-theme="kpop"] .controls { flex: auto; }
-    [data-theme="kpop"] .kplot-logo { width: 170px; height: 68px; }
+    [data-theme="kpop"] .theme-logo { width: 170px; height: 68px; }
     [data-theme="kpop"] .brand-text { flex-direction: column; align-items: flex-start; gap: 0; }
     [data-theme="kpop"] .tagline { font-size: 11px; }
   }

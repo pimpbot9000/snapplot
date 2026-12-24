@@ -104,6 +104,7 @@ const THEMES = {
  }, colors => ({
   "tone": "dark",
   "brandName": "Jurassic Plot",
+  "logo": { "src": "assets/jurassic-plot.webp", "alt": "Jurassic Plot" },
   "showCopyOptions": true,
   "slogan": "“ROAR!”\n– T.Rex, Jurassic Park (1993)",
   "transparentChart": true,
@@ -144,6 +145,7 @@ const THEMES = {
  }, colors => ({
   "tone": "dark",
   "brandName": "FuzzPlot",
+  "logo": { "src": "assets/fuzzplot-gta6.webp", "alt": "FuzzPlot" },
   "showCopyOptions": true,
   "slogan": "Grand Theft Data.",
   "transparentChart": true,
@@ -183,6 +185,7 @@ const THEMES = {
  }, colors => ({
   "tone": "dark",
   "brandName": "Plotmaxxing",
+  "logo": { "src": "assets/plotmaxxing.webp", "alt": "Plotmaxxing" },
   "showCopyOptions": true,
   "slogan": "No pain. No gain. Just Plot.",
   "transparentChart": true,
@@ -357,6 +360,7 @@ const THEMES = {
  }, colors => ({
   "tone": "light",
   "brandName": "FuzzPlot",
+  "logo": { "src": "assets/Barbie%20logo.webp", "alt": "Barbie" },
   "showCopyOptions": true,
   "slogan": "\"Math class is tough.\"\n– Teen Talk Barbie (1992)",
   "palette": {
@@ -446,6 +450,7 @@ const THEMES = {
  }, colors => ({
   "tone": "dark",
   "brandName": "K-Plot Data Hunters",
+  "logo": { "src": "assets/kplot-data-hunters-logo.png", "alt": "K-Plot Data Hunters" },
   "showCopyOptions": true,
   "slogan": "They sing. They dance. They plot data. ♡",
   "palette": {
