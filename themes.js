@@ -511,6 +511,7 @@ const THEMES = {
 })),
 };
 
+/* silly */
 // Amber inherits DOS behavior and UI colors, overriding only the variant colors.
 THEMES["msdos-amber"] = defineTheme({ ...THEMES.msdos.colors, 
   "button": "#1c1205",
@@ -545,6 +546,7 @@ THEMES["msdos-amber"] = defineTheme({ ...THEMES.msdos.colors,
       "#0891b2": "#996f2c"
     }
   } }));
+/* /silly */
 
 const CHART_PALETTES = Object.fromEntries(Object.entries(THEMES).map(([id, theme]) => [id, theme.palette]));
 const THEME_COLOR_KEYS = [...new Set(Object.values(THEMES).flatMap(theme => Object.keys(theme.colors)))];

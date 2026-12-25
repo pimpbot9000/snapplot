@@ -146,7 +146,6 @@
   @media (max-width: 420px) {
     .theme-control select { width: 122px; }
   }
-  .kpop-wordmark { display: none; }
 
   .brand-text {
     display: flex;
@@ -1646,16 +1645,6 @@
   }
   [data-theme="kpop"] .brand { color: #ffe4ff; }
   [data-theme="kpop"] h1 { text-shadow: 0 0 14px #ec5ae580; }
-  [data-theme="kpop"] .kpop-wordmark {
-    display: inline-block;
-    margin-left: 12px;
-    vertical-align: middle;
-    font-size: 0.6em;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
-    color: #ffb5f0;
-  }
   [data-theme="kpop"] .brand-logo { color: #9feaff; }
   [data-theme="kpop"] .tagline { color: #dfb9ff; }
   [data-theme="kpop"] .panel {
@@ -1846,9 +1835,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     button, input, select { transition: none; }
-  }
-  @media (max-width: 600px) {
-    [data-theme="kpop"] .kpop-wordmark { display: block; margin: 4px 0 0; font-size: 12px; }
   }
 
   /* Keep the Data heading and its actions on one compact row. */

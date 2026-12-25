@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This page is SillyPlot, with every theme. tools/build-fuzzplot.cjs makes FuzzPlot from it and leaves out the parts marked "silly". -->
 <title>FuzzPlot – Free Online Plotting & Curve Fitting</title>
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
@@ -12,6 +13,7 @@
 </head>
 
 <body>
+<!-- silly -->
 <section id="c64Boot" hidden aria-label="Commodore 64 BASIC">
   <div class="c64-screen" id="c64Screen">
     <pre id="c64History" aria-live="polite"></pre>
@@ -21,6 +23,7 @@
     </form>
   </div>
 </section>
+<!-- /silly -->
 <div class="wrap" id="appShell">
   <div class="brand">
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo" data-i18n-aria-label="brand.logo">
@@ -470,7 +473,7 @@ const axisCommitters = new Map();
 const axisRangeErrors = { xMin: "", xMax: "", yMin: "", yMax: "" };
 const axisDrafts = {};
 
-const slogan = Math.random() < 0.05
+const slogan = slogans.length > 1 && Math.random() < 0.05
     ? slogans[1 + Math.floor(Math.random() * (slogans.length - 1))]
     : slogans[0];
 
@@ -700,7 +703,7 @@ function renderDataRow(row, series) {
     <td><input class="data-input x-input" type="text" inputmode="decimal" value=""></td>
     <td><input class="data-input y-input" type="text" inputmode="decimal" value=""></td>
     <td class="ignore-cell"><input class="ignore-toggle" type="checkbox" data-i18n-title="row.ignoreFit" data-i18n-aria-label="row.ignoreFit" ></td>
-    <td><button class="delete" data-i18n-title="row.delete" data-i18n-aria-label="row.delete"><span class="delete-default" aria-hidden="true">×</span><span class="delete-c64" aria-hidden="true">X</span></button></td>
+    <td><button class="delete" data-i18n-title="row.delete" data-i18n-aria-label="row.delete"><span class="delete-default" aria-hidden="true">×</span><!-- silly --><span class="delete-c64" aria-hidden="true">X</span><!-- /silly --></button></td>
   `;
 
   const xInput = tr.querySelector(".x-input");
@@ -1388,6 +1391,7 @@ function refreshAfterEdit() {
 }
 
 let activeTheme = "light";
+/* silly */
 // Matrix (1999) reference: carlnewton.github.io/digital-rain-analysis/
 // Simulation owns integer grid positions; rendering never advances the simulation.
 function createMatrixSimulation(width, height, random = Math.random) {
@@ -1545,6 +1549,7 @@ const matrixRain = (() => {
   });
   return {sync};
 })();
+/* /silly */
 const themeFontsReady = new Map();
 let bicepImage, bicepReady;
 function ensureThemeMarker(theme) {
@@ -1629,7 +1634,7 @@ function applyTheme(theme) {
   }
   document.getElementById("brandName").textContent = settings.brandName;
   showThemeLogo(settings.logo);
-  matrixRain.sync();
+  /* silly */ matrixRain.sync(); /* /silly */
   if (settings.markerImage) ensureThemeMarker(theme).then(() => {
     if (activeTheme === theme) draw();
   });
@@ -1727,10 +1732,12 @@ function gridContrastPalette(palette, contrast = 100) {
 
 // Canvas renderer: no form reads, DOM messages, model writes or fit calculations.
 function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palette = CHART_PALETTES.light) {
+/* silly */
   if (palette.fontFamily === CHART_PALETTES.c64.fontFamily) {
     chart = {...chart, xTitle: c64DisplayText(chart.xTitle), yTitle: c64DisplayText(chart.yTitle)};
     seriesResults = seriesResults.map(series => ({...series, name: c64DisplayText(series.name)}));
   }
+/* /silly */
   const layout = calculateChartLayout(viewport, chart);
   layout.palette = gridContrastPalette(palette, chart.gridContrast);
   if (palette.background) {
@@ -2441,10 +2448,10 @@ async function createChartSvg(theme = activeTheme) {
   await ensureThemeMarker(theme);
   const viewport = chartViewport();
   const svg = new SvgChartContext(viewport.cssWidth, viewport.cssHeight, document.createElement("canvas").getContext("2d"));
-  // SVG keeps marks as vectors instead of the C64 on-screen raster layer.
+  // SVG keeps marks as vectors instead of an on-screen raster layer.
   const palette = { ...CHART_PALETTES[theme], pixelated: false, background: CHART_PALETTES[theme].background || "#ffffff" };
   renderChart(svg, viewport, appState.chart, appState.series.map(prepareSeries), appState.activeSeriesId, appState.trace, palette);
-  return new Blob([svg.serialize(theme === "c64" ? SVG_C64_FONT : "")], { type: "image/svg+xml;charset=utf-8" });
+  return new Blob([svg.serialize(/* silly */ theme === "c64" ? SVG_C64_FONT : /* /silly */ "")], { type: "image/svg+xml;charset=utf-8" });
 }
 
 async function downloadChartSvg() {
@@ -3180,6 +3187,7 @@ async function copyShareLink(scope = "chart") {
 }
 
 let appInitializationVersion = 0;
+/* silly */
 const c64Terminal = (() => {
   const boot = document.getElementById("c64Boot");
   const input = document.getElementById("c64Command");
@@ -3242,6 +3250,7 @@ const c64Terminal = (() => {
   document.getElementById("c64Screen").addEventListener("click", () => input.focus());
   return {show};
 })();
+/* /silly */
 // Another page can show only the chart of a full link in an <iframe>: #plot=...&embed=dark&lang=fi
 // embed is the theme, light or dark. lang is optional and does not change the reader's saved choice.
 const EMBED_THEMES = ["light", "dark"];
@@ -3263,12 +3272,14 @@ async function initializeApp() {
   embedded = EMBED_THEMES.includes(embedParams.get("embed"));
   document.documentElement.setAttribute("data-embed", String(embedded));
   if (embedded && embedParams.has("lang")) I18n.setLanguage(embedParams.get("lang"), { save: false });
-  const requestedTheme = embedded ? embedParams.get("embed") : hash === "#middle-earth" ? "mordor" : hash.slice(1);
+  const requestedTheme = embedded ? embedParams.get("embed") : /* silly */ hash === "#middle-earth" ? "mordor" : /* /silly */ hash.slice(1);
   applyTheme(Object.hasOwn(THEMES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;
+/* silly */
   c64Terminal.show(hash === "#c64");
   if (hash === "#c64") return;
+/* /silly */
   const mathPreset = /^#math(?:$|&|=)/.test(hash);
   if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || mathPreset) {
     shell.inert = true;
@@ -3443,10 +3454,12 @@ function watchPixelDensity() {
 }
 watchPixelDensity();
 document.getElementById("themeSelect").addEventListener("change", event => {
+/* silly */
   if (event.target.value === "c64") {
     c64Terminal.show(true);
     return;
   }
+/* /silly */
   applyTheme(event.target.value);
   draw();
 });
