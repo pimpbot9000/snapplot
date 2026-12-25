@@ -1889,7 +1889,9 @@
   }
   [data-theme="barbie"] .brand { margin-bottom: 4px; }
   [data-theme="barbie"] .brand-text { flex-direction: row; align-items: center; gap: 14px; }
-  [data-theme="barbie"] .tagline { color: #7a1746; font: italic bold 16px Georgia, serif; white-space: pre-line; }
+  [data-theme="barbie"] .tagline { color: #7a1746; font: bold 16px Georgia, serif; white-space: pre-line; }
+  /* Only the quote is in italics, not its source. */
+  [data-theme="barbie"] .tagline::first-line { font-style: italic; }
   [data-theme="barbie"] .axis-panel-shell {
     --doll-page-inset: clamp(16px, 2.5vw, 48px);
     --doll-bottom-inset: 18px;
