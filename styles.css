@@ -1939,15 +1939,18 @@
     filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #ff5fb8) drop-shadow(0 0 20px #ff2fa3b3);
   }
   [data-theme="barbie"] .controls { height: auto; flex: 1 1 0; padding-bottom: calc(var(--doll-overlap) + 8px); }
-  /* Keep the button above the speech bubble. */
-  [data-theme="barbie"] .axis-collapse-handle { bottom: calc(var(--doll-height) - var(--doll-bottom-inset) + 6px); }
+  /* The panel ends above the doll, so its lower right corner is higher than in other themes. */
+  [data-theme="barbie"] .axis-collapse-handle { bottom: var(--doll-panel-reserve); }
+  /* On tall screens the largest doll would cover the button with its speech bubble. */
+  @media (min-width: 1051px) and (min-height: 1000px) {
+    [data-theme="barbie"] .axis-panel-shell:not([hidden]) { --doll-height: min(39.6vh, 26.4vw, 410px); --doll-shift: 14px; }
+  }
   @media screen and (min-width: 1051px) and (max-height: 800px) {
     [data-theme="barbie"] .axis-panel-shell { --doll-page-inset: clamp(12px, 2vw, 28px); --doll-bottom-inset: 8px; }
   }
   @media (max-width: 1050px) {
     [data-theme="barbie"] .axis-panel-shell { --doll-page-inset: 10px; --doll-bottom-inset: 10px; --doll-height: 286px; }
     [data-theme="barbie"] .axis-panel-shell[hidden] { display: none; }
-    [data-theme="barbie"] .axis-collapse-handle { bottom: var(--doll-panel-reserve); }
     [data-theme="barbie"] .controls { flex: auto; }
   }
   @media print {
