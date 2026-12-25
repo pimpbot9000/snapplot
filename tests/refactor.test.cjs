@@ -1195,11 +1195,11 @@ test('a maximum at or below the current step chooses a rounded tenth; larger max
     assert.equal(a.elements.gridStatus.textContent, '');
     a.setting(`${axis}Max`, 4);
     assert.equal(a.run(`appState.chart.${axis}Step`), 0.5);
-    assert.equal(Number(a.elements[`${axis}Step`].value), 0.5);
+    assert.equal(a.elements[`${axis}Step`].value, '0,5');
     assert.equal(a.elements.gridStatus.textContent, '');
     a.setting(`${axis}Max`, 0.5);
     assert.equal(a.run(`appState.chart.${axis}Step`), 0.05);
-    assert.equal(Number(a.elements[`${axis}Step`].value), 0.05);
+    assert.equal(a.elements[`${axis}Step`].value, '0,05');
     assert.equal(a.elements.gridStatus.textContent, '');
     a.setting(`${axis}Max`, 0.4);
     assert.equal(a.run(`appState.chart.${axis}Step`), 0.05);
@@ -1249,7 +1249,7 @@ test('automatic steps round upward to 1, 2 or 5 while valid manual steps stay un
   }
   a.setting('xMax', 0.2); a.setting('xStep', 0.01); a.setting('xMax', 0.8);
   assert.equal(a.run('appState.chart.xStep'), 0.1);
-  assert.equal(a.elements.xStep.value, '0.1');
+  assert.equal(a.elements.xStep.value, '0,1');
   for (const span of [Number.MIN_VALUE, 1e-320, 1e-300, Number.MAX_VALUE]) {
     const step = a.run(`niceAxisStep(${span})`);
     assert(Number.isFinite(step) && step > 0 && span / step <= 20);
@@ -2092,7 +2092,7 @@ test('share links preserve yMin and older links default to zero', async () => {
   const b = boot('index.html', await a.run('createShareURL()'));
   await b.run('startupReady');
   assert.equal(b.run('appState.chart.yMin'), -12.5);
-  assert.equal(b.elements.yMin.value, '-12.5');
+  assert.equal(b.elements.yMin.value, '-12,5');
   a.setting('yMin', 0);
   a.run('globalThis.legacy = createSnapshot(); delete legacy.chart.yMin; delete legacy.chart.xMin; delete legacy.chart.showAdvancedSettings; delete legacy.chart.customAxisPositions; delete legacy.chart.xAxisPosition; delete legacy.chart.yAxisPosition');
   const json = a.run('JSON.stringify(legacy)');

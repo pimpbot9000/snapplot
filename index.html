@@ -1344,10 +1344,14 @@ function evaluateAxisEdit(current, field, draft, axisName, finalize = false) {
   return result;
 }
 
+// Axis fields show the decimal separator of the interface language; parseNum reads both.
+function setAxisInput(id, value) {
+  axisDrafts[id] = String(value).replace(".", I18n.decimal);
+  document.getElementById(id).value = axisDrafts[id];
+}
+
 function setAxisStepInput(axis, value) {
-  const id = `${axis}Step`;
-  axisDrafts[id] = String(value);
-  document.getElementById(id).value = String(value);
+  setAxisInput(`${axis}Step`, value);
 }
 
 function syncAxisSteps() {
@@ -2897,8 +2901,8 @@ function syncAllControls() {
     const element = document.getElementById(key);
     const value = appState.chart[key];
     if (typeof value === "boolean") element.checked = value;
+    else if (AXIS_FIELDS.includes(key)) setAxisInput(key, value);
     else element.value = String(value);
-    if (AXIS_FIELDS.includes(key)) axisDrafts[key] = String(value);
   }
   syncActiveSeriesControls();
   syncAdvancedSettings();
