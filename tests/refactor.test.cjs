@@ -143,7 +143,8 @@ test('decimal input accepts commas and points in either language; switching does
   assert.equal(a.run('JSON.stringify(createSnapshot())'), snapshot);
   const b = boot('index.html', await a.run('createShareURL()'), 'en');
   await b.run('startupReady');
-  assert.equal(b.run('JSON.stringify(createSnapshot())'), snapshot);
+  // Opening the link only changes the decimal separator to that of the reader's language.
+  assert.equal(b.run('JSON.stringify(createSnapshot())'), snapshot.replace('"1,25"', '"1.25"'));
 });
 
 test('C64 pixelates marks on a reusable layer while text and light export remain sharp', async () => {
@@ -2084,6 +2085,18 @@ test('vertical limits retain invalid drafts and step density uses the visible ra
   a.setting('yMax', -20);
   assert.equal(a.run('appState.chart.yMax'), -5);
   assert.equal(a.elements.yMax.value, '-20');
+});
+
+test('opening a link shows its numbers with the decimal separator of the language', () => {
+  const a = boot();
+  const open = `{ const s = createSnapshot(); s.series[0].rows = [['0.5', '-1,25', false], ['1.2e-3', '1.2.3', false], ['', '7', true]];
+    s.series[0].fit.initialValue = '1.5'; s.series[0].fit.initialValueEdited = true; s.series[0].fit.exponent = '2,5'; applySnapshot(s); }`;
+  const shown = `JSON.stringify([activeSeries().rows.map(r => [r.xText, r.yText, r.ignored]), activeSeries().fit.initialValue, activeSeries().fit.exponent])`;
+  a.run(open);
+  assert.deepEqual(JSON.parse(a.run(shown)), [[['0,5', '-1,25', false], ['1,2e-3', '1.2.3', false], ['', '7', true]], '1,5', '2,5']);
+  a.run(`I18n.setLanguage('en')`);
+  a.run(open);
+  assert.deepEqual(JSON.parse(a.run(shown)), [[['0.5', '-1.25', false], ['1.2e-3', '1.2.3', false], ['', '7', true]], '1.5', '2.5']);
 });
 
 test('share links preserve yMin and older links default to zero', async () => {

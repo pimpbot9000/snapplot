@@ -2910,9 +2910,21 @@ function syncAllControls() {
   syncMinorGridControls();
 }
 
+// The sender may have used the other language; text that is not a number stays as it is.
+function localizeNumberText(text) {
+  return Number.isFinite(parseNum(text)) ? text.replace(/[.,]/, I18n.decimal) : text;
+}
+
 function applySnapshot(snapshot) {
   // Build a complete replacement before mutating the live model or controls.
   const state = stateFromSnapshot(snapshot);
+  for (const { rows, fit } of state.series) {
+    for (const row of rows) {
+      row.xText = localizeNumberText(row.xText);
+      row.yText = localizeNumberText(row.yText);
+    }
+    for (const key of ["initialValue", "exponent"]) fit[key] = localizeNumberText(fit[key]);
+  }
   Object.assign(appState, state);
   nextSeriesId = state.series.length + 1;
   nextRowId = state.series.reduce((total, series) => total + series.rows.length, 1);
