@@ -1,7 +1,7 @@
 'use strict';
 
 // GitHub Pages: set the HTTPS origin printed by wrangler deploy, without /evaluate.
-const WORKER_ORIGIN = 'https://rubriikki-backend.rubriikki.workers.dev';
+const WORKER_ORIGIN = 'https://rubriikki-backend.fuzztech.workers.dev';
 const localUI = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname);
 
 function pdfStatus(message, error = false) {
