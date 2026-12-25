@@ -7,8 +7,8 @@
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=8"></script>
-<link rel="stylesheet" href="styles.css?v=8">
+<script src="themes.js?v=9"></script>
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 
 <body>
@@ -298,6 +298,7 @@
             <label for="seriesColor"><span data-i18n="series.color">Väri</span></label>
             <input id="seriesColor" type="color" value="#2563eb">
           </div>
+          <label class="series-visibility"><input type="checkbox" id="showSeries" checked> <span data-i18n="series.show">Näytä datasarja</span></label>
         </div>
         <span id="tableCopyStatus" class="copy-status" role="status"></span>
         <div id="tableDecimalHint" role="status" hidden data-i18n="hint.decimalComma"></div>
@@ -426,10 +427,10 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=8"></script>
-<script src="i18n.js?v=8"></script>
-<script src="slogans.js?v=8"></script>
-<script src="svg-export.js?v=8"></script>
+<script src="locales/catalog.js?v=9"></script>
+<script src="i18n.js?v=9"></script>
+<script src="slogans.js?v=9"></script>
+<script src="svg-export.js?v=9"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -480,7 +481,7 @@ function createDataRow(x = "", y = "", ignored = false) {
 
 function createSeries(number, id, rowCount = 5) {
   return {
-    id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length],
+    id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
     fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false }
   };
@@ -508,6 +509,8 @@ function removeSeries() {
     t("series.deleteConfirm", { name: seriesName(series) })
   )) return;
   appState.series.splice(index, 1);
+  // The checkbox is only available with several series.
+  if (appState.series.length === 1) appState.series[0].hidden = false;
   selectSeries(appState.series[Math.min(index, appState.series.length - 1)].id);
 }
 
@@ -524,6 +527,7 @@ function syncActiveSeriesControls() {
   renderDataTable(series);
   document.getElementById("seriesName").value = series.name;
   document.getElementById("seriesColor").value = series.color;
+  document.getElementById("showSeries").checked = !series.hidden;
   document.getElementById("fitType").value = series.fit.type;
   document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
@@ -553,6 +557,7 @@ function updateSeriesLabels() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "secondary";
+    button.classList.toggle("series-hidden", series.hidden);
     button.textContent = seriesName(series);
     button.title = seriesName(series);
     button.setAttribute("aria-pressed", String(series.id === appState.activeSeriesId));
@@ -579,7 +584,7 @@ function prepareSeries(series) {
     cached.fit = calculateFit(cached.points, series.fit);
     cached.fitKey = fitKey;
   }
-  return { id: series.id, name: seriesName(series), color: series.color,
+  return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden,
     points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
       ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation };
 }
@@ -1720,8 +1725,10 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   if (palette.series) seriesResults = seriesResults.map(series => ({ ...series,
     color: palette.series[series.color.toLowerCase()] || series.color }));
   const gridMessage = drawGridAndAxes(ctx, layout, chart);
-  const active = seriesResults.find(series => series.id === activeId);
+  // Hiding a series must not change how the remaining ones are drawn.
   const multiple = seriesResults.length > 1;
+  seriesResults = seriesResults.filter(series => !series.hidden);
+  const active = seriesResults.find(series => series.id === activeId);
   const point = tracePoint(layout, active?.fit.evaluate, trace);
   if (point && trace.tangent && active.fit.derivative) {
     point.k = active.fit.derivative(point.x, point.y);
@@ -2726,6 +2733,11 @@ document.getElementById("seriesColor").addEventListener("input", event => {
   updateSeriesLabels();
   draw();
 });
+document.getElementById("showSeries").addEventListener("change", event => {
+  activeSeries().hidden = !event.target.checked;
+  updateSeriesLabels();
+  draw();
+});
 
 // Versioned sharing format. Internal IDs, DOM state and calculated fits are omitted.
 const SHARE_LIMITS = { url: 8000, bytes: 262144, series: 50, rows: 2000 };
@@ -2742,7 +2754,7 @@ function createSnapshot(state = appState) {
     active: state.series.findIndex(series => series.id === state.activeSeriesId),
     trace: { ...state.trace },
     series: state.series.map(series => ({
-      number: series.number, name: series.name, color: series.color,
+      number: series.number, name: series.name, color: series.color, ...(series.hidden ? { hidden: true } : {}),
       rows: series.rows.map(row => [row.xText, row.yText, row.ignored]),
       fit: { ...series.fit, initialValueEdited: !!series.fit.initialValueEdited }
     }))
@@ -2813,7 +2825,9 @@ function validateSnapshot(value) {
       fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
       exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
       initialValueEdited: bool(f.initialValueEdited) };
-    return { number: n, name: text(raw.name, 200), color, rows, fit };
+    // Only hidden series carry the flag; a lone series is always shown.
+    const hidden = raw.hidden !== undefined && bool(raw.hidden) && value.series.length > 1;
+    return { number: n, name: text(raw.name, 200), color, ...(hidden ? { hidden } : {}), rows, fit };
   });
   const trace = object(value.trace);
   return { version: 1, chart, series, active: number(value.active, 0, series.length - 1, true),
@@ -2872,7 +2886,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, hidden: Boolean(s.hidden), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }

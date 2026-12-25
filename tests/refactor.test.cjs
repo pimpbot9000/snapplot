@@ -2872,3 +2872,37 @@ test('copied image is enlarged on small screens and never reduced on sharp ones'
     assert(width ? screen < width : screen > 1400);
   }
 });
+
+test('a hidden series and its fit leave the chart, exports and legend, and stay hidden in shared links', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.input(0, 'x', '1'); a.input(0, 'y', '2'); a.input(1, 'x', '2'); a.input(1, 'y', '4');
+  a.setting('fitType', 'linear');
+  a.elements.addSeriesBtn.emit('click');
+  a.input(0, 'x', '3'); a.input(0, 'y', '5');
+  const drawn = () => { a.commands.length = 0; a.run('draw()');
+    return { points: a.commands.filter(c => c[0] === 'arc').length, text: a.commands.filter(c => c[0] === 'fillText').map(c => c[1]) }; };
+  assert.equal(a.elements.showSeries.checked, true);
+  assert.equal(drawn().points, 3);
+  a.run('selectSeries("series-1")');
+  a.elements.showSeries.checked = false; a.elements.showSeries.emit('change');
+  const hidden = drawn();
+  assert.equal(hidden.points, 1);
+  assert(!hidden.text.includes('Datasarja 1') && hidden.text.includes('Datasarja 2'));
+  a.exportCommands.length = 0;
+  await a.run('createChartImage()');
+  assert.equal(a.exportCommands.filter(c => c[0] === 'arc').length, 1);
+
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.run('JSON.stringify(appState.series.map(s => s.hidden))'), '[true,false]');
+  assert.equal(b.elements.showSeries.checked, false);
+  assert.equal(b.run('prepareSeries(appState.series[0]).points.length'), 2);
+
+  a.run('selectSeries("series-2")');
+  assert.equal(a.elements.showSeries.checked, true);
+  a.run('window.confirm = () => true');
+  a.elements.removeSeriesBtn.emit('click');
+  assert.equal(a.run('appState.series.length'), 1);
+  assert.equal(drawn().points, 2);
+});

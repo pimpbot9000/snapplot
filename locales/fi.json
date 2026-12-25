@@ -62,6 +62,7 @@
     "series.edit": "Muokattava datasarja",
     "series.name": "Sarjan nimi",
     "series.color": "Väri",
+    "series.show": "Näytä datasarja",
     "series.unnamed": "Nimetön sarja",
     "row.ignore": "Ohita",
     "hint.decimalComma": "Käytä desimaalipilkkua, esim. 1,5.",

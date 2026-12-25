@@ -62,6 +62,7 @@
     "series.edit": "Data series to edit",
     "series.name": "Series name",
     "series.color": "Color",
+    "series.show": "Show data series",
     "series.unnamed": "Unnamed series",
     "row.ignore": "Ignore",
     "hint.decimalComma": "Use a decimal comma, e.g. 1,5.",
