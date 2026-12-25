@@ -530,6 +530,8 @@
   }
 
   canvas {
+    touch-action: pan-y pinch-zoom; /* Sideways drags select the fit range. */
+    user-select: none;
     display: block;
     position: absolute;
     top: 0;
@@ -623,6 +625,9 @@
 
   #fitEquation { overflow-wrap: anywhere; white-space: pre-line; }
   #fitEquation:empty { display: none; }
+  .fit-range { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; font-size: 12px; }
+  .fit-range[hidden] { display: none; }
+  .fit-range button { padding: 4px 8px; font-size: 12px; }
 
   .buttons {
     display: flex;
@@ -1063,7 +1068,6 @@
       display: block;
       min-height: 0;
       max-height: none;
-      touch-action: manipulation;
     }
 
     .table-scroll {

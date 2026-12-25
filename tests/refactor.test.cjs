@@ -2937,3 +2937,47 @@ test('a hidden series and its fit leave the chart, exports and legend, and stay 
   assert.equal(a.run('appState.series.length'), 1);
   assert.equal(drawn().points, 2);
 });
+
+test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  [[1, 1], [2, 2], [3, 3], [6, 10], [8, 2]].forEach(([x, y], i) => { a.input(i, 'x', String(x)); a.input(i, 'y', String(y)); });
+  a.setting('fitType', 'linear');
+  const { chart, fitRangeField, clearFitRange, traceBtn } = a.elements;
+  const at = (x, y = 5) => ({ pointerType: 'mouse', button: 0, pointerId: 1,
+    clientX: 800 * a.run(`currentTraceGeometry.sx(${x}) / currentTraceGeometry.cssWidth`),
+    clientY: 600 * a.run(`currentTraceGeometry.sy(${y}) / currentTraceGeometry.cssHeight`) });
+  const drag = (from, to) => { chart.emit('pointerdown', at(from)); chart.emit('pointermove', at((from + to) / 2));
+    chart.emit('pointermove', at(to)); chart.emit('pointerup', at(to)); chart.emit('click', at(to)); };
+  const range = () => a.run('activeSeries().fit.range');
+  const slope = () => a.run('prepareSeries(activeSeries()).fit.parameters.k');
+
+  chart.emit('pointermove', at(5));
+  assert.equal(chart.style.cursor, 'crosshair');
+  assert(Math.abs(slope() - 1) > 0.1);
+  drag(4, 0.5); // Right to left works too.
+  assert(Math.abs(range().min - 0.5) < 0.02 && Math.abs(range().max - 4) < 0.02);
+  assert(Math.abs(slope() - 1) < 1e-9);
+  assert.equal(fitRangeField.hidden, false);
+
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.run('JSON.stringify(activeSeries().fit.range)'), JSON.stringify(range()));
+
+  chart.emit('pointerdown', at(5)); chart.emit('pointermove', at(9)); chart.emit('pointercancel', at(9));
+  assert(Math.abs(range().max - 4) < 0.02, 'a cancelled drag restores the range');
+
+  traceBtn.emit('click');
+  drag(0, 7);
+  assert.equal(a.run('appState.trace.x'), null, 'a drag does not pin the trace point');
+  chart.emit('click', at(2));
+  assert.notEqual(a.run('appState.trace.x'), null);
+  assert(range(), 'pinning a point keeps the range');
+  traceBtn.emit('click');
+  chart.emit('click', at(2));
+  assert.equal(range(), null);
+  drag(1, 4); clearFitRange.emit('click');
+  assert.equal(range(), null);
+  assert.equal(fitRangeField.hidden, true);
+  assert(!JSON.stringify(a.run('createSnapshot()')).includes('range'));
+});

@@ -7,8 +7,8 @@
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=12"></script>
-<link rel="stylesheet" href="styles.css?v=12">
+<script src="themes.js?v=13"></script>
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 
 <body>
@@ -346,6 +346,11 @@
         </select>
       </div>
 
+      <div id="fitRangeField" class="fit-range" hidden>
+        <span id="fitRangeText"></span>
+        <button type="button" class="secondary" id="clearFitRange" data-i18n-title="fit.rangeClearTip"><span data-i18n="fit.rangeClear">Poista rajaus</span></button>
+      </div>
+
       <div class="field" id="originConstraintField" style="display:none;">
         <label style="display:flex;align-items:center;gap:7px;font-weight:600;">
           <input type="checkbox" id="throughOrigin">
@@ -427,10 +432,10 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=12"></script>
-<script src="i18n.js?v=12"></script>
-<script src="slogans.js?v=12"></script>
-<script src="svg-export.js?v=12"></script>
+<script src="locales/catalog.js?v=13"></script>
+<script src="i18n.js?v=13"></script>
+<script src="slogans.js?v=13"></script>
+<script src="svg-export.js?v=13"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -483,7 +488,7 @@ function createSeries(number, id, rowCount = 5) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false }
+    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
   };
 }
 
@@ -574,7 +579,7 @@ const preparedSeriesCache = new WeakMap();
 function prepareSeries(series) {
   // Keys include raw input, so incomplete edits and direct snapshot restores cannot leave stale fits.
   const rowsKey = JSON.stringify(series.rows.map(({ xText, yText, ignored }) => [xText, yText, ignored]));
-  const fitKey = JSON.stringify([I18n.language, series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue, series.fit.fixExponent, series.fit.exponent]);
+  const fitKey = JSON.stringify([I18n.language, series.fit.type, series.fit.throughOrigin, series.fit.fixInitialValue, series.fit.initialValue, series.fit.fixExponent, series.fit.exponent, series.fit.range]);
   let cached = preparedSeriesCache.get(series);
   if (!cached || cached.rowsKey !== rowsKey) {
     cached = { rowsKey, points: parseSeriesRows(series.rows) };
@@ -584,7 +589,7 @@ function prepareSeries(series) {
     cached.fit = calculateFit(cached.points, series.fit);
     cached.fitKey = fitKey;
   }
-  return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden,
+  return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden, range: series.fit.range,
     points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
       ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation };
 }
@@ -1121,8 +1126,8 @@ function calculatePowerFit(points, fixed, exponent) {
   };
 }
 
-function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1", fixExponent = false, exponent = "2" }) {
-  const fitData = points.filter(point => !point.ignored);
+function calculateFit(points, { type: fitType, throughOrigin = false, fixInitialValue = false, initialValue = "1", fixExponent = false, exponent = "2", range = null }) {
+  const fitData = points.filter(point => !point.ignored && (!range || (point.x >= range.min && point.x <= range.max)));
   if (fitType === "power") return calculatePowerFit(fitData, fixExponent, exponent);
   if (fixInitialValue && (fitType === "exponentialE" || fitType === "exponentialQ")) {
     return calculateFixedExponential(fitData, fitType, initialValue);
@@ -1678,6 +1683,9 @@ function draw(previewX = null) {
   const seriesResults = appState.series.map(prepareSeries);
   const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
   syncTraceControls(fit);
+  const { range } = activeSeries().fit;
+  document.getElementById("fitRangeField").hidden = !range;
+  if (range) setThemeText(document.getElementById("fitRangeText"), t("fit.range", { min: fmt(range.min, 6), max: fmt(range.max, 6) }));
   // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
   const palette = THEMES[activeTheme].transparentChart
@@ -1736,6 +1744,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   const multiple = seriesResults.length > 1;
   seriesResults = seriesResults.filter(series => !series.hidden);
   const active = seriesResults.find(series => series.id === activeId);
+  if (active?.range) drawFitRange(ctx, layout, active.range);
   const point = tracePoint(layout, active?.fit.evaluate, trace);
   if (point && trace.tangent && active.fit.derivative) {
     point.k = active.fit.derivative(point.x, point.y);
@@ -1754,6 +1763,14 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   else if (active) drawFitEquation(ctx, layout, active.fit, active.showEquation);
   drawAxisTitles(ctx, layout, chart);
   return { traceGeometry: { ...layout, fitFn: active?.fit.evaluate, point }, gridMessage };
+}
+
+// The part of the x-axis whose points the active series' fit uses. Neutral gray suits every theme.
+function drawFitRange(ctx, { xMin, xMax, sx, margin, plotH }, range) {
+  if (range.max < xMin || range.min > xMax) return;
+  const left = sx(Math.max(xMin, range.min)), right = sx(Math.min(xMax, range.max));
+  ctx.fillStyle = "rgba(128, 134, 145, 0.28)";
+  ctx.fillRect(left, margin.top, right - left, plotH);
 }
 
 // Reuse one transparent low-resolution layer per output canvas.
@@ -2264,6 +2281,7 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   const series = activeSeries();
   if (seriesHasData(series) && !window.confirm(t("clear.confirm", { name: seriesName(series) }))) return;
   series.rows = Array.from({ length: 5 }, () => createDataRow());
+  series.fit.range = null;
   renderDataTable(series);
   syncMinorGridControls();
   refreshAfterEdit();
@@ -2568,7 +2586,15 @@ function syncTraceControls(fit) {
     button.classList.toggle("active", pressed);
     button.setAttribute("aria-pressed", String(pressed));
   }
-  canvas.style.cursor = !enabled ? "" : appState.trace.x === null ? "crosshair" : "pointer";
+  syncChartCursor();
+}
+
+let pointerInPlot = false;
+
+function syncChartCursor() {
+  const { enabled, x } = appState.trace;
+  canvas.style.cursor = enabled && x !== null && !rangeDrag?.moved ? "pointer"
+    : enabled || (pointerInPlot && !embedded) ? "crosshair" : "";
 }
 
 function toggleTrace(tangent) {
@@ -2644,17 +2670,88 @@ function traceClickX(clickX, clickY, layout, chart, touch) {
   return chart.showGrid ? traceGridTick(clickX, "x", layout, chart, tolerance) ?? x : x;
 }
 
-function tracePointerX(event) {
-  const layout = currentTraceGeometry;
-  if (!layout?.fitFn) return null;
+function plotPointer(event, layout) {
   const rect = canvas.getBoundingClientRect();
   const px = (event.clientX - rect.left) * layout.cssWidth / rect.width;
   const py = (event.clientY - rect.top) * layout.cssHeight / rect.height;
   const { margin, plotW, plotH } = layout;
-  if (px < margin.left || px > margin.left + plotW ||
-      py < margin.top || py > margin.top + plotH) return null;
+  return { px, py, inside: px >= margin.left && px <= margin.left + plotW &&
+    py >= margin.top && py <= margin.top + plotH };
+}
+
+function tracePointerX(event) {
+  const layout = currentTraceGeometry;
+  if (!layout?.fitFn) return null;
+  const { px, py, inside } = plotPointer(event, layout);
+  if (!inside) return null;
   return traceClickX(px, py, layout, appState.chart, event.pointerType === "touch");
 }
+
+// Dragging sideways on the chart selects the x range that the active series' fit uses.
+const RANGE_DRAG_PIXELS = 5; // A shorter movement is a click.
+let rangeDrag = null;
+let suppressChartClick = false;
+
+function setFitRange(range) {
+  activeSeries().fit.range = range;
+  draw();
+}
+
+function dragRange(from, to, { xMin, xMax, margin, plotW }) {
+  const span = xMax - xMin;
+  // Keep no more digits than the pointer can resolve; shared links stay short.
+  const unit = 10 ** Math.floor(Math.log10(span / plotW));
+  const value = px => {
+    const ratio = Math.max(0, Math.min(1, (px - margin.left) / plotW));
+    if (ratio === 0) return xMin;
+    if (ratio === 1) return xMax;
+    return Number((Math.round((xMin + ratio * span) / unit) * unit).toPrecision(12));
+  };
+  return { min: value(Math.min(from, to)), max: value(Math.max(from, to)) };
+}
+
+canvas.addEventListener("pointerdown", event => {
+  suppressChartClick = false;
+  if (embedded || event.button || event.isPrimary === false || activeSeries().hidden) return;
+  const { px, inside } = plotPointer(event, currentTraceGeometry);
+  if (!inside) return;
+  rangeDrag = { px, moved: false, previous: activeSeries().fit.range, pointerId: event.pointerId };
+  canvas.setPointerCapture?.(event.pointerId); // Follow the drag even outside the chart.
+});
+
+canvas.addEventListener("pointermove", event => {
+  const { px, inside } = plotPointer(event, currentTraceGeometry);
+  pointerInPlot = inside;
+  syncChartCursor();
+  if (!rangeDrag || event.pointerId !== rangeDrag.pointerId) return;
+  if (!rangeDrag.moved && Math.abs(px - rangeDrag.px) < RANGE_DRAG_PIXELS) return;
+  if (!rangeDrag.moved) {
+    rangeDrag.moved = true;
+    cancelTraceFrame();
+  }
+  const range = dragRange(rangeDrag.px, px, currentTraceGeometry);
+  if (range.max > range.min) setFitRange(range);
+});
+
+function endRangeDrag(keep) {
+  if (!rangeDrag) return;
+  const { moved, previous } = rangeDrag;
+  rangeDrag = null;
+  if (!moved) return;
+  suppressChartClick = true;
+  if (!keep) setFitRange(previous);
+  else syncChartCursor();
+}
+
+canvas.addEventListener("pointerup", () => endRangeDrag(true));
+canvas.addEventListener("pointercancel", () => endRangeDrag(false)); // For example the page started to scroll.
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && rangeDrag?.moved) endRangeDrag(false);
+});
+document.getElementById("clearFitRange").addEventListener("click", () => {
+  setFitRange(null);
+  document.getElementById("fitType").focus();
+});
 
 let traceFrame = null;
 
@@ -2664,7 +2761,7 @@ function cancelTraceFrame() {
 }
 
 canvas.addEventListener("pointermove", event => {
-  if (event.pointerType === "touch" || !appState.trace.enabled || appState.trace.x !== null) return;
+  if (event.pointerType === "touch" || rangeDrag?.moved || !appState.trace.enabled || appState.trace.x !== null) return;
   cancelTraceFrame();
   traceFrame = window.requestAnimationFrame(() => {
     traceFrame = null;
@@ -2683,8 +2780,15 @@ canvas.addEventListener("pointerleave", clearTracePreview);
 canvas.addEventListener("pointercancel", clearTracePreview);
 
 canvas.addEventListener("click", event => {
+  if (suppressChartClick) {
+    suppressChartClick = false;
+    return;
+  }
   const trace = appState.trace;
-  if (!trace.enabled) return;
+  if (!trace.enabled) {
+    if (!embedded && activeSeries().fit.range && plotPointer(event, currentTraceGeometry).inside) setFitRange(null);
+    return;
+  }
   cancelTraceFrame();
   const x = tracePointerX(event);
   if (x === null) return;
@@ -2833,6 +2937,11 @@ function validateSnapshot(value) {
       fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
       exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
       initialValueEdited: bool(f.initialValueEdited) };
+    if (f.range !== undefined && f.range !== null) {
+      const range = object(f.range);
+      fit.range = { min: number(range.min, -Number.MAX_VALUE), max: number(range.max, -Number.MAX_VALUE) };
+      if (fit.range.max <= fit.range.min) invalid();
+    }
     // Only hidden series carry the flag; a lone series is always shown.
     const hidden = raw.hidden !== undefined && bool(raw.hidden) && value.series.length > 1;
     return { number: n, name: text(raw.name, 200), color, ...(hidden ? { hidden } : {}), rows, fit };
@@ -2894,7 +3003,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, hidden: Boolean(s.hidden), id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, ...s.fit }, hidden: Boolean(s.hidden), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }
