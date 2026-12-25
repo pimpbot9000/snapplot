@@ -2245,7 +2245,8 @@ function drawAxisTitles(ctx, layout, chart) {
   ctx.fillText(xTitle, margin.left + plotW/2, cssHeight - (cssHeight < 540 ? 4 : 12));
 
   ctx.save();
-  ctx.translate(22, margin.top + plotH/2);
+  // A small embedded chart has no room to spare between the title and the numbers.
+  ctx.translate(embedded ? 6 : 22, margin.top + plotH/2);
   ctx.rotate(-Math.PI/2);
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
