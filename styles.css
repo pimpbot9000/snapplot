@@ -186,10 +186,15 @@
     align-items: stretch;
   }
 
+  /* Panel corners: the default, then the themes that differ from it. Add a line here to change one theme. */
+  :root { --panel-radius: 6px; }
+  [data-theme="matrix"] { --panel-radius: 3px; }
+  :is([data-theme="c64"], [data-theme="geoplot99"], [data-theme="msdos"], [data-theme="msdos-amber"]) { --panel-radius: 0; }
+
   .panel {
     background: var(--panel);
     border: 1px solid var(--line-soft);
-    border-radius: 14px;
+    border-radius: var(--panel-radius);
     padding: 16px;
     min-width: 0;
     min-height: 0;
@@ -1279,7 +1284,7 @@
   [data-theme="geoplot99"] .chart-copy-menu {
     border: 2px solid;
     border-color: #ffffff #404040 #404040 #ffffff;
-    border-radius: 0;
+    border-radius: var(--panel-radius);
     box-shadow: inset 1px 1px #dfdfdf, inset -1px -1px var(--line);
   }
   [data-theme="geoplot99"] .axis-group legend,
@@ -1450,7 +1455,6 @@
   [data-theme="matrix"] .brand-logo { filter: drop-shadow(0 0 5px #52f58a60); }
   [data-theme="matrix"] .tagline { color: #8fd5a3; font-family: Consolas, "Courier New", monospace; }
   [data-theme="matrix"] .panel {
-    border-radius: 3px;
     border-color: var(--line);
     box-shadow: inset 0 0 15px #26d96908, 0 0 10px #26d96918;
   }
@@ -1480,7 +1484,7 @@
   [data-theme="c64"] .brand-logo { display: none; }
   [data-theme="c64"] h1 { font-size: clamp(20px, 2.4vw, 36px); font-weight: 400; text-transform: uppercase; }
   [data-theme="c64"] .tagline { color: var(--line); font-size: 11px; }
-  [data-theme="c64"] .panel { border: 4px solid var(--line); border-radius: 0; box-shadow: none; }
+  [data-theme="c64"] .panel { border: 4px solid var(--line); box-shadow: none; }
   [data-theme="c64"] .chart-panel { border-color: var(--line); }
   [data-theme="c64"] .axis-group legend,
   [data-theme="c64"] .data-header-row > strong,
@@ -1568,7 +1572,7 @@
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .symbol-dialog,
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .chart-copy-menu {
     border: 3px double var(--dos-border);
-    border-radius: 0;
+    border-radius: var(--panel-radius);
     box-shadow: none;
   }
   :is([data-theme="msdos"], [data-theme="msdos-amber"]) .axis-group legend,
@@ -1703,7 +1707,6 @@
   [data-theme="plotmaxxing"] .tagline { color: #c4cdd3; font-style: italic; }
   [data-theme="plotmaxxing"] .panel {
     border: 5px ridge #a6afb5;
-    border-radius: 8px;
     background: repeating-linear-gradient(125deg, #ffffff04 0 1px, transparent 1px 4px), #15191c;
     box-shadow: inset 0 0 0 2px #050708, 0 3px 0 #030607, 0 8px 18px #0008, 0 5px 12px #00aaff20;
   }
@@ -1793,7 +1796,6 @@
   [data-theme="mordor"] .panel {
     background: #171414ed;
     border: 1px solid var(--line);
-    border-radius: 8px;
     box-shadow: 0 4px 16px #0006;
   }
   [data-theme="mordor"] .chart-panel { background: #130f1080; }
