@@ -7,8 +7,8 @@
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=11"></script>
-<link rel="stylesheet" href="styles.css?v=11">
+<script src="themes.js?v=12"></script>
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 
 <body>
@@ -427,10 +427,10 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=11"></script>
-<script src="i18n.js?v=11"></script>
-<script src="slogans.js?v=11"></script>
-<script src="svg-export.js?v=11"></script>
+<script src="locales/catalog.js?v=12"></script>
+<script src="i18n.js?v=12"></script>
+<script src="slogans.js?v=12"></script>
+<script src="svg-export.js?v=12"></script>
 <script>
 const t = (key, params) => I18n.t(key, params);
 
@@ -1641,6 +1641,8 @@ function applyTheme(theme) {
   refreshThemeText();
 }
 
+let embedded = false; // only the chart is shown, inside another page
+
 function chartViewport() {
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -1650,8 +1652,9 @@ function chartViewport() {
   const minY = Math.ceil(rect.top * dpr);
   const maxX = Math.floor(rect.right * dpr);
   const maxY = Math.floor(rect.bottom * dpr);
-  const pixelHeight = Math.max(1, Math.min(Math.floor((maxX - minX) / 1.1), maxY - minY));
-  const pixelWidth = Math.max(1, Math.min(Math.round(pixelHeight * 1.1), maxX - minX));
+  // An embedded chart fills the frame that the other page gave it.
+  const pixelHeight = Math.max(1, embedded ? maxY - minY : Math.min(Math.floor((maxX - minX) / 1.1), maxY - minY));
+  const pixelWidth = Math.max(1, embedded ? maxX - minX : Math.min(Math.round(pixelHeight * 1.1), maxX - minX));
   const cssWidth = pixelWidth / dpr;
   const cssHeight = pixelHeight / dpr;
   const left = Math.round((minX + maxX - pixelWidth) / 2) / dpr - rect.left;
@@ -3129,10 +3132,28 @@ const c64Terminal = (() => {
   document.getElementById("c64Screen").addEventListener("click", () => input.focus());
   return {show};
 })();
+// Another page can show only the chart of a full link in an <iframe>: #plot=...&embed=dark&lang=fi
+// embed is the theme, light or dark. lang is optional and does not change the reader's saved choice.
+const EMBED_THEMES = ["light", "dark"];
+
+function checkPlotParams(params) {
+  const keys = [...params.keys()];
+  if (keys.some(key => !["plot", "tools", "embed", "lang"].includes(key)) ||
+      params.getAll("plot").length !== 1 || params.getAll("embed").length > 1 || params.getAll("lang").length > 1 ||
+      (params.has("embed") && !EMBED_THEMES.includes(params.get("embed"))) ||
+      (params.has("lang") && (!params.has("embed") || !I18n.languages.some(({ code }) => code === params.get("lang"))))) {
+    throw new Error(t("error.linkInvalid"));
+  }
+}
+
 async function initializeApp() {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
-  const requestedTheme = hash === "#middle-earth" ? "mordor" : hash.slice(1);
+  const embedParams = new URLSearchParams(hash.startsWith("#plot=") ? hash.slice(1) : "");
+  embedded = EMBED_THEMES.includes(embedParams.get("embed"));
+  document.documentElement.setAttribute("data-embed", String(embedded));
+  if (embedded && embedParams.has("lang")) I18n.setLanguage(embedParams.get("lang"), { save: false });
+  const requestedTheme = embedded ? embedParams.get("embed") : hash === "#middle-earth" ? "mordor" : hash.slice(1);
   applyTheme(Object.hasOwn(THEMES, requestedTheme) ? requestedTheme : "light");
   const shell = document.getElementById("appShell");
   shell.inert = false;
@@ -3145,9 +3166,7 @@ async function initializeApp() {
       const axesOnly = hash.startsWith("#axes=") || mathPreset;
       const params = new URLSearchParams(hash.slice(1));
       const hideAxes = sharedAxesHidden(params, axesOnly);
-      if (!axesOnly && (params.getAll("plot").length !== 1 || [...params.keys()].some(key => key !== "plot" && key !== "tools"))) {
-        throw new Error(t("error.linkInvalid"));
-      }
+      if (!axesOnly) checkPlotParams(params);
       const snapshot = mathPreset ? decodeMathLink(hash.slice(1))
         : axesOnly ? decodeAxesLink(hash.slice(1)) : await decodeSnapshot(params.get("plot"));
       // A newer navigation wins even if an older compressed link finishes later.
@@ -3360,7 +3379,7 @@ function hasEnteredData() {
 }
 
 window.addEventListener("beforeunload", (event) => {
-  if (!hasEnteredData()) return;
+  if (embedded || !hasEnteredData()) return;
 
   event.preventDefault();
   event.returnValue = "";

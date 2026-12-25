@@ -2323,3 +2323,33 @@
     border-radius: 5px;
     padding: 3px 7px;
   }
+
+  /* Only the chart, for an <iframe> on another page: see checkPlotParams in index.html. */
+  [data-embed="true"], [data-embed="true"] body { height: 100%; min-height: 0; overflow: hidden; }
+  [data-embed="true"] body { visibility: hidden; }
+  [data-embed="true"] .wrap { height: 100%; min-height: 0; overflow: hidden; }
+  [data-embed="true"] .chart-panel {
+    visibility: visible;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  [data-embed="true"] .chart-panel .chart-wrap {
+    flex: 1 1 auto;
+    left: 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+  [data-embed="true"] #chart { border-radius: 0; }
+  [data-embed="true"] :is(.chart-toolbar, #traceCoordinates, .share-button) { display: none; }
+  [data-embed="true"] .chart-footer:not(:has(.grid-warning)) { display: none; } /* only a broken link has a message */
+  [data-embed="true"] #shareStatus { padding: 8px; }

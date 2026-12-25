@@ -2099,6 +2099,24 @@ test('opening a link shows its numbers with the decimal separator of the languag
   assert.deepEqual(JSON.parse(a.run(shown)), [[['0.5', '-1.25', false], ['1.2e-3', '1.2.3', false], ['', '7', true]], '1.5', '2.5']);
 });
 
+test('an embedded link shows only the chart and keeps the saved language', async () => {
+  const a = boot();
+  a.input(0, 'x', '0,5'); a.input(0, 'y', '1,5');
+  const url = await a.run('createShareURL()');
+  const embed = extra => { const b = boot('index.html', url + extra); return b.run('startupReady').then(() => b); };
+  const mode = b => JSON.parse(b.run(`JSON.stringify([document.documentElement.getAttribute('data-embed'), activeTheme, I18n.language, activeSeries().rows[0].xText, chartViewport().cssWidth])`));
+  assert.deepEqual(mode(await embed('')), ['false', 'light', 'fi', '0,5', 660]);
+  assert.deepEqual(mode(await embed('&embed=light')), ['true', 'light', 'fi', '0,5', 800]);
+  const b = await embed('&embed=dark&lang=en');
+  assert.deepEqual(mode(b), ['true', 'dark', 'en', '0.5', 800]);
+  assert(!b.elements.shareStatus.classList.contains('grid-warning'));
+  for (const extra of ['&embed=1', '&embed=c64', '&embed=dark&embed=dark', '&lang=en', '&embed=dark&lang=xx', '&embed=dark&other=1']) {
+    assert((await embed(extra)).elements.shareStatus.classList.contains('grid-warning'), extra);
+  }
+  b.run(`window.location.hash = ''; initializeApp()`);
+  assert.equal(b.run(`document.documentElement.getAttribute('data-embed')`), 'false');
+});
+
 test('share links preserve yMin and older links default to zero', async () => {
   const a = boot();
   a.setting('yMin', -12.5); a.setting('yMax', 5);

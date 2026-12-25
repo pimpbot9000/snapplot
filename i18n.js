@@ -66,9 +66,9 @@
       }
     }
   }
-  function setLanguage(code) {
+  function setLanguage(code, { save = true } = {}) {
     const next = match(code) || fallback;
-    try { globalThis.localStorage?.setItem(storageKey, next); } catch { /* Session switching still works. */ }
+    if (save) try { globalThis.localStorage?.setItem(storageKey, next); } catch { /* Session switching still works. */ }
     if (next === language) return;
     language = next;
     globalThis.document?.documentElement?.setAttribute('lang', language);
