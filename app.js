@@ -2531,7 +2531,14 @@ function checkPlotParams(params) {
   }
 }
 
-async function initializeApp() {
+// Data that came from a link and was not changed can be opened again, so replacing it needs no question.
+let openedLinkData = null;
+
+function enteredData() {
+  return JSON.stringify(appState.series.map(series => series.rows.map(row => [row.xText, row.yText])));
+}
+
+async function initializeApp(event) {
   const version = ++appInitializationVersion;
   const hash = window.location?.hash || "";
   const embedParams = new URLSearchParams(hash.startsWith("#plot=") ? hash.slice(1) : "");
@@ -2539,17 +2546,20 @@ async function initializeApp() {
   document.documentElement.setAttribute("data-embed", String(embedded));
   if (embedded && embedParams.has("lang")) I18n.setLanguage(embedParams.get("lang"), { save: false });
   const requestedTheme = embedded ? embedParams.get("embed") : hash.slice(1);
-  applyTheme(Object.keys(THEMES).find(id => id === requestedTheme || THEMES[id].alias === requestedTheme) || "light");
+  const theme = Object.keys(THEMES).find(id => id === requestedTheme || THEMES[id].alias === requestedTheme) || "light";
+  const mathPreset = /^#math(?:$|&|=)/.test(hash);
+  const isLink = hash.startsWith("#plot=") || hash.startsWith("#axes=") || mathPreset;
+  const askFirst = isLink && !embedded && hasEnteredData() && enteredData() !== openedLinkData;
+  if (!askFirst) applyTheme(theme);
   const shell = document.getElementById("appShell");
   shell.inert = false;
   // A theme with an intro shows it instead of the app until the reader gets through it.
   for (const { intro } of Object.values(THEMES)) intro?.show(false);
-  if (THEMES[activeTheme].intro) {
-    THEMES[activeTheme].intro.show(true);
+  if (THEMES[theme].intro) {
+    THEMES[theme].intro.show(true);
     return;
   }
-  const mathPreset = /^#math(?:$|&|=)/.test(hash);
-  if (hash.startsWith("#plot=") || hash.startsWith("#axes=") || mathPreset) {
+  if (isLink) {
     shell.inert = true;
     try {
       const axesOnly = hash.startsWith("#axes=") || mathPreset;
@@ -2560,7 +2570,16 @@ async function initializeApp() {
         : axesOnly ? decodeAxesLink(hash.slice(1)) : await decodeSnapshot(params.get("plot"));
       // A newer navigation wins even if an older compressed link finishes later.
       if (version !== appInitializationVersion) return;
+      if (askFirst) {
+        if (!window.confirm(t("link.replaceConfirm"))) {
+          // Restore the address too, so the same link can be opened again.
+          window.history.replaceState(null, "", event?.oldURL || window.location.pathname + window.location.search);
+          return;
+        }
+        applyTheme(theme);
+      }
       applySnapshot(snapshot);
+      openedLinkData = enteredData();
       setAxisControlsCollapsed(hideAxes);
       setCopyStatus("shareStatus", axesOnly ? t("status.axesOpened") : t("status.chartOpened"));
       return;

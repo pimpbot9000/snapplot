@@ -1730,6 +1730,7 @@ test('share URL restores complete multi-series state, Unicode, trace and editabl
 
 test('changing a live URL applies math, axes and full links without reloading', async () => {
   const a = boot();
+  a.run("window.confirm = () => true");
   a.input(0, 'x', '3'); a.input(0, 'y', '4');
   const fullURL = await a.run('createShareURL()');
   assert.equal(a.run('window.events.hashchange.length'), 1);
@@ -2977,4 +2978,49 @@ test('dragging on the chart limits the fit to an x range that clicks, clearing a
   assert.equal(range(), null);
   assert.equal(fitRangeField.hidden, true);
   assert(!JSON.stringify(a.run('createSnapshot()')).includes('range'));
+});
+
+test('a link asks before it replaces entered data and declining keeps everything', async () => {
+  for (const kind of ['full', 'axes', 'math']) {
+    const a = boot();
+    await a.run('startupReady');
+    a.run(`globalThis.prompts = []; globalThis.answer = false;
+      window.confirm = message => { prompts.push(message); return answer; };
+      window.history = {replaceState(state, title, url) { window.location = new URL(url, window.location); }};`);
+    const link = kind === 'math' ? 'https://example.test/fuzzplot/#math' : await a.run(`createShareURL(${kind === 'axes' ? '"axes"' : ''})`);
+    const open = () => a.run(`(() => { const oldURL = window.location.href; window.location = new URL(${JSON.stringify(link)}); return window.events.hashchange[0]({oldURL}); })()`);
+    await open();
+    assert.equal(a.run('prompts.length'), 0, 'an empty table needs no question');
+    a.input(0, 'x', '1'); a.input(0, 'y', '2');
+    a.run('window.location = new URL("https://example.test/fuzzplot/#dark"); applyTheme("dark")');
+    const before = a.run('JSON.stringify(appState)');
+    await open();
+    assert.deepEqual([a.run('prompts.length'), a.run('prompts[0]')], [1, a.run('t("link.replaceConfirm")')]);
+    assert.equal(a.run('JSON.stringify(appState)'), before);
+    assert.equal(a.run('activeTheme'), 'dark');
+    assert.equal(a.run('window.location.hash'), '#dark');
+    assert.equal(a.elements.appShell.inert, false);
+    a.run('answer = true');
+    await open();
+    assert.equal(a.run('prompts.length'), 2);
+    assert.equal(a.run('hasEnteredData()'), false);
+    assert.equal(a.run('activeTheme'), 'light');
+  }
+});
+
+test('unchanged data from a link is replaced without a question, changed data is not', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.run('window.confirm = () => { throw new Error("Unexpected confirmation"); }');
+  a.input(0, 'x', '1'); a.input(0, 'y', '2');
+  const link = await a.run('createShareURL()');
+  const b = boot('index.html', link);
+  await b.run('startupReady');
+  b.run('globalThis.prompts = 0; window.confirm = () => { prompts++; return true; }');
+  await b.run('window.events.hashchange[0]()');
+  assert.equal(b.run('prompts'), 0);
+  b.input(0, 'y', '3');
+  await b.run('window.events.hashchange[0]()');
+  assert.equal(b.run('prompts'), 1);
+  assert.equal(b.cell(0, 'y').value, '2');
 });

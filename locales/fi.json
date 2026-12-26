@@ -56,6 +56,7 @@
     "clear.series": "Tyhjennä sarja",
     "clear.selected": "Tyhjennä valittu datasarja",
     "clear.table": "Tyhjennä taulukko",
+    "link.replaceConfirm": "Korvataanko nykyiset tiedot linkin sisällöllä? Korvaamista ei voi perua.",
     "copy": "Kopioi",
     "copy.selected": "Kopioi valitun datasarjan taulukko",
     "copy.table": "Kopioi taulukko",
