@@ -45,9 +45,9 @@ function createDataRow(x = "", y = "", ignored = false) {
   return { id: `row-${nextRowId++}`, xText: String(x), yText: String(y), ignored };
 }
 
-const MIN_ROWS = 7; // the table always has at least this many
+const DEFAULT_ROWS = 6; // empty rows at the start
 
-function createSeries(number, id, rowCount = MIN_ROWS) {
+function createSeries(number, id, rowCount = DEFAULT_ROWS) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
@@ -196,7 +196,6 @@ function addRow(x = "", y = "", ignored = false) {
 }
 
 function renderDataTable(series) {
-  while (series.rows.length < MIN_ROWS) series.rows.push(createDataRow());
   body.replaceChildren();
   series.rows.forEach(row => renderDataRow(row, series));
 }
@@ -284,7 +283,6 @@ function renderDataRow(row, series) {
   tr.querySelector(".delete").addEventListener("click", () => {
     series.rows = series.rows.filter(item => item.id !== row.id);
     tr.remove();
-    if (series.rows.length < MIN_ROWS) addRow();
     refreshAfterEdit();
   });
 
@@ -1621,7 +1619,7 @@ document.getElementById("addRow").addEventListener("click", () => {
 document.getElementById("clearBtn").addEventListener("click", () => {
   const series = activeSeries();
   if (seriesHasData(series) && !window.confirm(t("clear.confirm", { name: seriesName(series) }))) return;
-  series.rows = Array.from({ length: MIN_ROWS }, () => createDataRow());
+  series.rows = Array.from({ length: DEFAULT_ROWS }, () => createDataRow());
   series.fit.range = null;
   renderDataTable(series);
   syncMinorGridControls();
@@ -1710,7 +1708,7 @@ document.getElementById("showAdvancedSettings").addEventListener("click", () => 
   syncAdvancedSettings();
 });
 
-for (let i = 0; i < MIN_ROWS; i++) addRow();
+for (let i = 0; i < DEFAULT_ROWS; i++) addRow();
 
 
 const statusTimers = new Map();
@@ -2417,7 +2415,7 @@ const AXES_LINK_FIELDS = Object.freeze({
 
 function createAxesSnapshot(chart) {
   return validateSnapshot({ version: 1, chart, active: 0, trace: { enabled: false, x: null },
-    series: [{ ...createSeries(1, "", 0), rows: Array.from({ length: MIN_ROWS }, () => ["", "", false]) }]
+    series: [{ ...createSeries(1, "", 0), rows: Array.from({ length: DEFAULT_ROWS }, () => ["", "", false]) }]
   });
 }
 
@@ -2539,8 +2537,7 @@ function checkPlotParams(params) {
 let openedLinkData = null;
 
 function enteredData() {
-  // Empty rows do not count: the table adds them by itself to short series.
-  return JSON.stringify(appState.series.map(series => series.rows.map(row => [row.xText, row.yText]).filter(cells => cells.some(Boolean))));
+  return JSON.stringify(appState.series.map(series => series.rows.map(row => [row.xText, row.yText])));
 }
 
 async function initializeApp(event) {

@@ -1344,19 +1344,16 @@ test('raw row text survives rerender; deletion, ignore, clear and arrow navigati
   assert.equal(a.cell(0, 'x').value, '1,');
   assert.equal(a.run('activeSeries().rows[0].id'), id);
   assert.equal(a.run('hasEnteredData()'), true);
-  a.cell(6, 'y').emit('keydown', {key: 'ArrowDown'});
-  assert.equal(a.run('activeSeries().rows.length'), 8);
+  a.cell(5, 'y').emit('keydown', {key: 'ArrowDown'});
+  assert.equal(a.run('activeSeries().rows.length'), 7);
   const ignored = a.elements.dataBody.children[1].querySelector('.ignore-toggle');
   ignored.checked = true; ignored.emit('change');
   assert.equal(a.run('activeSeries().rows[1].ignored'), true);
   a.elements.dataBody.children[1].querySelector('.delete').emit('click');
-  assert.equal(a.run('activeSeries().rows.length'), 7);
-  a.elements.dataBody.children[6].querySelector('.delete').emit('click');
-  assert.equal(a.run('activeSeries().rows.length'), 7); // never fewer
-  assert.equal(a.elements.dataBody.children.length, 7);
+  assert.equal(a.run('activeSeries().rows.length'), 6);
   a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
-  assert.equal(a.run('activeSeries().rows.length'), 7);
+  assert.equal(a.run('activeSeries().rows.length'), 6);
   assert.equal(a.run('hasEnteredData()'), false);
 });
 
@@ -1440,7 +1437,7 @@ test('adding and switching series preserves raw rows, ignored points and indepen
   a.setting('xMax', 25);
   a.elements.addSeriesBtn.emit('click');
   assert.equal(a.run('appState.series.length'), 2);
-  assert.equal(a.run('activeSeries().rows.length'), 7);
+  assert.equal(a.run('activeSeries().rows.length'), 6);
   assert.equal(a.elements.fitType.value, 'none');
   assert.equal(a.elements.showFitEquation.checked, false);
   assert.equal(a.run('appState.chart.xMax'), 25);
@@ -1733,7 +1730,7 @@ test('share URL restores complete multi-series state, Unicode, trace and editabl
   assert.equal(b.elements.fixInitialValue.checked, true);
   b.elements.addSeriesBtn.emit('click');
   assert.equal(b.run('new Set(appState.series.map(s => s.id)).size'), 3);
-  assert.equal(b.run('new Set(appState.series.flatMap(s => s.rows.map(r => r.id))).size'), 21);
+  assert.equal(b.run('new Set(appState.series.flatMap(s => s.rows.map(r => r.id))).size'), 18);
 });
 
 test('changing a live URL applies math, axes and full links without reloading', async () => {
@@ -1862,7 +1859,7 @@ test('axes-only links are short, omit data and fits, and open with tools hidden'
   assert.deepEqual(JSON.parse(b.run('JSON.stringify(appState.chart)')), JSON.parse(a.run('JSON.stringify(appState.chart)')));
   assert.equal(b.run('appState.series.length'), 1);
   assert.equal(b.run('activeSeries().fit.type'), 'none');
-  assert.equal(b.run('activeSeries().rows.length'), 7);
+  assert.equal(b.run('activeSeries().rows.length'), 6);
   assert.equal(b.run('activeSeries().rows.every(r=>r.xText==="" && r.yText==="" && !r.ignored)'), true);
   assert.equal(b.run('appState.trace.enabled'), false);
   assert.equal(b.elements.axisControls.hidden, true);
@@ -2097,9 +2094,7 @@ test('opening a link shows its numbers with the decimal separator of the languag
   const a = boot();
   const open = `{ const s = createSnapshot(); s.series[0].rows = [['0.5', '-1,25', false], ['1.2e-3', '1.2.3', false], ['', '7', true]];
     s.series[0].fit.initialValue = '1.5'; s.series[0].fit.initialValueEdited = true; s.series[0].fit.exponent = '2,5'; applySnapshot(s); }`;
-  a.run(open);
-  assert.equal(a.run('activeSeries().rows.length'), 7); // filled up with empty rows
-  const shown = `JSON.stringify([activeSeries().rows.slice(0, 3).map(r => [r.xText, r.yText, r.ignored]), activeSeries().fit.initialValue, activeSeries().fit.exponent])`;
+  const shown = `JSON.stringify([activeSeries().rows.map(r => [r.xText, r.yText, r.ignored]), activeSeries().fit.initialValue, activeSeries().fit.exponent])`;
   a.run(open);
   assert.deepEqual(JSON.parse(a.run(shown)), [[['0,5', '-1,25', false], ['1,2e-3', '1.2.3', false], ['', '7', true]], '1,5', '2,5']);
   a.run(`I18n.setLanguage('en')`);
@@ -2381,15 +2376,14 @@ test('clear asks only for active-series data and cancellation preserves all stat
   assert(a.run('prompts[1]').startsWith('Clear the data'));
   a.run('window.confirm = () => true');
   a.elements.clearBtn.emit('click');
-  assert.equal(a.run('activeSeries().rows.length'), 7);
+  assert.equal(a.run('activeSeries().rows.length'), 6);
   assert.equal(a.run('seriesHasData(activeSeries())'), false);
   a.run('window.confirm = () => { throw new Error("Unexpected confirmation"); }');
   a.elements.clearBtn.emit('click');
   // Removing an individual populated row remains immediate.
   a.input(0, 'x', '2');
   a.elements.dataBody.children[0].querySelector('.delete').emit('click');
-  assert.equal(a.run('seriesHasData(activeSeries())'), false);
-  assert.equal(a.run('activeSeries().rows.length'), 7);
+  assert.equal(a.run('activeSeries().rows.length'), 5);
 });
 
 

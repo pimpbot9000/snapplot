@@ -430,9 +430,9 @@
   @media screen and (min-width: 1051px) {
     .table-scroll { display: flex; flex-direction: column; }
     .table-scroll > * { flex-shrink: 0; }
-    /* The table grows as long as the settings below it fit in the window, but always shows at least 7 rows. */
-    .table-scroll > .table-rows { max-height: none; }
-    .table-scroll > .table-rows:has(tbody tr:nth-child(8)) { flex-shrink: 1; min-height: calc(30px + 7 * 33px); }
+    /* The table takes the height of the panel except for 190px, where the fit settings begin. */
+    .table-scroll { container-type: size; }
+    .table-scroll > .table-rows { max-height: max(var(--least-height), 100cqh - 190px); }
     .series-fit-controls { flex-grow: 1; }
     .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
@@ -653,18 +653,22 @@
     overflow-x: hidden;
   }
 
-  /* The heading and at most 7 rows of 33px. Longer tables scroll here, so the settings below stay near.
-     Wide windows give the table all the free room, see above. */
+  /* A long table scrolls here. It shows at least 7 rows of 33px below the heading, or 6 when there are
+     many series, and more in a high window. Short tables take only the room they need. */
   .table-rows {
-    max-height: calc(30px + 7 * 33px);
+    --least-rows: 7;
+    --least-height: calc(30px + var(--least-rows) * 33px);
+    max-height: max(var(--least-height), 50dvh);
     overflow: hidden auto;
     scroll-padding-top: 30px; /* The sticky heading must not cover the focused cell. */
     scrollbar-width: thin;
   }
 
+  .data-panel:has(#seriesTabs:not([hidden])) .table-rows { --least-rows: 6; }
+
   /* Touch screens hide the scrollbar, so half of the next row shows that there is more. */
   @media (pointer: coarse) {
-    .table-rows { max-height: calc(30px + 7.5 * 33px); }
+    .table-rows { --least-height: calc(30px + (var(--least-rows) + .5) * 33px); }
   }
 
   .add-row { padding: 7px 2px 3px; }
