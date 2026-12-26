@@ -418,9 +418,9 @@ function fmt(n, significantDigits = 3) {
   const magnitude = Math.abs(rounded);
   if (magnitude >= 1e8 || (magnitude > 0 && magnitude < 0.0001)) {
     const [mantissa, exponent] = rounded.toExponential(significantDigits - 1).split("e");
-    return `${Number(mantissa)}e${exponent}`.replace(".", I18n.decimal);
+    return `${Number(mantissa)}e${exponent}`.replace(".", I18n.decimal).replace(/-/g, "–");
   }
-  return String(rounded).replace(".", I18n.decimal);
+  return String(rounded).replace(".", I18n.decimal).replace("-", "–");
 }
 
 
@@ -464,7 +464,7 @@ function solveLeastSquares(columns, values) {
 // Render Unicode exponent runs using normal glyphs at a smaller size.
 function equationRuns(text) {
   const normal = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9",
-    "⁻":"−", "⁺":"+", "⁽":"(", "⁾":")", "ˣ":"x", "ᵉ":"e", "ᵇ":"b", "ⁿ":"n", "˙":".", "˒":"," };
+    "⁻":"–", "⁺":"+", "⁽":"(", "⁾":")", "ˣ":"x", "ᵉ":"e", "ᵇ":"b", "ⁿ":"n", "˙":".", "˒":"," };
   // Leave ordinary polynomial text and messages unchanged.
   if (!/[ˣᵇⁿ˒⁽]/u.test(text)) return [{ text, raised: false }];
   return text.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁽⁾ˣᵉᵇⁿ˙˒]+)/u).filter(Boolean).map(part => {
@@ -561,7 +561,7 @@ function fitPolynomialPowers(data, powers) {
 
 function polynomialTerm(coefficient, power, isFirst) {
   const absCoefficient = Math.abs(coefficient);
-  const sign = coefficient < 0 ? "−" : "+";
+  const sign = coefficient < 0 ? "–" : "+";
 
   let variable = "";
   if (power === 1) variable = "x";
@@ -574,7 +574,7 @@ function polynomialTerm(coefficient, power, isFirst) {
     : `${fmt(absCoefficient)}${variable}`;
 
   if (isFirst) {
-    return coefficient < 0 ? `−${term}` : term;
+    return coefficient < 0 ? `–${term}` : term;
   }
 
   return ` ${sign} ${term}`;
@@ -588,8 +588,8 @@ function formatPolynomial(coeffs, powers) {
 
 function superscript(value) {
   const characters = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
-    "-": "⁻", "−": "⁻", "+": "⁺", "(": "⁽", ")": "⁾", "x": "ˣ", "e": "ᵉ", ".": "˙", ",": "˒" };
-  return String(value).replace(/[0-9−+()xe.,-]/g, character => characters[character]);
+    "-": "⁻", "–": "⁻", "+": "⁺", "(": "⁽", ")": "⁾", "x": "ˣ", "e": "ᵉ", ".": "˙", ",": "˒" };
+  return String(value).replace(/[0-9–+()xe.,-]/g, character => characters[character]);
 }
 
 function formatFitParameters(fit) {

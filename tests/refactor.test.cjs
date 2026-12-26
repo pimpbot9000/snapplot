@@ -3032,6 +3032,17 @@ test('points can be hidden only while a fitted curve shows', async () => {
   assert.equal(points(a), 2);
 });
 
+test('negative numbers show an en dash and can be typed back', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  assert.deepEqual(JSON.parse(a.run('JSON.stringify([fmt(-2.5), fmt(-3e-7), fmt(4), fmt(-0)])')), ['–2,5', '–3e–7', '4', '0']);
+  assert.equal(a.run('parseNum(fmt(-3e-7))'), -3e-7);
+  a.setting('xMin', '-4');
+  a.commands.length = 0; a.run('draw()');
+  const text = a.commands.filter(c => c[0] === 'fillText').map(c => String(c[1]));
+  assert(text.includes('–4') && !text.some(value => /-\d/.test(value)));
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');

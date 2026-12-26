@@ -56,12 +56,12 @@
   },
   "quadratic-origin": {
     "drawing": "706506c17d0fb67c4ba6a6cb6865d08c5162bb429cb78064343435e18cf8cf9f",
-    "equation": "y = −0,109x² + 2,72x",
+    "equation": "y = –0,109x² + 2,72x",
     "warning": ""
   },
   "cubic-origin": {
     "drawing": "54f9249b55d15ce5d97911b591edd3a90e7f8492d4616ced45a1b50809da6226",
-    "equation": "y = 0,0482x³ − 0,455x² + 3,27x",
+    "equation": "y = 0,0482x³ – 0,455x² + 3,27x",
     "warning": ""
   },
   "equation": {
