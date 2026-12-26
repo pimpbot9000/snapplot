@@ -1640,10 +1640,25 @@ function drawAxisTitles(ctx, layout, chart) {
   ctx.restore();
 }
 
+// The new row goes below the cell being edited, or to the end when no cell is.
+// Pressing the button takes the focus from the cell, so the row is noted before that.
+let rowBeingEdited = null;
+document.getElementById("addRow").addEventListener("pointerdown", () => {
+  const cell = document.activeElement;
+  rowBeingEdited = cell?.classList?.contains("data-input") ? cell.closest("tr")?.dataset.rowId : null;
+});
 document.getElementById("addRow").addEventListener("click", () => {
+  const series = activeSeries();
+  const above = series.rows.findIndex(row => row.id === rowBeingEdited);
+  rowBeingEdited = null;
   addRow();
-  const rows = body.querySelectorAll("tr");
-  rows[rows.length - 1].querySelector(".x-input").focus();
+  const index = above < 0 ? series.rows.length - 1 : above + 1;
+  if (index < series.rows.length - 1) {
+    series.rows.splice(index, 0, series.rows.pop());
+    const rows = body.querySelectorAll("tr");
+    body.insertBefore(rows[rows.length - 1], rows[index]);
+  }
+  focusDataCell(index, 0);
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {

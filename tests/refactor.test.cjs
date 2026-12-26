@@ -992,6 +992,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
       }
     }
     appendChild(e) { e.parentElement = this; this.children.push(e); }
+    insertBefore(e, next) { e.remove(); e.parentElement = this; this.children.splice(this.children.indexOf(next), 0, e); }
     contains(e) { return e === this || this.children.some(child => child.contains(e)); }
     replaceChildren() { this.children = []; }
     remove() { this.parentElement.children = this.parentElement.children.filter(e => e !== this); }
@@ -1355,6 +1356,27 @@ test('raw row text survives rerender; deletion, ignore, clear and arrow navigati
   a.elements.clearBtn.emit('click');
   assert.equal(a.run('activeSeries().rows.length'), 6);
   assert.equal(a.run('hasEnteredData()'), false);
+});
+
+test('add row inserts below the cell being edited, otherwise at the end', () => {
+  const a = boot();
+  for (let i = 0; i < 6; i++) a.input(i, 'x', String(i));
+  const xs = () => JSON.parse(a.run('JSON.stringify(activeSeries().rows.map(r => r.xText))'));
+  const shown = () => a.elements.dataBody.children.map((_, i) => a.cell(i, 'x').value);
+  const press = cell => {
+    cell?.classList.add('data-input');
+    a.run('document').activeElement = cell;
+    a.elements.addRow.emit('pointerdown'); a.elements.addRow.emit('click');
+  };
+  press(a.cell(1, 'y'));
+  assert.deepEqual(xs(), ['0', '1', '', '2', '3', '4', '5']);
+  assert.deepEqual(shown(), xs());
+  a.input(2, 'x', '1,5');
+  assert.deepEqual(xs(), ['0', '1', '1,5', '2', '3', '4', '5']);
+  press(a.cell(6, 'x'));
+  assert.deepEqual(xs().slice(5), ['4', '5', '']);
+  press(null);
+  assert.deepEqual(xs().slice(5), ['4', '5', '', '']);
 });
 
 test('calculations and export work from state without reading the DOM', () => {
