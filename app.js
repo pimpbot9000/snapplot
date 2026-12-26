@@ -2139,6 +2139,18 @@ canvas.addEventListener("pointercancel", () => endRangeDrag(false)); // For exam
 window.addEventListener("keydown", event => {
   if (event.key === "Escape" && rangeDrag?.moved) endRangeDrag(false);
 });
+// Ctrl+A (Cmd+A) with the pointer on the chart selects its whole width, like a drag from edge to edge.
+let pointerOnChart = false;
+canvas.addEventListener("pointermove", () => { pointerOnChart = true; });
+canvas.addEventListener("pointerleave", () => { pointerOnChart = false; });
+window.addEventListener("keydown", event => {
+  if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key?.toLowerCase() !== "a") return;
+  if (!pointerOnChart || embedded || rangeDrag || activeSeries().hidden) return;
+  // In a text field the shortcut keeps selecting the text.
+  if (event.target?.closest?.('input:not([type="checkbox"], [type="range"], [type="color"]), textarea, dialog')) return;
+  event.preventDefault();
+  setFitRange({ min: currentTraceGeometry.xMin, max: currentTraceGeometry.xMax });
+});
 document.getElementById("clearFitRange").addEventListener("click", () => {
   setFitRange(null);
   document.getElementById("fitType").focus();

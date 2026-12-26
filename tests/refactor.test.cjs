@@ -3043,6 +3043,25 @@ test('negative numbers show an en dash and can be typed back', async () => {
   assert(text.includes('–4') && !text.some(value => /-\d/.test(value)));
 });
 
+test('Ctrl+A selects the whole x range only with the pointer on the chart and outside text fields', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const press = (extra = '') => a.run(`(() => { let stopped = false;
+    window.emit('keydown', { key: 'a', ctrlKey: true, preventDefault: () => { stopped = true; } ${extra} }); return stopped; })()`);
+  const range = () => a.run('JSON.stringify(activeSeries().fit.range)');
+  assert.equal(press(), false);
+  assert.equal(range(), 'null');
+  a.elements.chart.emit('pointermove', { pointerType: 'mouse', pointerId: 1, clientX: 400, clientY: 300 });
+  assert.equal(press(', target: { closest: () => ({}) }'), false);
+  assert.equal(range(), 'null');
+  assert.equal(press(), true);
+  assert.equal(range(), '{"min":0,"max":10}');
+  a.run('setFitRange(null)');
+  a.elements.chart.emit('pointerleave');
+  assert.equal(press(), false);
+  assert.equal(range(), 'null');
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');
