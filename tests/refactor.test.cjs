@@ -1020,7 +1020,9 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
     }
     getBoundingClientRect() { return {width: 800, height: 600, left: 0, top: 0, right: 800, bottom: 600}; }
   }
-  for (const m of html.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
+  // The C64 start screen is not in the page: its script adds it.
+  const markup = html + fs.readFileSync(path.join(root, 'plotzilla/c64.js'), 'utf8').match(/<section[\s\S]*?<\/section>/)[0];
+  for (const m of markup.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
     const e = elements[m[1]] = new Element();
     e.id = m[1];
     e.value = m[0].match(/\bvalue="([^"]*)"/)?.[1] || '';
@@ -1054,7 +1056,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   };
   window.location = new URL(href);
   const sandbox = {
-    document: {documentElement: new Element(), getElementById: id => elements[id],
+    document: {documentElement: new Element(), body: {insertAdjacentHTML() {}}, getElementById: id => elements[id],
       querySelectorAll: selector => Object.values(elements).flatMap(e => [
         ...(Object.keys(e.attributes || {}).some(key => key.startsWith('data-i18n')) ? [e] : []),
         ...e.querySelectorAll(selector)
@@ -1076,7 +1078,7 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
   };
   vm.createContext(sandbox);
   // The same scripts in the same order as on the page.
-  for (const [, source] of html.matchAll(/<script src="([^"?]+)/g)) {
+  for (const [, source] of html.matchAll(/<script [^>]*src="([^"?]+)/g)) {
     vm.runInContext(fs.readFileSync(path.join(root, source), 'utf8'), sandbox, { filename: source });
   }
   const run = code => vm.runInContext(code, sandbox);

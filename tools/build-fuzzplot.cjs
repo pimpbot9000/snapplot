@@ -11,18 +11,16 @@ const COPIED_FILES = ['app.js', 'styles.css', 'themes.js', 'svg-export.js', 'i18
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
-// HTML between "plotzilla" and "/plotzilla" comments belongs to Plotzilla only.
+// Leaves out every element with the data-plotzilla attribute, and its line when nothing else is on it.
+// The attribute comes first in the tag, and the element must not contain another one of the same name.
 function withoutPlotzilla(text, file) {
+  const element = String.raw`(?:<link data-plotzilla [^>]*>|<(\w+) data-plotzilla\b[^>]*>[\s\S]*?</\1>)`;
   const result = text
-    .replace(/<!-- plotzilla -->[\s\S]*?<!-- \/plotzilla -->/g, '');
-  if (/<!-- \/?plotzilla -->/.test(result)) throw new Error(`Unpaired plotzilla comment in ${file}`);
-  return result;
-}
-
-function buildIndex() {
-  return withoutPlotzilla(read('index.html'), 'index.html')
     .replace(/<!-- This page is Plotzilla[^\n]*\n/, '')
-    .replace(/ *<option value="([^"]+)" data-i18n="theme\.[^\n]*\n/g, (line, theme) => THEMES.includes(theme) ? line : '');
+    .replace(new RegExp(String.raw`^[ \t]*${element}\n`, 'gm'), '')
+    .replace(new RegExp(element, 'g'), '');
+  if (/plotzilla/i.test(result)) throw new Error(`${file} still mentions Plotzilla`);
+  return result;
 }
 
 function buildCatalog() {
@@ -40,7 +38,7 @@ function buildCatalog() {
 
 function build(target) {
   const files = {
-    'index.html': buildIndex(),
+    'index.html': withoutPlotzilla(read('index.html'), 'index.html'),
     'about.html': withoutPlotzilla(read('about.html'), 'about.html'),
     'locales/catalog.js': buildCatalog()
   };

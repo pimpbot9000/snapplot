@@ -31,6 +31,16 @@ function drawPixelatedMarks(ctx, {cssWidth, cssHeight}, drawMarks) {
 }
 
 const c64Terminal = (() => {
+  document.body.insertAdjacentHTML("afterbegin", `
+<section id="c64Boot" hidden aria-label="Commodore 64 BASIC">
+  <div class="c64-screen" id="c64Screen">
+    <pre id="c64History" aria-live="polite"></pre>
+    <form id="c64Form" class="c64-prompt" autocomplete="off">
+      <span id="c64Draft" aria-hidden="true"></span>
+      <input id="c64Command" aria-label="BASIC-komento" type="text" maxlength="39" spellcheck="false" autocapitalize="characters" autocomplete="off" data-i18n-aria-label="c64.command">
+    </form>
+  </div>
+</section>`);
   const boot = document.getElementById("c64Boot");
   const input = document.getElementById("c64Command");
   const history = document.getElementById("c64History");

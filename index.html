@@ -3,28 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- This page is Plotzilla, with every theme. tools/build-fuzzplot.cjs makes FuzzPlot from it and leaves out the plotzilla folder and the parts marked "plotzilla". -->
+<!-- This page is Plotzilla, with every theme. tools/build-fuzzplot.cjs makes FuzzPlot from it and leaves out the plotzilla folder and every element with data-plotzilla. -->
 <title>FuzzPlot – Free Online Plotting & Curve Fitting</title>
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=17"></script>
-<link rel="stylesheet" href="styles.css?v=17">
-<!-- plotzilla --><link rel="stylesheet" href="plotzilla/styles.css?v=17"><!-- /plotzilla -->
+<script src="themes.js?v=18"></script>
+<link rel="stylesheet" href="styles.css?v=18">
+<link data-plotzilla rel="stylesheet" href="plotzilla/styles.css?v=18">
 </head>
 
 <body>
-<!-- plotzilla -->
-<section id="c64Boot" hidden aria-label="Commodore 64 BASIC">
-  <div class="c64-screen" id="c64Screen">
-    <pre id="c64History" aria-live="polite"></pre>
-    <form id="c64Form" class="c64-prompt" autocomplete="off">
-      <span id="c64Draft" aria-hidden="true"></span>
-      <input id="c64Command" aria-label="BASIC-komento" type="text" maxlength="39" spellcheck="false" autocapitalize="characters" autocomplete="off" data-i18n-aria-label="c64.command">
-    </form>
-  </div>
-</section>
-<!-- /plotzilla -->
 <div class="wrap" id="appShell">
   <div class="brand">
   <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="FuzzPlot logo" data-i18n-aria-label="brand.logo">
@@ -42,18 +31,18 @@
     <select id="themeSelect" aria-label="Teema" data-i18n-aria-label="theme">
       <option value="light" data-i18n="theme.light">Vaalea</option>
       <option value="dark" data-i18n="theme.dark">Tumma</option>
-      <option value="geoplot99" data-i18n="theme.geoplot99">World Wide Web</option>
-      <option value="msdos" data-i18n="theme.msdos">MS-DOS</option>
-      <option value="msdos-amber" data-i18n="theme.msdos-amber">MS-DOS Amber</option>
-      <option value="c64" data-i18n="theme.c64">Commodore 64</option>
-      <option value="matrix" data-i18n="theme.matrix">Matrix</option>
+      <option data-plotzilla value="geoplot99" data-i18n="theme.geoplot99">World Wide Web</option>
+      <option data-plotzilla value="msdos" data-i18n="theme.msdos">MS-DOS</option>
+      <option data-plotzilla value="msdos-amber" data-i18n="theme.msdos-amber">MS-DOS Amber</option>
+      <option data-plotzilla value="c64" data-i18n="theme.c64">Commodore 64</option>
+      <option data-plotzilla value="matrix" data-i18n="theme.matrix">Matrix</option>
       <option value="cyberpunk" data-i18n="theme.cyberpunk">Cyberpunk</option>
-      <option value="kpop" data-i18n="theme.kpop">K-Plot Data Hunters</option>
-      <option value="barbie" data-i18n="theme.barbie">Barbie</option>
-      <option value="mordor" data-i18n="theme.mordor">Mordor</option>
-      <option value="plotmaxxing" data-i18n="theme.plotmaxxing">Plotmaxxing</option>
-      <option value="jurassic-plot" data-i18n="theme.jurassic-plot">Jurassic Plot</option>
-      <option value="gta6" data-i18n="theme.gta6">GTA VI</option>
+      <option data-plotzilla value="kpop" data-i18n="theme.kpop">K-Plot Data Hunters</option>
+      <option data-plotzilla value="barbie" data-i18n="theme.barbie">Barbie</option>
+      <option data-plotzilla value="mordor" data-i18n="theme.mordor">Mordor</option>
+      <option data-plotzilla value="plotmaxxing" data-i18n="theme.plotmaxxing">Plotmaxxing</option>
+      <option data-plotzilla value="jurassic-plot" data-i18n="theme.jurassic-plot">Jurassic Plot</option>
+      <option data-plotzilla value="gta6" data-i18n="theme.gta6">GTA VI</option>
     </select>
   </label>
   <div class="header-links">
@@ -437,16 +426,14 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=17"></script>
-<script src="i18n.js?v=17"></script>
-<script src="svg-export.js?v=17"></script>
-<!-- plotzilla -->
-<script src="plotzilla/markers.js?v=17"></script>
-<script src="plotzilla/matrix.js?v=17"></script>
-<script src="plotzilla/c64.js?v=17"></script>
-<script src="plotzilla/themes.js?v=17"></script>
-<script src="plotzilla/slogans.js?v=17"></script>
-<!-- /plotzilla -->
-<script src="app.js?v=17"></script>
+<script src="locales/catalog.js?v=18"></script>
+<script src="i18n.js?v=18"></script>
+<script src="svg-export.js?v=18"></script>
+<script data-plotzilla src="plotzilla/markers.js?v=18"></script>
+<script data-plotzilla src="plotzilla/matrix.js?v=18"></script>
+<script data-plotzilla src="plotzilla/c64.js?v=18"></script>
+<script data-plotzilla src="plotzilla/themes.js?v=18"></script>
+<script data-plotzilla src="plotzilla/slogans.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
