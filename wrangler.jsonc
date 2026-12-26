@@ -1,5 +1,5 @@
 // Publishes FuzzPlot, the plain school version, from the files that the build command makes.
-// SillyPlot is this repository itself and stays on GitHub Pages.
+// Plotzilla is this repository itself and stays on GitHub Pages.
 {
   "name": "fuzzplot",
   "compatibility_date": "2026-12-01",

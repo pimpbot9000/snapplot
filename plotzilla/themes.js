@@ -1,4 +1,4 @@
-// Themes of SillyPlot. Load after ../themes.js and the other files in this folder that they use.
+// Themes of Plotzilla. Load after ../themes.js and the other files in this folder that they use.
 registerThemes({
 "jurassic-plot": defineTheme({ ...BASE_COLORS, ...DARK_COLORS,
   "bg": "#1c2017",

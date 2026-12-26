@@ -1,4 +1,4 @@
-// Data point markers of SillyPlot themes. Each returns true when it has drawn the point.
+// Data point markers of Plotzilla themes. Each returns true when it has drawn the point.
 
 // The pad covers the measurement. Use the same path for canvas and SVG.
 function trexFootprintPath(ctx, x, y, radius) {

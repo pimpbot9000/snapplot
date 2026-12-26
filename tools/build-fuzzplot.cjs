@@ -1,6 +1,6 @@
-// Builds FuzzPlot, the plain school version, from this repository (SillyPlot).
+// Builds FuzzPlot, the plain school version, from this repository (Plotzilla).
 //   node tools/build-fuzzplot.cjs [output directory, default dist/fuzzplot]
-// Everything in silly/ and assets/ stays out: only the themes and files listed here are included.
+// Everything in plotzilla/ and assets/ stays out: only the themes and files listed here are included.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -11,17 +11,17 @@ const COPIED_FILES = ['app.js', 'themes.js', 'svg-export.js', 'i18n.js', 'favico
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
-// HTML between "silly" and "/silly" comments belongs to SillyPlot only.
-function withoutSilly(text, file) {
+// HTML between "plotzilla" and "/plotzilla" comments belongs to Plotzilla only.
+function withoutPlotzilla(text, file) {
   const result = text
-    .replace(/<!-- silly -->[\s\S]*?<!-- \/silly -->/g, '');
-  if (/<!-- \/?silly -->/.test(result)) throw new Error(`Unpaired silly comment in ${file}`);
+    .replace(/<!-- plotzilla -->[\s\S]*?<!-- \/plotzilla -->/g, '');
+  if (/<!-- \/?plotzilla -->/.test(result)) throw new Error(`Unpaired plotzilla comment in ${file}`);
   return result;
 }
 
 function buildIndex() {
-  return withoutSilly(read('index.html'), 'index.html')
-    .replace(/<!-- This page is SillyPlot[^\n]*\n/, '')
+  return withoutPlotzilla(read('index.html'), 'index.html')
+    .replace(/<!-- This page is Plotzilla[^\n]*\n/, '')
     .replace(/ *<option value="([^"]+)" data-i18n="theme\.[^\n]*\n/g, (line, theme) => THEMES.includes(theme) ? line : '');
 }
 
@@ -114,7 +114,7 @@ function buildStyles() {
 function build(target) {
   const files = {
     'index.html': buildIndex(),
-    'about.html': withoutSilly(read('about.html'), 'about.html'),
+    'about.html': withoutPlotzilla(read('about.html'), 'about.html'),
     'styles.css': buildStyles(),
     'locales/catalog.js': buildCatalog()
   };

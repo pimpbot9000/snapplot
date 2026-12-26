@@ -18,14 +18,14 @@ test('FuzzPlot contains only its own themes and no theme pictures or fonts', () 
   for (const [, theme] of read('styles.css').matchAll(/data-theme="([^"]+)"/g)) assert(THEMES.includes(theme), theme);
   assert.doesNotMatch(read('styles.css'), /@font-face/);
   for (const file of ['index.html', 'about.html', 'app.js', 'themes.js', 'svg-export.js', 'styles.css', 'locales/catalog.js']) {
-    assert.doesNotMatch(read(file), /barbie|mordor|middle-earth|commodore|jurassic|plotmaxx|gta ?(?:6|vi)|k-?pop|geoplot|msdos|c64|matrixRain|bicep|trex|silly|sheep/i, file);
+    assert.doesNotMatch(read(file), /barbie|mordor|middle-earth|commodore|jurassic|plotmaxx|gta ?(?:6|vi)|k-?pop|geoplot|msdos|c64|matrixRain|bicep|trex|plotzilla|sheep/i, file);
   }
 });
 
 test('FuzzPlot always shows the default slogan', () => {
   assert.match(read('themes.js'), /^const slogans = \["Zero Fuss\. Just Plot!"\];$/m);
   assert.doesNotMatch(read('themes.js'), /"slogan"/);
-  assert(!fs.existsSync(path.join(target, 'silly')));
+  assert(!fs.existsSync(path.join(target, 'plotzilla')));
 });
 
 test('every local file that a FuzzPlot page refers to exists', () => {
