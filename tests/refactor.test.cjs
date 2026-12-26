@@ -3062,6 +3062,15 @@ test('Ctrl+A selects the whole x range only with the pointer on the chart and ou
   assert.equal(range(), 'null');
 });
 
+test('a selected range shows two significant digits, more only when its ends would look the same', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const show = (min, max) => Object.values(JSON.parse(a.run(`JSON.stringify(formatRange({ min: ${min}, max: ${max} }))`))).join(' ');
+  assert.equal(show(2.134, 7.861), '2,1 7,9');
+  assert.equal(show(-0.4567, 10), '–0,46 10');
+  assert.equal(show(1210, 1240), '1210 1240');
+});
+
 test('the area under a fitted curve has a range of its own', async () => {
   const area = (a, f, min, max, breaks = '[]') => a.run(`signedArea({ evaluate: ${f}, discontinuities: ${breaks} }, { min: ${min}, max: ${max} })`);
   const a = boot();

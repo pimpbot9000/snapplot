@@ -1102,6 +1102,13 @@ function chartViewport() {
   return { cssWidth, cssHeight, pixelWidth, pixelHeight, left, top, dpr };
 }
 
+// Two significant digits, or more when the ends of a narrow range would look the same.
+function formatRange({ min, max }) {
+  let digits = 2;
+  while (digits < 12 && fmt(min, digits) === fmt(max, digits)) digits++;
+  return { min: fmt(min, digits), max: fmt(max, digits) };
+}
+
 function draw(previewX = null) {
   document.getElementById("tableDecimalHint").hidden = I18n.language !== "fi" ||
     !activeSeries().rows.some(row => usesDecimalPoint(row.xText) || usesDecimalPoint(row.yText));
@@ -1120,7 +1127,7 @@ function draw(previewX = null) {
   syncTraceControls(fit);
   const { range } = activeSeries().fit;
   document.getElementById("fitRangeField").hidden = !range;
-  if (range) setThemeText(document.getElementById("fitRangeText"), t("fit.range", { min: fmt(range.min, 6), max: fmt(range.max, 6) }));
+  if (range) setThemeText(document.getElementById("fitRangeText"), t("fit.range", formatRange(range)));
   // Let illustrated theme backgrounds show through the on-screen chart.
   // Export keeps its opaque palette background.
   const palette = THEMES[activeTheme].transparentChart
@@ -1135,7 +1142,7 @@ function draw(previewX = null) {
   const coordinates = document.getElementById("traceCoordinates");
   const lines = point ? ["x = " + fmt(point.x), "y = " + fmt(point.y)] : [];
   if (point?.k !== undefined) lines.push("k = " + (Number.isFinite(point.k) ? fmt(point.k) : "—"));
-  if (area && !hidden) lines.push(`${fmt(area.min)} ≤ x ≤ ${fmt(area.max)}`, "A = " + (area.value === null ? "—" : fmt(area.value)));
+  if (area && !hidden) lines.push(`${formatRange(area).min} ≤ x ≤ ${formatRange(area).max}`, "A = " + (area.value === null ? "—" : fmt(area.value)));
   coordinates.hidden = !lines.length;
   coordinates.textContent = lines.join("\n");
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
