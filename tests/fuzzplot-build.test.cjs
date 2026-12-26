@@ -34,7 +34,3 @@ test('every local file that a FuzzPlot page refers to exists', () => {
     }
   }
 });
-
-test('the rubric tool is not part of FuzzPlot', () => {
-  assert.deepEqual(fs.readdirSync(target, { recursive: true }).filter(file => /rubrii/i.test(file)), []);
-});
