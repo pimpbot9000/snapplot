@@ -650,9 +650,9 @@
     overflow-x: hidden;
   }
 
-  /* The heading and at most 8 rows of 33px. Longer tables scroll here, so the settings below stay in view. */
+  /* The heading and at most 7 rows of 33px. Longer tables scroll here, so the settings below stay in view. */
   .table-rows {
-    max-height: calc(30px + 8 * 33px);
+    max-height: calc(30px + 7 * 33px);
     overflow: hidden auto;
     scroll-padding-top: 30px; /* The sticky heading must not cover the focused cell. */
     scrollbar-width: thin;
@@ -660,7 +660,7 @@
 
   /* Touch screens hide the scrollbar, so half of the next row shows that there is more. */
   @media (pointer: coarse) {
-    .table-rows { max-height: calc(30px + 8.5 * 33px); }
+    .table-rows { max-height: calc(30px + 7.5 * 33px); }
   }
 
   .add-row { padding: 7px 2px 3px; }
