@@ -3071,6 +3071,33 @@ test('a selected range shows two significant digits, more only when its ends wou
   assert.equal(show(1210, 1240), '1210 1240');
 });
 
+test('a quartic polynomial fits, can pass through the origin and travels in links', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const f = x => 0.5 * x ** 4 - 2 * x ** 3 + x + 3;
+  const fit = (fn, xs, extra = '') => a.run(`calculateFit(${JSON.stringify(xs.map(x => ({ x, y: fn(x) })))}, { type: 'quartic' ${extra} })`);
+  const near = (value, expected) => assert(Math.abs(value - expected) < 1e-8 * Math.max(1, Math.abs(expected)), `${value} ${expected}`);
+  const result = fit(f, [-2, -1, 0, 1, 3, 5]);
+  assert.equal(result.equation, 'y = 0,5x⁴ – 2x³ + 0x² + 1x + 3');
+  assert.equal(result.model, 'y = ax⁴ + bx³ + cx² + dx + e');
+  near(result.evaluate(4), f(4));
+  near(result.derivative(4), 2 * 4 ** 3 - 6 * 4 ** 2 + 1);
+  const years = x => (x - 2010) ** 4;
+  near(fit(years, [2000, 2005, 2010, 2015, 2020]).evaluate(2018), 4096);
+  const origin = fit(x => x ** 4 - x, [1, 2, 3, 4], ', throughOrigin: true');
+  assert.equal(origin.evaluate(0), 0);
+  near(origin.evaluate(5), 620);
+  assert.match(fit(f, [0, 1, 2, 3]).error, /5/);
+  assert.match(fit(f, [1, 2, 3], ', throughOrigin: true').error, /4/);
+
+  [0, 1, 2, 3, 4].forEach((x, i) => { a.input(i, 'x', String(x)); a.input(i, 'y', String(f(x))); });
+  a.setting('fitType', 'quartic');
+  assert.equal(a.elements.originConstraintField.style.display, 'block');
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.elements.fitType.value, 'quartic');
+});
+
 test('the area under a fitted curve has a range of its own', async () => {
   const area = (a, f, min, max, breaks = '[]') => a.run(`signedArea({ evaluate: ${f}, discontinuities: ${breaks} }, { min: ${min}, max: ${max} })`);
   const a = boot();

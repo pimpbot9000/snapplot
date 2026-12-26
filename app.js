@@ -568,7 +568,8 @@ function polynomialTerm(coefficient, power, isFirst) {
   if (power === 1) variable = "x";
   else if (power === 2) variable = "x²";
   else if (power === 3) variable = "x³";
-  else if (power > 3) variable = `x^${power}`;
+  else if (power === 4) variable = "x⁴";
+  else if (power > 4) variable = `x^${power}`;
 
   const term = power === 0
     ? fmt(absCoefficient)
@@ -605,8 +606,8 @@ function fitFailure(error) {
 function calculatePolynomialFit(data, powers, errorMessage) {
   const result = fitPolynomialPowers(data, powers);
   if (!result) return fitFailure(errorMessage);
-  const names = powers[0] === 1 ? ["k", "b"] : ["a", "b", "c", "d"];
-  const variable = power => ({ 0: "", 1: "x", 2: "x²", 3: "x³" })[power];
+  const names = powers[0] === 1 ? ["k", "b"] : ["a", "b", "c", "d", "e"];
+  const variable = power => ({ 0: "", 1: "x", 2: "x²", 3: "x³", 4: "x⁴" })[power];
   const model = "y = " + powers.map((power, i) => names[i] + variable(power)).join(" + ");
   const derivative = powers[0] > 1 ? result.derivative : null;
   return { evaluate: result.fn, derivative, equation: formatPolynomial(result.coeffs, powers), error: null,
@@ -782,6 +783,18 @@ function calculateFit(points, { type: fitType, throughOrigin = false, fixInitial
     );
   }
 
+  if (fitType === "quartic") {
+    const powers = throughOrigin ? [4, 3, 2, 1] : [4, 3, 2, 1, 0];
+
+    return calculatePolynomialFit(
+      fitData,
+      powers,
+      throughOrigin
+        ? t("error.quarticOrigin")
+        : t("error.quarticPoints")
+    );
+  }
+
   if (fitType === "exponentialE" || fitType === "exponentialQ") {
     return calculateExponentialFit(fitData, fitType);
   }
@@ -858,7 +871,7 @@ function updateOriginConstraintVisibility() {
   document.getElementById("fitHeading").hidden = fitType === "none";
   document.getElementById("showFitEquationField").style.display = fitType === "none" ? "none" : "flex";
   document.getElementById("showFitParametersField").style.display = fitType === "none" ? "none" : "flex";
-  field.style.display = (fitType === "quadraticGeneral" || fitType === "cubic")
+  field.style.display = ["quadraticGeneral", "cubic", "quartic"].includes(fitType)
     ? "block"
     : "none";
 }
@@ -2340,7 +2353,7 @@ const sharedChartKeys = ["xTitle", "yTitle", "xMin", "xMax", "yMin", "yMax", "xS
   "xMinorDivisions", "yMinorDivisions", "axisFontSize", "gridContrast", "pointSize", "showGrid", "showMinorGrid", "showAdvancedSettings", "showMinValues",
   "xAxisPosition", "yAxisPosition", "axisTitlesNearAxes", "showAxisArrows", "showXZero", "showYZero"];
 const sharedFitTypes = ["none", "linear", "proportional", "quadratic", "quadraticGeneral",
-  "cubic", "exponentialE", "exponentialQ", "power", "sqrt", "inverse"];
+  "cubic", "quartic", "exponentialE", "exponentialQ", "power", "sqrt", "inverse"];
 
 function createSnapshot(state = appState) {
   return validateSnapshot({
