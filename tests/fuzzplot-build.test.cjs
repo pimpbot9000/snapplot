@@ -35,3 +35,10 @@ test('every local file that a FuzzPlot page refers to exists', () => {
     }
   }
 });
+
+test('Plotzilla styles find their pictures and fonts', () => {
+  const css = fs.readFileSync(path.join(root, 'plotzilla/styles.css'), 'utf8');
+  const references = [...css.matchAll(/url\("(\.\.\/[^"?]+)/g)].map(match => decodeURIComponent(match[1]));
+  assert(references.length);
+  for (const reference of references) assert(fs.existsSync(path.join(root, 'plotzilla', reference)), reference);
+});
