@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const THEMES = ['light', 'dark', 'cyberpunk'];
-const COPIED_FILES = ['app.js', 'styles.css', 'themes.js', 'svg-export.js', 'i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css'];
+const COPIED_FILES = ['app.js', 'styles.css', 'themes.js', 'svg-export.js', 'i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css', 'assets/logo.svg'];
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
@@ -48,8 +48,8 @@ function build(target) {
   if ([...built].sort().join() !== [...THEMES].sort().join()) throw new Error('Unexpected themes: ' + built.join(', '));
   const copiedText = COPIED_FILES.filter(file => /\.(?:js|css)$/.test(file)).map(file => [file, read(file)]);
   for (const [file, text] of [...Object.entries(files), ...copiedText]) {
-    const asset = text.match(/assets\/(?!about\.css)[^"')\s]+/);
-    if (asset) throw new Error(`${file} still uses ${asset[0]}`);
+    const asset = text.match(/assets\/[^"')\s]+/g)?.find(name => !COPIED_FILES.includes(name));
+    if (asset) throw new Error(`${file} still uses ${asset}`);
   }
 
   fs.rmSync(target, { recursive: true, force: true });

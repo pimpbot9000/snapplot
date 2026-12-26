@@ -56,6 +56,12 @@
     height: 48px;
     flex: 0 0 auto;
     color: var(--accent);
+    /* The picture gives only the shape, so each theme can color it. */
+    background: currentColor;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    -webkit-mask: url("assets/logo.svg") center / contain no-repeat;
+    mask: url("assets/logo.svg") center / contain no-repeat;
   }
 
   .header-controls { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; max-width: 100%; flex-shrink: 0; }

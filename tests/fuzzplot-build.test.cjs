@@ -12,7 +12,7 @@ test.after(() => fs.rmSync(target, { recursive: true, force: true }));
 const read = file => fs.readFileSync(path.join(target, file), 'utf8');
 
 test('FuzzPlot contains only its own themes and no theme pictures or fonts', () => {
-  assert.deepEqual(fs.readdirSync(path.join(target, 'assets')), ['about.css']);
+  assert.deepEqual(fs.readdirSync(path.join(target, 'assets')), ['about.css', 'logo.svg']);
   const options = [...read('index.html').matchAll(/<option value="([^"]+)" data-i18n="theme\./g)].map(match => match[1]);
   assert.deepEqual(options.sort(), [...THEMES].sort());
   for (const [, theme] of read('styles.css').matchAll(/data-theme="([^"]+)"/g)) assert(THEMES.includes(theme), theme);
