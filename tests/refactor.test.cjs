@@ -3062,7 +3062,7 @@ test('Ctrl+A selects the whole x range only with the pointer on the chart and ou
   assert.equal(range(), 'null');
 });
 
-test('the area under a fitted curve shows for a selected range', async () => {
+test('the area under a fitted curve has a range of its own', async () => {
   const area = (a, f, min, max, breaks = '[]') => a.run(`signedArea({ evaluate: ${f}, discontinuities: ${breaks} }, { min: ${min}, max: ${max} })`);
   const a = boot();
   await a.run('startupReady');
@@ -3076,28 +3076,51 @@ test('the area under a fitted curve shows for a selected range', async () => {
   assert.equal(area(a, 'x => 3 / x', 0, 10, '[0]'), null);
   assert.equal(area(a, 'x => Math.sqrt(x)', -1, 4), null);
 
-  const { areaBtn, traceCoordinates } = a.elements;
-  [[0, 0], [4, 8], [8, 16]].forEach(([x, y], i) => { a.input(i, 'x', String(x)); a.input(i, 'y', String(y)); });
-  a.setting('fitType', 'linear');
+  const { areaBtn, traceCoordinates, chart, fitRangeField } = a.elements;
+  const at = x => ({ pointerType: 'mouse', button: 0, pointerId: 1,
+    clientX: 800 * a.run(`currentTraceGeometry.sx(${x}) / currentTraceGeometry.cssWidth`),
+    clientY: 600 * a.run('currentTraceGeometry.sy(5) / currentTraceGeometry.cssHeight') });
+  const drag = (from, to) => { chart.emit('pointerdown', at(from)); chart.emit('pointermove', at((from + to) / 2));
+    chart.emit('pointermove', at(to)); chart.emit('pointerup', at(to)); chart.emit('click', at(to)); };
+  const get = key => JSON.parse(a.run(`JSON.stringify(activeSeries().fit.${key})`));
+  const equation = () => a.run('prepareSeries(activeSeries()).fit.equation');
   assert.equal(areaBtn.hidden, true);
-  a.run('setFitRange({ min: 0, max: 5 })');
+  [[0, 0], [4, 8], [8, 16], [10, 5]].forEach(([x, y], i) => { a.input(i, 'x', String(x)); a.input(i, 'y', String(y)); });
+  a.setting('fitType', 'linear');
   assert.equal(areaBtn.hidden, false);
   assert.equal(traceCoordinates.hidden, true);
-  assert(!a.run('JSON.stringify(createSnapshot())').includes('showArea'));
+  assert.equal(get('area'), null);
+  const before = equation();
   areaBtn.emit('click');
-  assert.equal(traceCoordinates.textContent, 'A = 25');
-  a.run('setFitRange({ min: 0, max: 8 })'); // Another drag keeps the area on.
-  assert.equal(traceCoordinates.textContent, 'A = 64');
+  assert.deepEqual(get('area'), { min: 0, max: 10 });
+  drag(2, 6); // The area has its own range: the fit stays as it was.
+  assert(Math.abs(get('area').min - 2) < 0.02 && Math.abs(get('area').max - 6) < 0.02);
+  assert.equal(get('range'), null);
+  assert.equal(fitRangeField.hidden, true);
+  assert.equal(equation(), before);
+  chart.emit('pointerdown', at(1)); chart.emit('pointermove', at(9)); chart.emit('pointercancel', at(9));
+  assert(Math.abs(get('area').max - 6) < 0.02, 'a cancelled drag restores the area');
+  chart.emit('pointerdown', at(3)); chart.emit('pointerup', at(3)); chart.emit('click', at(3));
+  assert.deepEqual(get('area'), { min: 0, max: 10 });
+  areaBtn.emit('click');
+  assert.equal(get('area'), null);
+  assert.equal(traceCoordinates.hidden, true);
 
+  a.run('setFitRange({ min: 0, max: 8 })'); // An existing fit range is where the area starts.
+  areaBtn.emit('click');
+  assert.equal(traceCoordinates.textContent, '0 ≤ x ≤ 8\nA = 64');
+  a.run('setRange("area", { min: 0, max: 5 })');
+  assert.equal(traceCoordinates.textContent, '0 ≤ x ≤ 5\nA = 25');
+  assert.deepEqual(get('range'), { min: 0, max: 8 });
   const b = boot('index.html', await a.run('createShareURL()'));
   await b.run('startupReady');
-  assert.equal(b.elements.traceCoordinates.textContent, 'A = 64');
-
-  a.run('setFitRange(null)');
+  assert.equal(b.elements.traceCoordinates.textContent, '0 ≤ x ≤ 5\nA = 25');
+  assert.equal(b.run('JSON.stringify(activeSeries().fit.range)'), '{"min":0,"max":8}');
+  a.setting('fitType', 'none');
   assert.equal(areaBtn.hidden, true);
   assert.equal(traceCoordinates.hidden, true);
-  a.run('setFitRange({ min: 0, max: 8 })');
-  assert.equal(traceCoordinates.hidden, true);
+  drag(1, 4);
+  assert(Math.abs(get('range').max - 4) < 0.02, 'without a curve a drag limits the fit');
 });
 
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {

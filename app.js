@@ -51,7 +51,7 @@ function createSeries(number, id, rowCount = DEFAULT_ROWS) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false, hideLegend: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, hidePoints: false, showArea: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
+    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, hidePoints: false, area: null, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
   };
 }
 
@@ -188,7 +188,7 @@ function prepareSeries(series) {
       ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation,
     // Without a curve the points always show, so that data cannot vanish from the chart.
     hidePoints: series.fit.hidePoints && Boolean(cached.fit.evaluate),
-    area: series.fit.showArea && series.fit.range && cached.fit.evaluate ? { value: signedArea(cached.fit, series.fit.range) } : null };
+    area: series.fit.area && cached.fit.evaluate ? { ...series.fit.area, value: signedArea(cached.fit, series.fit.area) } : null };
 }
 
 // DOM adapters: these are the only readers of settings controls.
@@ -1135,7 +1135,7 @@ function draw(previewX = null) {
   const coordinates = document.getElementById("traceCoordinates");
   const lines = point ? ["x = " + fmt(point.x), "y = " + fmt(point.y)] : [];
   if (point?.k !== undefined) lines.push("k = " + (Number.isFinite(point.k) ? fmt(point.k) : "—"));
-  if (area && !hidden) lines.push("A = " + (area.value === null ? "—" : fmt(area.value)));
+  if (area && !hidden) lines.push(`${fmt(area.min)} ≤ x ≤ ${fmt(area.max)}`, "A = " + (area.value === null ? "—" : fmt(area.value)));
   coordinates.hidden = !lines.length;
   coordinates.textContent = lines.join("\n");
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
@@ -1231,8 +1231,8 @@ function signedArea({ evaluate, discontinuities = [] }, { min, max }) {
   return Number.isFinite(area) ? area : null;
 }
 
-function drawArea(ctx, { xMin, xMax, yMin, yMax, sx, sy }, { range, color, fit }) {
-  const left = Math.max(xMin, range.min), right = Math.min(xMax, range.max);
+function drawArea(ctx, { xMin, xMax, yMin, yMax, sx, sy }, { area, color, fit }) {
+  const left = Math.max(xMin, area.min), right = Math.min(xMax, area.max);
   if (left >= right) return;
   const y = value => sy(Math.max(yMin, Math.min(yMax, value)));
   const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
@@ -2010,10 +2010,10 @@ const areaBtn = document.getElementById("areaBtn");
 
 function syncTraceControls(fit) {
   tangentBtn.hidden = !fit.derivative;
-  const { range, showArea } = activeSeries().fit;
-  areaBtn.hidden = !fit.evaluate || !range || activeSeries().hidden;
-  areaBtn.classList.toggle("active", showArea);
-  areaBtn.setAttribute("aria-pressed", String(showArea));
+  const areaShown = Boolean(activeSeries().fit.area);
+  areaBtn.hidden = !fit.evaluate || activeSeries().hidden;
+  areaBtn.classList.toggle("active", areaShown);
+  areaBtn.setAttribute("aria-pressed", String(areaShown));
   if (tangentBtn.hidden && appState.trace.tangent) {
     appState.trace = { enabled: false, x: null };
   }
@@ -2045,8 +2045,7 @@ function toggleTrace(tangent) {
 traceBtn.addEventListener("click", () => toggleTrace(false));
 tangentBtn.addEventListener("click", () => toggleTrace(true));
 areaBtn.addEventListener("click", () => {
-  activeSeries().fit.showArea = !activeSeries().fit.showArea;
-  draw();
+  setRange("area", activeSeries().fit.area ? null : firstAreaRange());
 });
 
 function traceGridTick(pixel, axis, layout, chart, tolerance) {
@@ -2128,15 +2127,31 @@ function tracePointerX(event) {
   return traceClickX(px, py, layout, appState.chart, event.pointerType === "touch");
 }
 
-// Dragging sideways on the chart selects the x range that the active series' fit uses.
+// Dragging sideways on the chart selects the x range that the active series' fit uses,
+// or the one whose area is computed while the area tool is on. Neither changes the other.
 const RANGE_DRAG_PIXELS = 5; // A shorter movement is a click.
 let rangeDrag = null;
 let suppressChartClick = false;
 
-function setFitRange(range) {
-  activeSeries().fit.range = range;
-  if (!range) activeSeries().fit.showArea = false;
+function setRange(target, range) {
+  activeSeries().fit[target] = range;
   draw();
+}
+
+function setFitRange(range) {
+  setRange("range", range);
+}
+
+function rangeTarget() {
+  return activeSeries().fit.area && !areaBtn.hidden ? "area" : "range";
+}
+
+function wholeRange() {
+  return { min: currentTraceGeometry.xMin, max: currentTraceGeometry.xMax };
+}
+
+function firstAreaRange() {
+  return activeSeries().fit.range ? { ...activeSeries().fit.range } : wholeRange();
 }
 
 function dragRange(from, to, { xMin, xMax, margin, plotW }) {
@@ -2157,7 +2172,8 @@ canvas.addEventListener("pointerdown", event => {
   if (embedded || event.button || event.isPrimary === false || activeSeries().hidden) return;
   const { px, inside } = plotPointer(event, currentTraceGeometry);
   if (!inside) return;
-  rangeDrag = { px, moved: false, previous: activeSeries().fit.range, pointerId: event.pointerId };
+  const target = rangeTarget();
+  rangeDrag = { px, moved: false, target, previous: activeSeries().fit[target], pointerId: event.pointerId };
   canvas.setPointerCapture?.(event.pointerId); // Follow the drag even outside the chart.
 });
 
@@ -2172,16 +2188,16 @@ canvas.addEventListener("pointermove", event => {
     cancelTraceFrame();
   }
   const range = dragRange(rangeDrag.px, px, currentTraceGeometry);
-  if (range.max > range.min) setFitRange(range);
+  if (range.max > range.min) setRange(rangeDrag.target, range);
 });
 
 function endRangeDrag(keep) {
   if (!rangeDrag) return;
-  const { moved, previous } = rangeDrag;
+  const { moved, target, previous } = rangeDrag;
   rangeDrag = null;
   if (!moved) return;
   suppressChartClick = true;
-  if (!keep) setFitRange(previous);
+  if (!keep) setRange(target, previous);
   else syncChartCursor();
 }
 
@@ -2200,7 +2216,7 @@ window.addEventListener("keydown", event => {
   // In a text field the shortcut keeps selecting the text.
   if (event.target?.closest?.('input:not([type="checkbox"], [type="range"], [type="color"]), textarea, dialog')) return;
   event.preventDefault();
-  setFitRange({ min: currentTraceGeometry.xMin, max: currentTraceGeometry.xMax });
+  setRange(rangeTarget(), wholeRange());
 });
 document.getElementById("clearFitRange").addEventListener("click", () => {
   setFitRange(null);
@@ -2240,7 +2256,9 @@ canvas.addEventListener("click", event => {
   }
   const trace = appState.trace;
   if (!trace.enabled) {
-    if (!embedded && activeSeries().fit.range && plotPointer(event, currentTraceGeometry).inside) setFitRange(null);
+    if (embedded || !plotPointer(event, currentTraceGeometry).inside) return;
+    if (rangeTarget() === "area") setRange("area", firstAreaRange());
+    else if (activeSeries().fit.range) setFitRange(null);
     return;
   }
   cancelTraceFrame();
@@ -2392,15 +2410,15 @@ function validateSnapshot(value) {
     const fit = { type: f.type, throughOrigin: bool(f.throughOrigin), showEquation: bool(f.showEquation),
       showParameters: f.showParameters === undefined ? false : bool(f.showParameters),
       ...(f.hidePoints !== undefined && bool(f.hidePoints) ? { hidePoints: true } : {}),
-      ...(f.showArea !== undefined && bool(f.showArea) ? { showArea: true } : {}),
       fixInitialValue: bool(f.fixInitialValue), initialValue: text(f.initialValue, 128),
       fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
       exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
       initialValueEdited: bool(f.initialValueEdited) };
-    if (f.range !== undefined && f.range !== null) {
-      const range = object(f.range);
-      fit.range = { min: number(range.min, -Number.MAX_VALUE), max: number(range.max, -Number.MAX_VALUE) };
-      if (fit.range.max <= fit.range.min) invalid();
+    for (const key of ["range", "area"]) {
+      if (f[key] === undefined || f[key] === null) continue;
+      const range = object(f[key]);
+      fit[key] = { min: number(range.min, -Number.MAX_VALUE), max: number(range.max, -Number.MAX_VALUE) };
+      if (fit[key].max <= fit[key].min) invalid();
     }
     // Only hidden series carry the flag; a lone series is always shown.
     const hidden = raw.hidden !== undefined && bool(raw.hidden) && value.series.length > 1;
@@ -2464,7 +2482,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, hidePoints: false, showArea: false, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, hidePoints: false, area: null, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }
