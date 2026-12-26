@@ -430,6 +430,9 @@
   @media screen and (min-width: 1051px) {
     .table-scroll { display: flex; flex-direction: column; }
     .table-scroll > * { flex-shrink: 0; }
+    /* The table grows as long as the settings below it fit in the window, but always shows at least 7 rows. */
+    .table-scroll > .table-rows { max-height: none; }
+    .table-scroll > .table-rows:has(tbody tr:nth-child(8)) { flex-shrink: 1; min-height: calc(30px + 7 * 33px); }
     .series-fit-controls { flex-grow: 1; }
     .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
@@ -650,7 +653,8 @@
     overflow-x: hidden;
   }
 
-  /* The heading and at most 7 rows of 33px. Longer tables scroll here, so the settings below stay in view. */
+  /* The heading and at most 7 rows of 33px. Longer tables scroll here, so the settings below stay near.
+     Wide windows give the table all the free room, see above. */
   .table-rows {
     max-height: calc(30px + 7 * 33px);
     overflow: hidden auto;
