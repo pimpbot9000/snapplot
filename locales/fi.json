@@ -45,6 +45,8 @@
     "trace.tip": "Trace: Liikuta osoitinta kuvaajalla. Klikkaa lukitaksesi tai vapauttaaksesi pisteen.",
     "tangent": "Tangentti",
     "tangent.tip": "Tangentti: Liikuta osoitinta kuvaajalla. Klikkaa lukitaksesi tai vapauttaaksesi pisteen.",
+    "area": "Pinta-ala",
+    "area.tip": "Pinta-ala: Käyrän ja x-akselin välinen ala valitulla välillä. X-akselin alapuolella ala on negatiivinen.",
     "copy.chart": "Kopioi kuvaaja",
     "copy.options": "Kuvan kopiointivaihtoehdot",
     "copy.themed": "Kopioi nykyisellä teemalla",

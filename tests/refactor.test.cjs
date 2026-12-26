@@ -3062,6 +3062,44 @@ test('Ctrl+A selects the whole x range only with the pointer on the chart and ou
   assert.equal(range(), 'null');
 });
 
+test('the area under a fitted curve shows for a selected range', async () => {
+  const area = (a, f, min, max, breaks = '[]') => a.run(`signedArea({ evaluate: ${f}, discontinuities: ${breaks} }, { min: ${min}, max: ${max} })`);
+  const a = boot();
+  await a.run('startupReady');
+  const near = (value, expected) => assert(Math.abs(value - expected) <= 1e-7 * Math.max(1, Math.abs(expected)), `${value} ${expected}`);
+  near(area(a, 'x => 2 * x + 1', 0, 10), 110);
+  near(area(a, 'x => x ** 3 - 4', -1, 3), 4);
+  near(area(a, 'x => Math.sqrt(x)', 0, 9), 18);
+  near(area(a, 'x => 3 / x', 1, 10, '[0]'), 3 * Math.log(10));
+  near(area(a, 'x => -5', 0, 2), -10);
+  assert.equal(area(a, 'x => x - 5', 0, 10), 0);
+  assert.equal(area(a, 'x => 3 / x', 0, 10, '[0]'), null);
+  assert.equal(area(a, 'x => Math.sqrt(x)', -1, 4), null);
+
+  const { areaBtn, traceCoordinates } = a.elements;
+  [[0, 0], [4, 8], [8, 16]].forEach(([x, y], i) => { a.input(i, 'x', String(x)); a.input(i, 'y', String(y)); });
+  a.setting('fitType', 'linear');
+  assert.equal(areaBtn.hidden, true);
+  a.run('setFitRange({ min: 0, max: 5 })');
+  assert.equal(areaBtn.hidden, false);
+  assert.equal(traceCoordinates.hidden, true);
+  assert(!a.run('JSON.stringify(createSnapshot())').includes('showArea'));
+  areaBtn.emit('click');
+  assert.equal(traceCoordinates.textContent, 'A = 25');
+  a.run('setFitRange({ min: 0, max: 8 })'); // Another drag keeps the area on.
+  assert.equal(traceCoordinates.textContent, 'A = 64');
+
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.elements.traceCoordinates.textContent, 'A = 64');
+
+  a.run('setFitRange(null)');
+  assert.equal(areaBtn.hidden, true);
+  assert.equal(traceCoordinates.hidden, true);
+  a.run('setFitRange({ min: 0, max: 8 })');
+  assert.equal(traceCoordinates.hidden, true);
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');

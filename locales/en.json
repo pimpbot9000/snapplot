@@ -45,6 +45,8 @@
     "trace.tip": "Trace: Move over the graph. Click to lock or release the point.",
     "tangent": "Tangent",
     "tangent.tip": "Tangent: Move over the graph. Click to lock or release the point.",
+    "area": "Area",
+    "area.tip": "Area: Between the curve and the x-axis in the selected range. Below the x-axis the area is negative.",
     "copy.chart": "Copy chart",
     "copy.options": "Chart copy options",
     "copy.themed": "Copy with current theme",

@@ -51,7 +51,7 @@ function createSeries(number, id, rowCount = DEFAULT_ROWS) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false, hideLegend: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, hidePoints: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
+    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, hidePoints: false, showArea: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
   };
 }
 
@@ -187,7 +187,8 @@ function prepareSeries(series) {
     points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
       ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation,
     // Without a curve the points always show, so that data cannot vanish from the chart.
-    hidePoints: series.fit.hidePoints && Boolean(cached.fit.evaluate) };
+    hidePoints: series.fit.hidePoints && Boolean(cached.fit.evaluate),
+    area: series.fit.showArea && series.fit.range && cached.fit.evaluate ? { value: signedArea(cached.fit, series.fit.range) } : null };
 }
 
 // DOM adapters: these are the only readers of settings controls.
@@ -1115,7 +1116,7 @@ function draw(previewX = null) {
   ctx.clearRect(0, 0, cssWidth, cssHeight);
 
   const seriesResults = appState.series.map(prepareSeries);
-  const { fit } = seriesResults.find(series => series.id === appState.activeSeriesId);
+  const { fit, area, hidden } = seriesResults.find(series => series.id === appState.activeSeriesId);
   syncTraceControls(fit);
   const { range } = activeSeries().fit;
   document.getElementById("fitRangeField").hidden = !range;
@@ -1132,11 +1133,11 @@ function draw(previewX = null) {
   currentTraceGeometry = result.traceGeometry;
   const point = result.traceGeometry.point;
   const coordinates = document.getElementById("traceCoordinates");
-  coordinates.hidden = !point;
-  coordinates.textContent = point ? "x = " + fmt(point.x) + "\ny = " + fmt(point.y) : "";
-  if (point?.k !== undefined) {
-    coordinates.textContent += "\nk = " + (Number.isFinite(point.k) ? fmt(point.k) : "—");
-  }
+  const lines = point ? ["x = " + fmt(point.x), "y = " + fmt(point.y)] : [];
+  if (point?.k !== undefined) lines.push("k = " + (Number.isFinite(point.k) ? fmt(point.k) : "—"));
+  if (area && !hidden) lines.push("A = " + (area.value === null ? "—" : fmt(area.value)));
+  coordinates.hidden = !lines.length;
+  coordinates.textContent = lines.join("\n");
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
   document.getElementById("hidePointsField").style.display = fit.evaluate ? "flex" : "none";
   setThemeText(document.getElementById("gridStatus"),
@@ -1180,6 +1181,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
   seriesResults = seriesResults.filter(series => !series.hidden);
   const active = seriesResults.find(series => series.id === activeId);
   if (active?.range) drawFitRange(ctx, layout, active.range);
+  if (active?.area?.value != null) drawArea(ctx, layout, active);
   const point = tracePoint(layout, active?.fit.evaluate, trace);
   if (point && trace.tangent && active.fit.derivative) {
     point.k = active.fit.derivative(point.x, point.y);
@@ -1206,6 +1208,44 @@ function drawFitRange(ctx, { xMin, xMax, sx, margin, plotH }, range) {
   const left = sx(Math.max(xMin, range.min)), right = sx(Math.min(xMax, range.max));
   ctx.fillStyle = "rgba(128, 134, 145, 0.28)";
   ctx.fillRect(left, margin.top, right - left, plotH);
+}
+
+// The integral of the fitted curve over the range: below the x-axis it is negative.
+// Null when the curve is not defined on the whole range, such as 1/x at zero.
+function signedArea({ evaluate, discontinuities = [] }, { min, max }) {
+  if (discontinuities.some(x => x >= min && x <= max)) return null;
+  const width = max - min, steps = 1000;
+  let sum = 0, size = 0;
+  // Simpson's rule. The substitution x = min + width * u²(3 - 2u) keeps it accurate where a curve starts vertically, such as √x.
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    let y;
+    try { y = evaluate(i === steps ? max : min + width * u * u * (3 - 2 * u)); } catch { return null; }
+    if (!Number.isFinite(y)) return null;
+    const part = y * 6 * u * (1 - u) * (i % 2 ? 4 : 2);
+    sum += part;
+    size += Math.abs(part);
+  }
+  if (Math.abs(sum) < size * 1e-12) return 0; // Only rounding noise is left when the two sides cancel out.
+  const area = sum * width / (3 * steps);
+  return Number.isFinite(area) ? area : null;
+}
+
+function drawArea(ctx, { xMin, xMax, yMin, yMax, sx, sy }, { range, color, fit }) {
+  const left = Math.max(xMin, range.min), right = Math.min(xMax, range.max);
+  if (left >= right) return;
+  const y = value => sy(Math.max(yMin, Math.min(yMax, value)));
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
+  ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.4)`;
+  ctx.beginPath();
+  ctx.moveTo(sx(left), y(0));
+  for (let i = 0; i <= 400; i++) {
+    const x = left + (right - left) * i / 400;
+    ctx.lineTo(sx(x), y(fit.evaluate(x)));
+  }
+  ctx.lineTo(sx(right), y(0));
+  ctx.closePath();
+  ctx.fill();
 }
 
 // Reuse one transparent low-resolution layer per output canvas.
@@ -1966,8 +2006,14 @@ const traceBtn = document.getElementById("traceBtn");
 
 const tangentBtn = document.getElementById("tangentBtn");
 
+const areaBtn = document.getElementById("areaBtn");
+
 function syncTraceControls(fit) {
   tangentBtn.hidden = !fit.derivative;
+  const { range, showArea } = activeSeries().fit;
+  areaBtn.hidden = !fit.evaluate || !range || activeSeries().hidden;
+  areaBtn.classList.toggle("active", showArea);
+  areaBtn.setAttribute("aria-pressed", String(showArea));
   if (tangentBtn.hidden && appState.trace.tangent) {
     appState.trace = { enabled: false, x: null };
   }
@@ -1998,6 +2044,10 @@ function toggleTrace(tangent) {
 
 traceBtn.addEventListener("click", () => toggleTrace(false));
 tangentBtn.addEventListener("click", () => toggleTrace(true));
+areaBtn.addEventListener("click", () => {
+  activeSeries().fit.showArea = !activeSeries().fit.showArea;
+  draw();
+});
 
 function traceGridTick(pixel, axis, layout, chart, tolerance) {
   const { min, max, step } = readAxis(layout, axis);
@@ -2085,6 +2135,7 @@ let suppressChartClick = false;
 
 function setFitRange(range) {
   activeSeries().fit.range = range;
+  if (!range) activeSeries().fit.showArea = false;
   draw();
 }
 
@@ -2341,6 +2392,7 @@ function validateSnapshot(value) {
     const fit = { type: f.type, throughOrigin: bool(f.throughOrigin), showEquation: bool(f.showEquation),
       showParameters: f.showParameters === undefined ? false : bool(f.showParameters),
       ...(f.hidePoints !== undefined && bool(f.hidePoints) ? { hidePoints: true } : {}),
+      ...(f.showArea !== undefined && bool(f.showArea) ? { showArea: true } : {}),
       fixInitialValue: bool(f.fixInitialValue), initialValue: text(f.initialValue, 128),
       fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
       exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
@@ -2412,7 +2464,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, hidePoints: false, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, hidePoints: false, showArea: false, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }
