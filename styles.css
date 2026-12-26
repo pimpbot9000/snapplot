@@ -430,8 +430,6 @@
   @media screen and (min-width: 1051px) {
     .table-scroll { display: flex; flex-direction: column; }
     .table-scroll > * { flex-shrink: 0; }
-    /* In a low window the table gives way to the settings below it, down to 3 rows. */
-    .table-scroll > .table-rows:has(tbody tr:nth-child(4)) { flex-shrink: 1; min-height: calc(30px + 3 * 33px); }
     .series-fit-controls { flex-grow: 1; }
     .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
