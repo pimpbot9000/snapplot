@@ -28,15 +28,13 @@ test('FuzzPlot always shows the default slogan', () => {
 });
 
 test('every local file that a FuzzPlot page refers to exists', () => {
-  for (const page of ['index.html', 'about.html', 'rubriikki.html']) {
+  for (const page of ['index.html', 'about.html']) {
     for (const [, reference] of read(page).matchAll(/<(?:script|link|iframe|img|a)\b[^>]*?\b(?:src|href)="([^"#:?]+)[^":]*"/g)) {
       if (!reference.startsWith('//')) assert(fs.existsSync(path.join(target, reference)), `${page}: ${reference}`);
     }
   }
 });
 
-test('the rubric tool is copied unchanged', () => {
-  for (const file of ['rubriikki.html', 'rubriikki/app.js', 'rubriikit/index.json']) {
-    assert(fs.readFileSync(path.join(root, file)).equals(fs.readFileSync(path.join(target, file))), file);
-  }
+test('the rubric tool is not part of FuzzPlot', () => {
+  assert.deepEqual(fs.readdirSync(target, { recursive: true }).filter(file => /rubrii/i.test(file)), []);
 });

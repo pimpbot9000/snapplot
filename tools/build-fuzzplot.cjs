@@ -6,8 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const THEMES = ['light', 'dark', 'cyberpunk'];
-const COPIED_FILES = ['i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css', 'rubriikki.html'];
-const COPIED_DIRECTORIES = ['rubriikki', 'rubriikit'];
+const COPIED_FILES = ['i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css'];
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
@@ -149,7 +148,6 @@ function build(target) {
     fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(target, file));
   }
-  for (const directory of COPIED_DIRECTORIES) fs.cpSync(path.join(root, directory), path.join(target, directory), { recursive: true });
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true });
     fs.writeFileSync(path.join(target, file), text);
