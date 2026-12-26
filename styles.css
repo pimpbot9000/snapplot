@@ -430,6 +430,8 @@
   @media screen and (min-width: 1051px) {
     .table-scroll { display: flex; flex-direction: column; }
     .table-scroll > * { flex-shrink: 0; }
+    /* In a low window the table gives way to the settings below it, down to 3 rows. */
+    .table-scroll > .table-rows:has(tbody tr:nth-child(4)) { flex-shrink: 1; min-height: calc(30px + 3 * 33px); }
     .series-fit-controls { flex-grow: 1; }
     .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
@@ -668,7 +670,8 @@
 
   table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate; /* With shared borders the sticky heading would lose its top line when scrolled. */
+    border-spacing: 0;
     table-layout: fixed;
   }
 
@@ -695,9 +698,11 @@
     padding: 3px 5px !important;
   }
 
+  /* Each cell draws its right and bottom lines. The first column and the heading add the outer ones. */
   .data-panel thead th,
   .data-panel tbody td {
-    border: 1px solid var(--line);
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
   }
 
   .data-panel thead th {
@@ -746,11 +751,12 @@
   }
 
   .data-panel thead .ignore-col {
+    border-top-width: 1px;
     background: #fff;
   }
 
   .data-panel thead .row-actions {
-    border: 0;
+    border-width: 0 0 1px;
     background: transparent;
   }
 
