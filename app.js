@@ -109,13 +109,33 @@ function syncActiveSeriesControls() {
   updateOriginConstraintVisibility();
 }
 
+// Whether the name, color and visibility of the chosen series show below the tabs.
+let seriesPropertiesOpen = false;
+
+function toggleSeriesProperties() {
+  seriesPropertiesOpen = !seriesPropertiesOpen;
+  updateSeriesLabels();
+  // The tabs were built again, so the keyboard focus must be put back.
+  const tabs = [...document.getElementById("seriesTabs").children];
+  tabs[appState.series.findIndex(series => series.id === appState.activeSeriesId)].focus();
+}
+
+function seriesTabPart(className, text = "") {
+  const part = document.createElement("span");
+  part.className = className;
+  part.textContent = text;
+  return part;
+}
+
 function updateSeriesLabels() {
   const multiple = appState.series.length > 1;
   document.getElementById("removeSeriesBtn").hidden = !multiple;
   document.getElementById("removeSeriesBtn").title = t("series.deleteTitle", { name: seriesName(activeSeries()) });
   const tabs = document.getElementById("seriesTabs");
   tabs.hidden = !multiple;
-  document.getElementById("seriesProperties").hidden = !multiple;
+  if (!multiple) seriesPropertiesOpen = false;
+  document.getElementById("seriesProperties").hidden = !seriesPropertiesOpen;
+  const themeColors = CHART_PALETTES[activeTheme].series;
   document.getElementById("seriesFitContext").hidden = !multiple;
   setThemeText(document.getElementById("clearBtn"), multiple ? t("clear.series") : t("clear"));
   document.getElementById("clearBtn").title = multiple ? t("clear.selected") : t("clear.table");
@@ -126,10 +146,19 @@ function updateSeriesLabels() {
     button.type = "button";
     button.className = "secondary";
     button.classList.toggle("series-hidden", series.hidden);
-    button.textContent = seriesName(series);
-    button.title = seriesName(series);
-    button.setAttribute("aria-pressed", String(series.id === appState.activeSeriesId));
-    button.addEventListener("click", () => selectSeries(series.id));
+    const active = series.id === appState.activeSeriesId;
+    const dot = seriesTabPart("series-dot");
+    dot.style.backgroundColor = themeColors?.[series.color.toLowerCase()] || series.color;
+    button.appendChild(dot);
+    button.appendChild(seriesTabPart("series-tab-name", seriesName(series)));
+    button.title = active ? t("series.properties", { name: seriesName(series) }) : seriesName(series);
+    button.setAttribute("aria-pressed", String(active));
+    if (active) {
+      button.appendChild(seriesTabPart("series-pencil"));
+      button.setAttribute("aria-expanded", String(seriesPropertiesOpen));
+      button.setAttribute("aria-controls", "seriesProperties");
+    }
+    button.addEventListener("click", active ? toggleSeriesProperties : () => selectSeries(series.id));
     tabs.appendChild(button);
   }
   document.getElementById("activeSeriesLabel").textContent = seriesName(activeSeries());
@@ -1039,6 +1068,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
   document.documentElement.setAttribute("data-theme-tone", settings.tone);
   refreshSlogan(theme);
+  updateSeriesLabels(); // the theme can change the colors of the series
   document.getElementById("themeSelect").value = theme;
   document.getElementById("chartCopyOptionsBtn").hidden = !settings.showCopyOptions;
   setChartCopyMenuOpen(false);
@@ -2378,6 +2408,7 @@ function applySnapshot(snapshot) {
     for (const key of ["initialValue", "exponent"]) fit[key] = localizeNumberText(fit[key]);
   }
   Object.assign(appState, state);
+  seriesPropertiesOpen = false;
   nextSeriesId = state.series.length + 1;
   nextRowId = state.series.reduce((total, series) => total + series.rows.length, 1);
   axisStepErrors.x = axisStepErrors.y = "";

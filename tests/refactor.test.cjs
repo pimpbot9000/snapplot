@@ -1472,7 +1472,19 @@ test('series controls appear only after adding a second series; add series follo
   assert(dataPanel.indexOf('class="series-divider"') > dataPanel.indexOf('id="showFitEquation"'));
   assert(dataPanel.indexOf('id="addSeriesBtn"') > dataPanel.indexOf('class="series-divider"'));
   a.elements.addSeriesBtn.emit('click');
-  for (const id of ['seriesTabs', 'seriesProperties', 'seriesFitContext']) assert.equal(a.elements[id].hidden, false);
+  for (const id of ['seriesTabs', 'seriesFitContext']) assert.equal(a.elements[id].hidden, false);
+  // The chosen tab opens and closes the name, color and visibility of the series.
+  const tab = i => a.elements.seriesTabs.children[i];
+  const open = () => [!a.elements.seriesProperties.hidden, tab(0).getAttribute('aria-expanded'), tab(1).getAttribute('aria-expanded')];
+  assert.deepEqual(open(), [false, null, 'false']);
+  tab(1).emit('click');
+  assert.deepEqual(open(), [true, null, 'true']);
+  tab(0).emit('click');
+  assert.equal(a.run('appState.activeSeriesId'), 'series-1');
+  assert.deepEqual(open(), [true, 'true', null]);
+  tab(0).emit('click');
+  assert.deepEqual(open(), [false, 'false', null]);
+  assert.equal(tab(1).children[0].style.backgroundColor, a.run('appState.series[1].color'));
   assert.equal(a.elements.clearBtn.textContent, 'Tyhjennä sarja');
 });
 

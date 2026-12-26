@@ -61,6 +61,7 @@
     "copy.selected": "Copy selected series table",
     "copy.table": "Copy table",
     "series.edit": "Data series to edit",
+    "series.properties": "Name, color and visibility: {name}",
     "series.name": "Series name",
     "series.color": "Color",
     "series.show": "Show data series",

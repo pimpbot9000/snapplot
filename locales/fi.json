@@ -61,6 +61,7 @@
     "copy.selected": "Kopioi valitun datasarjan taulukko",
     "copy.table": "Kopioi taulukko",
     "series.edit": "Muokattava datasarja",
+    "series.properties": "Nimi, väri ja näkyvyys: {name}",
     "series.name": "Sarjan nimi",
     "series.color": "Väri",
     "series.show": "Näytä datasarja",
