@@ -1,0 +1,8 @@
+// Publishes FuzzPlot, the plain school version, from the files that the build command makes.
+// SillyPlot is this repository itself and stays on GitHub Pages.
+{
+  "name": "fuzzplot",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node tools/build-fuzzplot.cjs" },
+  "assets": { "directory": "./dist/fuzzplot" }
+}
