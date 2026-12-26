@@ -154,7 +154,7 @@ function updateSeriesLabels() {
     button.title = active ? t("series.properties", { name: seriesName(series) }) : seriesName(series);
     button.setAttribute("aria-pressed", String(active));
     if (active) {
-      button.appendChild(seriesTabPart("series-pencil"));
+      button.appendChild(seriesTabPart("series-arrow"));
       button.setAttribute("aria-expanded", String(seriesPropertiesOpen));
       button.setAttribute("aria-controls", "seriesProperties");
     }
