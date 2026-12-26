@@ -1,8 +1,6 @@
-// Shared English slogans. No build step is needed.
-// The first entry is the default (95%). Other entries share the remaining 5%.
-// Add a new quoted line with a trailing comma before the closing ];
-const slogans = [
-    "Zero Fuss. Just Plot!",
+// Shared English slogans, shown now and then instead of the default one in ../themes.js.
+// Add a new quoted line with a trailing comma before the closing );
+slogans.push(
     "Step 1. Plot. Step 2: ??? Step 3. Profit!",
     "May the Plot Be with You",
     "Plot Happens",
@@ -43,4 +41,4 @@ const slogans = [
     "Plot me like one of your French girls.",
     "We suffer more in extrapolation than in reality",
     "It is not the data that disturbs us, but our interpretation of it.",
-];
+);

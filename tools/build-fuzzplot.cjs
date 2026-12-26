@@ -1,22 +1,21 @@
 // Builds FuzzPlot, the plain school version, from this repository (SillyPlot).
 //   node tools/build-fuzzplot.cjs [output directory, default dist/fuzzplot]
-// Only the themes and files listed here are included, so a new theme or picture stays out by default.
+// Everything in silly/ and assets/ stays out: only the themes and files listed here are included.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 const THEMES = ['light', 'dark', 'cyberpunk'];
-const COPIED_FILES = ['i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css'];
+const COPIED_FILES = ['app.js', 'themes.js', 'svg-export.js', 'i18n.js', 'favicon.png', 'robots.txt', 'sitemap.xml', 'assets/about.css'];
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
-// Parts between "silly" and "/silly" comments belong to SillyPlot only.
+// HTML between "silly" and "/silly" comments belongs to SillyPlot only.
 function withoutSilly(text, file) {
   const result = text
-    .replace(/<!-- silly -->[\s\S]*?<!-- \/silly -->/g, '')
-    .replace(/\/\* silly \*\/[\s\S]*?\/\* \/silly \*\//g, '');
-  if (/(?:<!--|\/\*) \/?silly (?:-->|\*\/)/.test(result)) throw new Error(`Unpaired silly comment in ${file}`);
+    .replace(/<!-- silly -->[\s\S]*?<!-- \/silly -->/g, '');
+  if (/<!-- \/?silly -->/.test(result)) throw new Error(`Unpaired silly comment in ${file}`);
   return result;
 }
 
@@ -24,18 +23,6 @@ function buildIndex() {
   return withoutSilly(read('index.html'), 'index.html')
     .replace(/<!-- This page is SillyPlot[^\n]*\n/, '')
     .replace(/ *<option value="([^"]+)" data-i18n="theme\.[^\n]*\n/g, (line, theme) => THEMES.includes(theme) ? line : '');
-}
-
-function buildThemes() {
-  return withoutSilly(read('themes.js'), 'themes.js')
-    .replace(/^"([^"]+)": defineTheme\([\s\S]*?^\}\)\),\n/gm, (block, theme) =>
-      // FuzzPlot always shows its own slogan.
-      THEMES.includes(theme) ? block.replace(/^ *"slogan": .*\n/m, '') : '');
-}
-
-function buildSlogans() {
-  const [first] = vm.runInNewContext(read('slogans.js') + '; slogans;');
-  return `const slogans = [${JSON.stringify(first)}];\n`;
 }
 
 function buildCatalog() {
@@ -84,7 +71,7 @@ function keepSelector(selector) {
     if (!themes.length) dropped = true;
     return themes.length > 1 ? `:is(${themes.join(', ')})` : themes[0] || '';
   });
-  if (dropped || /[#.](?:c64|delete-c64|matrixRain)/.test(kept)) return null;
+  if (dropped || /[#.](?:c64|matrixRain)/.test(kept)) return null;
   for (const [, theme] of kept.matchAll(/\[data-theme="([^"]+)"\]/g)) if (!THEMES.includes(theme)) return null;
   return kept;
 }
@@ -128,17 +115,14 @@ function build(target) {
   const files = {
     'index.html': buildIndex(),
     'about.html': withoutSilly(read('about.html'), 'about.html'),
-    'themes.js': buildThemes(),
     'styles.css': buildStyles(),
-    'slogans.js': buildSlogans(),
-    'svg-export.js': withoutSilly(read('svg-export.js'), 'svg-export.js'),
     'locales/catalog.js': buildCatalog()
   };
 
-  const built = vm.runInNewContext(files['themes.js'] + '; Object.keys(THEMES);',
+  const built = vm.runInNewContext(read('themes.js') + '; Object.keys(THEMES);',
     { document: { documentElement: { style: { setProperty() {} } } } });
   if ([...built].sort().join() !== [...THEMES].sort().join()) throw new Error('Unexpected themes: ' + built.join(', '));
-  for (const [file, text] of Object.entries(files)) {
+  for (const [file, text] of [...Object.entries(files), ...COPIED_FILES.filter(file => file.endsWith('.js')).map(file => [file, read(file)])]) {
     const asset = text.match(/assets\/(?!about\.css)[^"')\s]+/);
     if (asset) throw new Error(`${file} still uses ${asset[0]}`);
   }

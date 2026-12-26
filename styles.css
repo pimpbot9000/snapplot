@@ -1517,9 +1517,8 @@
   [data-theme="c64"] .controls,
   [data-theme="c64"] .table-scroll,
   [data-theme="c64"] .series-tabs { scrollbar-color: var(--line) var(--surface); }
-  .delete-c64 { display: none; }
   [data-theme="c64"] .delete-default { display: none; }
-  [data-theme="c64"] .delete-c64 { display: inline; }
+  [data-theme="c64"] .data-panel .delete::before { content: "X"; }
   [data-theme="c64"] .ignore-col,
   [data-theme="c64"] .ignore-cell { display: none; }
   [data-theme="c64"] .data-panel tbody .delete,

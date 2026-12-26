@@ -959,7 +959,6 @@ test('inverse curve starts a separate path across zero even when samples miss th
 // Browser layout and clipboard application compatibility are not simulated.
 function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', language = 'fi') {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const commands = [], exportCommands = [], exportCanvases = [], elements = {}, timers = new Map();
   let timerId = 0, copied;
   class Element {
@@ -1076,12 +1075,10 @@ function boot(file = 'index.html', href = 'https://example.test/fuzzplot/', lang
     clearTimeout: id => timers.delete(id)
   };
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'locales/catalog.js'), 'utf8'), sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'slogans.js'), 'utf8'), sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'themes.js'), 'utf8'), sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'svg-export.js'), 'utf8'), sandbox);
-  vm.runInContext(script, sandbox);
+  // The same scripts in the same order as on the page.
+  for (const [, source] of html.matchAll(/<script src="([^"?]+)/g)) {
+    vm.runInContext(fs.readFileSync(path.join(root, source), 'utf8'), sandbox, { filename: source });
+  }
   const run = code => vm.runInContext(code, sandbox);
   const cell = (row, axis) => elements.dataBody.children[row].querySelector('.' + axis + '-input');
   const input = (row, axis, value) => { const e = cell(row, axis); e.value = value; e.emit('input'); };
