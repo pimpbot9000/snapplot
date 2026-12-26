@@ -1466,6 +1466,9 @@ test('series controls appear only after adding a second series; add series follo
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const dataPanel = html.match(/<section class="panel data-panel">([\s\S]*?)<\/section>/)[1];
   assert(dataPanel.indexOf('id="fitType"') > dataPanel.indexOf('id="addRow"'));
+  // Only the rows scroll: the button and the settings stay in view below a long table.
+  const rows = dataPanel.match(/<div class="table-rows">([\s\S]*?)<\/div>/)[1];
+  assert(rows.includes('id="dataBody"') && !rows.includes('id="addRow"') && !rows.includes('id="fitType"'));
   assert(dataPanel.indexOf('class="series-divider"') > dataPanel.indexOf('id="showFitEquation"'));
   assert(dataPanel.indexOf('id="addSeriesBtn"') > dataPanel.indexOf('class="series-divider"'));
   a.elements.addSeriesBtn.emit('click');
