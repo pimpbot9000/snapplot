@@ -51,7 +51,7 @@ function createSeries(number, id, rowCount = DEFAULT_ROWS) {
   return {
     id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false, hideLegend: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
-    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
+    fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, hidePoints: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
   };
 }
 
@@ -101,6 +101,7 @@ function syncActiveSeriesControls() {
   document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
   document.getElementById("showFitParameters").checked = series.fit.showParameters;
+  document.getElementById("hidePoints").checked = series.fit.hidePoints;
   document.getElementById("fixInitialValue").checked = series.fit.fixInitialValue;
   document.getElementById("initialValue").value = series.fit.initialValue;
   document.getElementById("fixExponent").checked = series.fit.fixExponent;
@@ -184,13 +185,15 @@ function prepareSeries(series) {
   }
   return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden, hideLegend: series.hideLegend, range: series.fit.range,
     points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
-      ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation };
+      ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation,
+    // Without a curve the points always show, so that data cannot vanish from the chart.
+    hidePoints: series.fit.hidePoints && Boolean(cached.fit.evaluate) };
 }
 
 // DOM adapters: these are the only readers of settings controls.
 function updateSetting(id, userEdit = false) {
   const element = document.getElementById(id);
-  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation", showFitParameters: "showParameters", fixInitialValue: "fixInitialValue", initialValue: "initialValue", fixExponent: "fixExponent", exponent: "exponent" };
+  const fitKeys = { fitType: "type", throughOrigin: "throughOrigin", showFitEquation: "showEquation", showFitParameters: "showParameters", hidePoints: "hidePoints", fixInitialValue: "fixInitialValue", initialValue: "initialValue", fixExponent: "fixExponent", exponent: "exponent" };
   if (id in fitKeys) {
     activeSeries().fit[fitKeys[id]] = (id === "fitType" || id === "initialValue" || id === "exponent") ? element.value : element.checked;
     if (id === "initialValue" && userEdit) activeSeries().fit.initialValueEdited = true;
@@ -1135,6 +1138,7 @@ function draw(previewX = null) {
     coordinates.textContent += "\nk = " + (Number.isFinite(point.k) ? fmt(point.k) : "—");
   }
   setFitMessage(document.getElementById("fitEquation"), fit.error || fit.equation);
+  document.getElementById("hidePointsField").style.display = fit.evaluate ? "flex" : "none";
   setThemeText(document.getElementById("gridStatus"),
     [...Object.values(axisRangeErrors), ...Object.values(axisStepErrors)].filter(Boolean).map(value => I18n.retranslate(value)).join(" ") || result.gridMessage);
   document.getElementById("axisFontSizeValue").textContent = appState.chart.axisFontSize;
@@ -1185,7 +1189,7 @@ function renderChart(ctx, viewport, chart, seriesResults, activeId, trace, palet
       drawFitCurve(target, layout, series.fit.evaluate, multiple ? series.color : palette.fit, series.fit.discontinuities);
     }
     if (point?.k === undefined) drawTrace(target, layout, active?.fit.evaluate, trace, point);
-    for (const series of seriesResults) drawDataPoints(target, layout, series.points, series.color);
+    for (const series of seriesResults.filter(series => !series.hidePoints)) drawDataPoints(target, layout, series.points, series.color);
     if (point?.k !== undefined) drawTrace(target, layout, active?.fit.evaluate, trace, point);
   };
   if (palette.renderMarks) palette.renderMarks(ctx, viewport, drawMarks);
@@ -1738,7 +1742,7 @@ function handleSettingEdit(id) {
   refreshAfterEdit();
 }
 
-["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","gridContrast","pointSize","showGrid","showMinorGrid","showMinValues","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showAxisArrows","showXZero","showYZero","showFitEquation","showFitParameters","fixInitialValue","initialValue","fixExponent","exponent"].forEach(id => {
+["xTitle","yTitle","xMin","xMax","yMin","yMax","xStep","yStep","xMinorDivisions","yMinorDivisions","fitType","throughOrigin","axisFontSize","gridContrast","pointSize","showGrid","showMinorGrid","showMinValues","xAxisPosition","yAxisPosition","axisTitlesNearAxes","showAxisArrows","showXZero","showYZero","showFitEquation","showFitParameters","hidePoints","fixInitialValue","initialValue","fixExponent","exponent"].forEach(id => {
   const element = document.getElementById(id);
   updateSetting(id);
 
@@ -2324,6 +2328,7 @@ function validateSnapshot(value) {
     if (!sharedFitTypes.includes(f.type)) invalid();
     const fit = { type: f.type, throughOrigin: bool(f.throughOrigin), showEquation: bool(f.showEquation),
       showParameters: f.showParameters === undefined ? false : bool(f.showParameters),
+      ...(f.hidePoints !== undefined && bool(f.hidePoints) ? { hidePoints: true } : {}),
       fixInitialValue: bool(f.fixInitialValue), initialValue: text(f.initialValue, 128),
       fixExponent: f.fixExponent === undefined ? false : bool(f.fixExponent),
       exponent: f.exponent === undefined ? "2" : text(f.exponent, 128),
@@ -2395,7 +2400,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, hidePoints: false, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }

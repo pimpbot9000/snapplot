@@ -94,6 +94,7 @@
     "fit.rangeClear": "Clear range",
     "fit.rangeClearTip": "Fit the curve to all points again",
     "fit.showEquation": "Show equation on chart",
+    "fit.hidePoints": "Hide points",
     "series.add": "+ Add data series",
     "series.remove": "− Remove data series",
     "share.copy": "Copy share link",

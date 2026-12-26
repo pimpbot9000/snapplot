@@ -94,6 +94,7 @@
     "fit.rangeClear": "Poista rajaus",
     "fit.rangeClearTip": "Sovita käyrä taas kaikkiin pisteisiin",
     "fit.showEquation": "Näytä yhtälö kuvaajassa",
+    "fit.hidePoints": "Piilota pisteet",
     "series.add": "+ Lisää datasarja",
     "series.remove": "− Poista datasarja",
     "share.copy": "Kopioi jakolinkki",

@@ -3002,6 +3002,36 @@ test('a series can leave the legend while its points and chosen equation stay', 
   assert.equal(b.elements.showLegend.checked, true);
 });
 
+test('points can be hidden only while a fitted curve shows', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const points = b => { b.commands.length = 0; b.run('draw()'); return b.commands.filter(c => c[0] === 'arc').length; };
+  const field = b => b.elements.hidePointsField.style.display;
+  a.input(0, 'x', '1'); a.input(0, 'y', '2');
+  assert.equal(field(a), 'none');
+  a.setting('fitType', 'linear');
+  assert.equal(field(a), 'none'); // one point is not enough for a line
+  a.input(1, 'x', '2'); a.input(1, 'y', '4');
+  assert.equal(field(a), 'flex');
+  assert.equal(a.elements.hidePoints.checked, false);
+  assert.equal(points(a), 2);
+  assert(!a.run('JSON.stringify(createSnapshot())').includes('hidePoints'));
+  a.setting('hidePoints', true);
+  assert.equal(points(a), 0);
+  assert(a.commands.some(c => c[0] === 'lineTo'));
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.elements.hidePoints.checked, true);
+  assert.equal(points(b), 0);
+  a.input(1, 'x', '');
+  assert.equal(field(a), 'none');
+  assert.equal(points(a), 1);
+  a.input(1, 'x', '2');
+  assert.equal(points(a), 0);
+  a.setting('fitType', 'none');
+  assert.equal(points(a), 2);
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');
