@@ -49,7 +49,7 @@ const DEFAULT_ROWS = 6; // empty rows at the start
 
 function createSeries(number, id, rowCount = DEFAULT_ROWS) {
   return {
-    id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false,
+    id, number, name: t("series.default", { number }), color: seriesColors[(number - 1) % seriesColors.length], hidden: false, hideLegend: false,
     rows: Array.from({ length: rowCount }, () => createDataRow()),
     fit: { type: "none", throughOrigin: false, showEquation: false, showParameters: false, fixInitialValue: false, initialValue: "1", fixExponent: false, exponent: "2", initialValueEdited: false, range: null }
   };
@@ -96,6 +96,7 @@ function syncActiveSeriesControls() {
   document.getElementById("seriesName").value = series.name;
   document.getElementById("seriesColor").value = series.color;
   document.getElementById("showSeries").checked = !series.hidden;
+  document.getElementById("showLegend").checked = !series.hideLegend;
   document.getElementById("fitType").value = series.fit.type;
   document.getElementById("throughOrigin").checked = series.fit.throughOrigin;
   document.getElementById("showFitEquation").checked = series.fit.showEquation;
@@ -181,7 +182,7 @@ function prepareSeries(series) {
     cached.fit = calculateFit(cached.points, series.fit);
     cached.fitKey = fitKey;
   }
-  return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden, range: series.fit.range,
+  return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden, hideLegend: series.hideLegend, range: series.fit.range,
     points: cached.points, fit: series.fit.showParameters && cached.fit.evaluate
       ? { ...cached.fit, equation: formatFitParameters(cached.fit) } : cached.fit, showEquation: series.fit.showEquation };
 }
@@ -1210,14 +1211,16 @@ function drawSeriesLegend(ctx, layout, seriesResults) {
   const lineHeight = responsiveAxisFontSize * 1.5;
   const x = margin.left + 12, y = layout.annotationTop + 12;
   const availableWidth = plotW - 24;
-  if (availableWidth <= 2 * padding || seriesResults.length === 0) return;
+  if (availableWidth <= 2 * padding) return;
   ctx.save();
   ctx.font = `600 ${responsiveAxisFontSize}px ${layout.palette.fontFamily || "system-ui, sans-serif"}`;
   const entries = seriesResults.flatMap(series => {
     const lines = series.showEquation && series.fit.evaluate ? series.fit.equation.split("\n") : [];
-    return [{ text: series.name + (lines.length ? ": " + lines[0] : ""), color: series.color },
-      ...lines.slice(1).map(text => ({ text, color: series.color }))];
+    // An equation that was asked for shows even when the name does not.
+    if (!series.hideLegend) lines[0] = series.name + (lines.length ? ": " + lines[0] : "");
+    return lines.map(text => ({ text, color: series.color }));
   });
+  if (!entries.length) return;
   const labels = entries.map(entry => entry.text);
   const textWidth = labels.reduce((width, label) => Math.max(width, equationText(ctx, label)), 0);
   const width = Math.min(availableWidth, textWidth + 2 * padding);
@@ -2229,6 +2232,10 @@ document.getElementById("seriesColor").addEventListener("input", event => {
   updateSeriesLabels();
   draw();
 });
+document.getElementById("showLegend").addEventListener("change", event => {
+  activeSeries().hideLegend = !event.target.checked;
+  draw();
+});
 document.getElementById("showSeries").addEventListener("change", event => {
   activeSeries().hidden = !event.target.checked;
   updateSeriesLabels();
@@ -2250,7 +2257,7 @@ function createSnapshot(state = appState) {
     active: state.series.findIndex(series => series.id === state.activeSeriesId),
     trace: { ...state.trace },
     series: state.series.map(series => ({
-      number: series.number, name: series.name, color: series.color, ...(series.hidden ? { hidden: true } : {}),
+      number: series.number, name: series.name, color: series.color, ...(series.hidden ? { hidden: true } : {}), ...(series.hideLegend ? { hideLegend: true } : {}),
       rows: series.rows.map(row => [row.xText, row.yText, row.ignored]),
       fit: { ...series.fit, initialValueEdited: !!series.fit.initialValueEdited }
     }))
@@ -2328,7 +2335,8 @@ function validateSnapshot(value) {
     }
     // Only hidden series carry the flag; a lone series is always shown.
     const hidden = raw.hidden !== undefined && bool(raw.hidden) && value.series.length > 1;
-    return { number: n, name: text(raw.name, 200), color, ...(hidden ? { hidden } : {}), rows, fit };
+    return { number: n, name: text(raw.name, 200), color, ...(hidden ? { hidden } : {}),
+      ...(raw.hideLegend !== undefined && bool(raw.hideLegend) ? { hideLegend: true } : {}), rows, fit };
   });
   const trace = object(value.trace);
   return { version: 1, chart, series, active: number(value.active, 0, series.length - 1, true),
@@ -2387,7 +2395,7 @@ async function decodeSnapshot(payload) {
 function stateFromSnapshot(snapshot) {
   const value = validateSnapshot(snapshot);
   let rowId = 1;
-  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, ...s.fit }, hidden: Boolean(s.hidden), id: `series-${i + 1}`,
+  const series = value.series.map((s, i) => ({ ...s, fit: { range: null, ...s.fit }, hidden: Boolean(s.hidden), hideLegend: Boolean(s.hideLegend), id: `series-${i + 1}`,
     rows: s.rows.map(([xText, yText, ignored]) => ({ id: `row-${rowId++}`, xText, yText, ignored })) }));
   return { chart: value.chart, series, activeSeriesId: series[value.active].id, trace: value.trace };
 }

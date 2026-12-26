@@ -535,11 +535,12 @@
     border-radius: 3px;
   }
 
-  .series-properties .series-visibility { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer; }
+  .series-visibility { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .series-visibility label { display: flex; align-items: center; gap: 7px; margin: 0; cursor: pointer; }
   .series-tabs button.series-hidden { opacity: 0.55; text-decoration: line-through; }
 
   /* The color fills the whole button, which is as high as the name field beside it. */
-  .series-properties > div { display: flex; flex-direction: column; }
+  .series-properties > div:not(.series-visibility) { display: flex; flex-direction: column; }
   #seriesColor { appearance: none; flex: 1; width: 100%; height: auto; min-height: 32px; padding: 0; border: 0; border-radius: 3px; background: none; cursor: pointer; }
   #seriesColor::-webkit-color-swatch-wrapper { padding: 0; }
   #seriesColor::-webkit-color-swatch { border: 0; border-radius: 3px; }

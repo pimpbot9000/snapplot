@@ -8,9 +8,9 @@
 <meta name="description" content="A simple yet powerful graphing and curve-fitting tool designed specifically for science education. Zero Fuss. Just Plot!">
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
 <!-- Raise every ?v= number when any of these files change, so browsers never mix old and new files. -->
-<script src="themes.js?v=30"></script>
-<link rel="stylesheet" href="styles.css?v=30">
-<link data-plotzilla rel="stylesheet" href="plotzilla/styles.css?v=30">
+<script src="themes.js?v=31"></script>
+<link rel="stylesheet" href="styles.css?v=31">
+<link data-plotzilla rel="stylesheet" href="plotzilla/styles.css?v=31">
 </head>
 
 <body>
@@ -284,7 +284,10 @@
             <label for="seriesColor"><span data-i18n="series.color">Väri</span></label>
             <input id="seriesColor" type="color" value="#2563eb">
           </div>
-          <label class="series-visibility"><input type="checkbox" id="showSeries" checked> <span data-i18n="series.show">Näytä datasarja</span></label>
+          <div class="series-visibility">
+            <label><input type="checkbox" id="showSeries" checked> <span data-i18n="series.show">Näytä datasarja</span></label>
+            <label><input type="checkbox" id="showLegend" checked> <span data-i18n="series.showLegend">Näytä selite</span></label>
+          </div>
         </div>
         <span id="tableCopyStatus" class="copy-status" role="status"></span>
         <div id="tableDecimalHint" role="status" hidden data-i18n="hint.decimalComma"></div>
@@ -414,14 +417,14 @@
   </div>
   <iframe id="aboutFrame" class="about-frame" title="About FuzzPlot" lang="en" loading="lazy" src="about.html#embedded"></iframe>
 </dialog>
-<script src="locales/catalog.js?v=30"></script>
-<script src="i18n.js?v=30"></script>
-<script src="svg-export.js?v=30"></script>
-<script data-plotzilla src="plotzilla/markers.js?v=30"></script>
-<script data-plotzilla src="plotzilla/matrix.js?v=30"></script>
-<script data-plotzilla src="plotzilla/c64.js?v=30"></script>
-<script data-plotzilla src="plotzilla/themes.js?v=30"></script>
-<script data-plotzilla src="plotzilla/slogans.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="locales/catalog.js?v=31"></script>
+<script src="i18n.js?v=31"></script>
+<script src="svg-export.js?v=31"></script>
+<script data-plotzilla src="plotzilla/markers.js?v=31"></script>
+<script data-plotzilla src="plotzilla/matrix.js?v=31"></script>
+<script data-plotzilla src="plotzilla/c64.js?v=31"></script>
+<script data-plotzilla src="plotzilla/themes.js?v=31"></script>
+<script data-plotzilla src="plotzilla/slogans.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

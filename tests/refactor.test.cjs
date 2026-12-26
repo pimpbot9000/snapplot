@@ -2975,6 +2975,33 @@ test('a hidden series and its fit leave the chart, exports and legend, and stay 
   assert.equal(drawn().points, 2);
 });
 
+test('a series can leave the legend while its points and chosen equation stay', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  a.input(0, 'x', '1'); a.input(0, 'y', '2'); a.input(1, 'x', '2'); a.input(1, 'y', '4');
+  a.setting('fitType', 'proportional');
+  a.elements.addSeriesBtn.emit('click');
+  a.input(0, 'x', '3'); a.input(0, 'y', '5');
+  a.run('selectSeries("series-1")');
+  const drawn = b => { b.commands.length = 0; b.run('draw()');
+    return { points: b.commands.filter(c => c[0] === 'arc').length, text: b.commands.filter(c => c[0] === 'fillText').map(c => c[1]).join('|') }; };
+  assert.equal(a.elements.showLegend.checked, true);
+  assert(!(await a.run('createShareURL()')).includes('undefined') && !a.run('JSON.stringify(createSnapshot())').includes('hideLegend'));
+  a.elements.showLegend.checked = false; a.elements.showLegend.emit('change');
+  let now = drawn(a);
+  assert.equal(now.points, 3);
+  assert(!now.text.includes('Datasarja 1') && now.text.includes('Datasarja 2'));
+  a.setting('showFitEquation', true);
+  now = drawn(a);
+  assert(!now.text.includes('Datasarja 1') && now.text.includes('y ='));
+  const b = boot('index.html', await a.run('createShareURL()'));
+  await b.run('startupReady');
+  assert.equal(b.elements.showLegend.checked, false);
+  assert(!drawn(b).text.includes('Datasarja 1'));
+  b.run('selectSeries(appState.series[1].id)');
+  assert.equal(b.elements.showLegend.checked, true);
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');
