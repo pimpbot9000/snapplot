@@ -432,7 +432,7 @@
     .table-scroll > * { flex-shrink: 0; }
     /* The table takes the height of the panel except for 190px, where the fit settings begin. */
     .table-scroll { container-type: size; }
-    .table-scroll > .table-rows { max-height: max(var(--least-height), 100cqh - 190px); }
+    .table-scroll > .table-rows { --room: 100cqh - 190px; }
     .series-fit-controls { flex-grow: 1; }
     .add-series-extra { align-self: flex-start; }
     .chart-footer { gap: 5px; margin-top: 2px; }
@@ -676,14 +676,18 @@
     overflow-x: hidden;
   }
 
-  /* A long table scrolls here. It shows at least 7 rows of 33px below the heading, or 6 when there are
-     many series, and more in a high window. Short tables take only the room they need. */
+  /* A long table scrolls here. It shows at least 7 rows below the heading, or 6 when there are
+     many series, and more in a high window, but only whole rows. Short tables take only the room they need. */
   .table-rows {
+    --heading: 31px;
+    --row: 33px;
+    --part: 0px; /* of the next row */
     --least-rows: 7;
-    --least-height: calc(30px + var(--least-rows) * 33px);
-    max-height: max(var(--least-height), 50dvh);
+    --least-height: calc(var(--heading) + var(--least-rows) * var(--row) + var(--part));
+    --room: 50dvh;
+    max-height: max(var(--least-height), var(--room));
     overflow: hidden auto;
-    scroll-padding-top: 30px; /* The sticky heading must not cover the focused cell. */
+    scroll-padding-top: var(--heading); /* The sticky heading must not cover the focused cell. */
     scrollbar-width: thin;
   }
 
@@ -691,8 +695,19 @@
 
   /* Touch screens hide the scrollbar, so half of the next row shows that there is more. */
   @media (pointer: coarse) {
-    .table-rows { --least-height: calc(30px + (var(--least-rows) + .5) * 33px); }
+    .table-rows { --part: 16.5px; }
   }
+
+  @supports (height: round(down, 1px, 1px)) {
+    .table-rows {
+      max-height: calc(var(--heading) + var(--part)
+        + round(down, max(var(--least-height), var(--room)) - var(--heading) - var(--part) + .5px, var(--row)));
+    }
+  }
+
+  /* Exact heights: otherwise display scaling, which thins the lines, and theme fonts would change them. */
+  .table-rows th { height: var(--heading); }
+  .table-rows td { height: var(--row); }
 
   .add-row { padding: 7px 2px 3px; }
   .add-row button { width: 100%; }
