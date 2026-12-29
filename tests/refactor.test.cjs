@@ -3159,6 +3159,25 @@ test('the area under a fitted curve has a range of its own', async () => {
   assert(Math.abs(get('range').max - 4) < 0.02, 'without a curve a drag limits the fit');
 });
 
+test('a failed fit blames the range only when it works without the range', async () => {
+  const a = boot();
+  const error = (range, ys, type = 'linear') => a.run(`(() => {
+    const series = activeSeries();
+    series.rows = ${JSON.stringify(ys)}.map((y, i) => createDataRow(String(i + 1), y));
+    series.fit.type = '${type}';
+    series.fit.range = ${JSON.stringify(range)};
+    return prepareSeries(series).fit.error;
+  })()`);
+  const message = key => a.run(`t('${key}')`);
+  const narrow = { min: 3.3, max: 5.9 };
+  assert.equal(error(narrow, ['2', '4', '7', '9', '', '']), message('error.fitRange'));
+  assert.equal(error(null, ['2', '4', '7', '9', '', '']), null);
+  assert.equal(error({ min: 0, max: 9 }, ['2', '4', '7', '9', '', '']), null);
+  assert.equal(error(null, ['2']), message('error.linearDistinct'));
+  assert.equal(error(narrow, ['', '', '', '9']), message('error.linearDistinct'), 'clearing the range would not help');
+  assert.equal(error(narrow, ['2', '4', '7', '-9', '-3'], 'exponentialE'), message('error.fitRange'));
+});
+
 test('dragging on the chart limits the fit to an x range that clicks, clearing and links respect', async () => {
   const a = boot();
   await a.run('startupReady');

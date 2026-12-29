@@ -135,6 +135,7 @@
     "error.sqrtValues": "Error: a square-root fit could not be calculated from these values.",
     "error.inverseZero": "Error: an inverse proportion fit is undefined at x = 0.",
     "error.inverseValues": "Error: an inverse proportion fit could not be calculated from these values.",
+    "error.fitRange": "Error: the selected range has too few suitable points. Select a wider range or clear it.",
     "error.fit": "Error: the fit could not be calculated.",
     "error.sqrtPoint": "Error: a square-root fit needs at least one suitable point with x > 0.",
     "warning.grid": "Note: the scale or grid is too dense. Fewer lines are drawn automatically.",

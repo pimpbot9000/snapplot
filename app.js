@@ -181,6 +181,10 @@ function prepareSeries(series) {
   }
   if (cached.fitKey !== fitKey) {
     cached.fit = calculateFit(cached.points, series.fit);
+    // Blame the range only when the same fit works without it.
+    if (cached.fit.error && series.fit.range && !calculateFit(cached.points, { ...series.fit, range: null }).error) {
+      cached.fit = fitFailure(t("error.fitRange"));
+    }
     cached.fitKey = fitKey;
   }
   return { id: series.id, name: seriesName(series), color: series.color, hidden: series.hidden, hideLegend: series.hideLegend, range: series.fit.range,

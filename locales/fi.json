@@ -135,6 +135,7 @@
     "error.sqrtValues": "Virhe: neliöjuurisovitusta ei voitu laskea näillä arvoilla.",
     "error.inverseZero": "Virhe: kääntäen verrannollista sovitusta ei voi tehdä, kun x = 0.",
     "error.inverseValues": "Virhe: kääntäen verrannollista sovitusta ei voitu laskea näillä arvoilla.",
+    "error.fitRange": "Virhe: rajatulla alueella on liian vähän sopivia pisteitä. Valitse laajempi alue tai poista rajaus.",
     "error.fit": "Virhe: sovitusta ei voitu laskea.",
     "error.sqrtPoint": "Virhe: neliöjuurisovitus tarvitsee vähintään yhden sopivan pisteen, jossa x > 0.",
     "warning.grid": "Huomio: asteikko tai ruudukko on liian tiheä. Piirtoa on harvennettu automaattisesti.",
