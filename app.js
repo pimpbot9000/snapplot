@@ -1872,10 +1872,14 @@ async function createChartImage(theme = activeTheme) {
   await THEMES[theme].load?.();
   if (!Object.hasOwn(CHART_PALETTES, theme)) throw new Error(t("error.theme"));
   const viewport = chartViewport();
+  // The right margin grows as wide as the left one to center the plot. The image grows by the same amount, so the plot keeps its shape.
+  const { margin } = calculateChartLayout(viewport, appState.chart);
+  const scale = viewport.pixelWidth / viewport.cssWidth;
+  viewport.cssWidth += margin.left - margin.right;
   const output = document.createElement("canvas");
   // Same layout as on screen, drawn with more pixels when the screen has few.
-  const enlarge = Math.max(1, COPY_IMAGE_MIN_WIDTH / viewport.pixelWidth);
-  output.width = Math.round(viewport.pixelWidth * enlarge);
+  const enlarge = Math.max(1, COPY_IMAGE_MIN_WIDTH / (viewport.cssWidth * scale));
+  output.width = Math.round(viewport.cssWidth * scale * enlarge);
   output.height = Math.round(viewport.pixelHeight * enlarge);
   const outputContext = output.getContext("2d");
   outputContext.setTransform(output.width / viewport.cssWidth, 0, 0, output.height / viewport.cssHeight, 0, 0);

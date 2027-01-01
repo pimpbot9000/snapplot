@@ -282,12 +282,12 @@ for (const button of ["copyChartBtn", "copyChartLightBtn"]) test(button + ' ligh
     assert.equal(a.run('activeTheme'), theme);
     assert.equal(a.elements.xStep.value, '0.001');
     assert.equal(a.elements.chartCopyStatus.textContent, 'Kopioitu!');
-    assert.equal(a.exportCanvases[0].width, 1400);
-    assert.equal(a.exportCanvases[0].height, 1273);
+    assert.equal(a.exportCanvases[0].width, 1426); // 660 and the wider right margin, twice
+    assert.equal(a.exportCanvases[0].height, 1200);
     for (const color of ['#ffffff', '#2563eb', '#111827']) {
       assert(a.exportCommands.some(c => c[0] === 'set' && c[2] === color), color);
     }
-    assert(a.exportCommands.some(c => c[0] === 'fillRect' && c[3] === 660 && c[4] === 600));
+    assert(a.exportCommands.some(c => c[0] === 'fillRect' && Math.round(c[3]) === 713 && c[4] === 600));
     assert(a.exportCommands.filter(c => c[0] === 'set' && c[1] === 'font').every(c => !c[2].includes('Georgia')));
   }
 });
@@ -634,7 +634,7 @@ test('cyberpunk canvas and PNG use a dark background and neon colors without cha
   const background = a.exportCommands.findIndex(c => c[0] === 'set' && c[1] === 'fillStyle' && c[2] === '#091e29');
   assert(background >= 0);
   assert.equal(a.exportCommands[background + 1][0], 'fillRect');
-  assert.equal(a.exportCommands[background + 1][3], 660);
+  assert.equal(Math.round(a.exportCommands[background + 1][3]), 713);
   assert.equal(a.exportCommands[background + 1][4], 600);
 });
 
@@ -813,7 +813,7 @@ test('copied PNG centers the grid without moving the on-screen plot', async () =
   a.setting('xTitle', 'Time');
   for (const size of [100, 160]) {
     a.setting('axisFontSize', String(size));
-    const width = a.run('chartViewport().cssWidth');
+    const width = a.run('(() => { const v = chartViewport(), { margin } = calculateChartLayout(v, appState.chart); return v.cssWidth + margin.left - margin.right; })()');
     for (const theme of ['light', 'dark']) {
       a.exportCommands.length = 0;
       await a.run('createChartImage("' + theme + '")');
@@ -2934,7 +2934,7 @@ test('copied image is enlarged on small screens and never reduced on sharp ones'
   for (const [ratio, width] of [[1, 1400], [3, null]]) {
     const a = boot();
     a.run(`window.devicePixelRatio = ${ratio}`);
-    const screen = a.run('chartViewport().pixelWidth');
+    const screen = Math.round(ratio * a.run('(() => { const v = chartViewport(), { margin } = calculateChartLayout(v, appState.chart); return v.cssWidth + margin.left - margin.right; })()'));
     await a.run('createChartImage("cyberpunk")');
     assert.equal(a.exportCanvases.at(-1).width, width ?? screen);
     assert(width ? screen < width : screen > 1400);
@@ -3157,6 +3157,19 @@ test('the area under a fitted curve has a range of its own', async () => {
   assert.equal(traceCoordinates.hidden, true);
   drag(1, 4);
   assert(Math.abs(get('range').max - 4) < 0.02, 'without a curve a drag limits the fit');
+});
+
+test('the copied image centers the plot without changing its shape', async () => {
+  const a = boot();
+  await a.run('startupReady');
+  const [screen, copy] = JSON.parse(await a.run(`(async () => {
+    const draw = renderChart, seen = [];
+    renderChart = (ctx, viewport, chart, ...rest) => { seen.push(calculateChartLayout(viewport, chart)); return draw(ctx, viewport, chart, ...rest); };
+    try { await createChartImage('light'); } finally { renderChart = draw; }
+    return JSON.stringify([calculateChartLayout(chartViewport(), appState.chart), seen[0]]);
+  })()`));
+  assert(Math.abs(copy.plotW - screen.plotW) < 1e-6 && Math.abs(copy.plotH - screen.plotH) < 1e-6);
+  assert.equal(copy.margin.left, copy.margin.right);
 });
 
 test('a failed fit blames the range only when it works without the range', async () => {
